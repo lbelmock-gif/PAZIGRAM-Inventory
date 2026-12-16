@@ -280,7 +280,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.12</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.14</div>
     </div>
   </div>
 
@@ -695,7 +695,7 @@
     // =========================================================================
     // CONTROLE ANTI-CACHE AUTOMÁTICO (EVITA TER QUE LIMPAR CACHE DO NAVEGADOR)
     // =========================================================================
-    const APP_VERSION = "2026.12.16.12";
+    const APP_VERSION = "2026.12.16.14";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -797,8 +797,7 @@
 
       const escaparCSV = (v) => {
         const s = v === null || v === undefined ? "" : String(v);
-        if (s.includes(",") || s.includes('"') || s.includes("
-")) {
+        if (s.includes(",") || s.includes('"') || s.includes("\n")) {
           return '"' + s.replace(/"/g, '""') + '"';
         }
         return s;
@@ -831,6 +830,8 @@
       const urlSemCache = API_URL + "?t=" + Date.now();
       const resposta = await fetch(urlSemCache, {
         method: "POST",
+        mode: "cors",
+        redirect: "follow",
         cache: "no-store",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
@@ -839,7 +840,8 @@
       try {
         return JSON.parse(texto);
       } catch (e) {
-        throw new Error("Resposta inválida do servidor Google. Verifique se o código do Apps Script foi implantado como 'Qualquer pessoa'.");
+        const trecho = texto.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+        throw new Error("O Apps Script não retornou JSON (HTTP " + resposta.status + "). Verifique a implantação 'Qualquer pessoa' e a versão do script. Detalhe: " + (trecho || "resposta vazia"));
       }
     }
 
@@ -1747,8 +1749,7 @@ Informe o Price SqFt em USD (ou deixe em branco):`, "");
 
       const area = document.getElementById("email-corpo");
       const blocoInsercao = "\nAvailable Bundles:\n" + linhasTexto.join("\n") + "\n";
-      area.value = (area.value ? area.value + "
-" : "") + blocoInsercao;
+      area.value = (area.value ? area.value + "\n" : "") + blocoInsercao;
     }
 
     document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
