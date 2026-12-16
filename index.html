@@ -280,7 +280,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.10</div>
     </div>
   </div>
 
@@ -356,6 +356,7 @@
               </select>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm" onclick="gerarLinkPortal('', statusVitrineAtual)">🔗 Gerar Link</button>
               <button class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ Baixar CSV</button>
               <button class="btn-outline btn-sm" onclick="carregarTudoEstoque(false)">↻ Sincronizar Agora</button>
               <button class="btn-sm" onclick="abrirTodosBundles()">Ver Todos os Bundles →</button>
@@ -418,7 +419,7 @@
                 <div class="form-group"><label>Espessura</label><input type="text" id="b-espessura" placeholder="Ex: 3cm"></div>
               </div>
               <div class="form-row-3">
-                <div class="form-group"><label>Chapas (Slabs)</label><input type="number" id="b-chapas"></div>
+                <div class="form-group"><label>Quantidade de Chapas</label><input type="number" id="b-chapas"></div>
                 <div class="form-group"><label>Medidas</label><input type="text" id="b-medidas" placeholder="Ex: 3.25 x 1.95"></div>
                 <div class="form-group"><label>SqFt (converte m² automático)</label><input type="number" step="0.01" id="b-sqft"></div>
               </div>
@@ -432,6 +433,10 @@
                   </select>
                 </div>
                 <div class="form-group"><label>Reservado Para (Cliente)</label><input type="text" id="b-reserved-by" placeholder="Nome do cliente / vendedor"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Numeração da(s) Chapa(s) (Apenas Planilha / Fotos)</label><input type="text" id="b-chapa-num" placeholder="Ex: 101 a 108 ou 101, 102"></div>
+                <div class="form-group"><label>Observação Interna</label><input type="text" id="b-obs-interna" placeholder="Controle interno da equipe"></div>
               </div>
               <div style="display:flex; gap:8px; margin-top:8px;">
                 <button type="submit" id="btn-salvar-bundle">Salvar na Planilha</button>
@@ -632,6 +637,23 @@
     </div>
   </div>
 
+  
+  <!-- MODAL PARA GERAR / COPIAR LINK DE COMPARTILHAMENTO -->
+  <div id="modal-link" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-link-titulo">Gerar Link de Compartilhamento</h3>
+      <p id="modal-link-desc">Copie o link direto abaixo para enviar por WhatsApp ou e-mail.</p>
+      <div class="form-group">
+        <label>Link Gerado</label>
+        <input type="text" id="input-link-gerado" readonly onclick="this.select()">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn-outline" onclick="fecharModalLink()">Fechar</button>
+        <button type="button" id="btn-copiar-link" class="btn-gold" onclick="copiarLinkGerado()">Copiar Link</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PARA COLOCAR FOTO DE CAPA MANUAL EM CADA MATERIAL -->
   <div id="modal-capa" class="modal-backdrop">
     <div class="modal-box">
@@ -666,7 +688,7 @@
     // =========================================================================
     // CONTROLE ANTI-CACHE AUTOMÁTICO (EVITA TER QUE LIMPAR CACHE DO NAVEGADOR)
     // =========================================================================
-    const APP_VERSION = "2026.12.16.6";
+    const APP_VERSION = "2026.12.16.10";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -763,7 +785,7 @@
 
       const colunas = [
         "Bundle", "Bloco", "Material", "Categoria", "Acabamento", "Espessura",
-        "Chapas", "Medidas", "SqFt", "m2", "Price_SqFt", "Price_m2", "Status", "Reserved_By"
+        "Chapas", "Medidas", "SqFt", "m2", "Price_SqFt", "Price_m2", "Status", "Reserved_By", "Chapa_Num"
       ];
 
       const escaparCSV = (v) => {
@@ -781,13 +803,12 @@
         const priceM2Val = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
         const row = [
           b.bundle, b.bloco, b.material, b.categoria, b.acabamento, b.espessura,
-          b.chapas, b.medidas, b.sqft, m2Val, b.priceSqft, priceM2Val, b.status, b.reservedBy
+          b.chapas, b.medidas, b.sqft, m2Val, b.priceSqft, priceM2Val, b.status, b.reservedBy, b.chapaNum
         ];
         linhas.push(row.map(escaparCSV).join(","));
       });
 
-      const blob = new Blob(["﻿" + linhas.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const dataStr = new Date().toISOString().slice(0, 10);
@@ -854,7 +875,20 @@
       document.getElementById("header-usuario").textContent = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
       document.getElementById("tab-usuarios").style.display = usuarioLogado.perfil === "admin" ? "inline-block" : "none";
       carregarConfig();
-      mudarAba("materiais");
+      const params = new URLSearchParams(window.location.search);
+      const stParam = params.get("status");
+      const matParam = params.get("material");
+      if (stParam === "Reserved" || stParam === "Available") {
+        statusVitrineAtual = stParam;
+        statusListaAtual = stParam;
+      }
+      if (matParam) {
+        materialSelecionadoFiltro = matParam;
+        atualizarTituloLista();
+        mudarAba("estoque");
+      } else {
+        mudarAba("materiais");
+      }
       iniciarSincronizacaoTempoReal();
     }
 
@@ -950,6 +984,41 @@
       atualizarTituloLista();
       mudarAba("estoque");
       filtrarBundles();
+    }
+
+    
+    function gerarLinkPortal(materialFiltro = "", statusFiltro = "") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("v");
+      if (materialFiltro) url.searchParams.set("material", materialFiltro);
+      else url.searchParams.delete("material");
+      if (statusFiltro) url.searchParams.set("status", statusFiltro);
+      else url.searchParams.delete("status");
+
+      document.getElementById("modal-link-titulo").textContent = materialFiltro
+        ? `Link do Material — ${materialFiltro}`
+        : "Link do Sistema (Live Inventory)";
+      document.getElementById("modal-link-desc").textContent = materialFiltro
+        ? `Link direto filtrado para ${materialFiltro} (${statusFiltro || "Disponível"}).`
+        : "Copie este link para acessar ou compartilhar o sistema.";
+      document.getElementById("input-link-gerado").value = url.toString();
+      document.getElementById("btn-copiar-link").textContent = "Copiar Link";
+      document.getElementById("modal-link").style.display = "flex";
+    }
+
+    function fecharModalLink() {
+      document.getElementById("modal-link").style.display = "none";
+    }
+
+    async function copiarLinkGerado() {
+      const inp = document.getElementById("input-link-gerado");
+      inp.select();
+      try {
+        await navigator.clipboard.writeText(inp.value);
+      } catch (e) {
+        document.execCommand("copy");
+      }
+      document.getElementById("btn-copiar-link").textContent = "✓ Copiado!";
     }
 
     function sair() {
@@ -1103,6 +1172,7 @@
                     <div class="mat-actions">
                       <button class="btn-mat btn-mat-primary" onclick="abrirEstoqueDoMaterial('${matEscapado}')">Ver Estoque (${qtdNoFiltro})</button>
                       <button class="btn-mat" onclick="abrirModalCapa('${matEscapado}', '${catEscapada}')">Foto Capa</button>
+                      <button class="btn-mat" onclick="gerarLinkPortal('${matEscapado}', statusVitrineAtual)">🔗 Link</button>
                     </div>
                   </div>
                   <div class="mat-stats">
@@ -1230,6 +1300,7 @@
         const matchMat = !materialSelecionadoFiltro || String(b.material || "").trim().toLowerCase() === materialSelecionadoFiltro.toLowerCase();
         const matchTexto =
           String(b.bundle).toLowerCase().includes(busca) ||
+          String(b.chapaNum || "").toLowerCase().includes(busca) ||
           String(b.bloco).toLowerCase().includes(busca) ||
           String(b.material).toLowerCase().includes(busca) ||
           String(b.reservedBy).toLowerCase().includes(busca);
@@ -1254,10 +1325,11 @@
             <thead>
               <tr>
                 <th>Bundle</th>
+                <th>Nº Chapa</th>
                 <th>Bloco</th>
                 <th>Material</th>
                 <th>Acab. / Esp.</th>
-                <th>Chapas</th>
+                <th>Quantidade de Chapas</th>
                 <th>Medidas</th>
                 <th>SqFt / m²</th>
                 <th>Preço SqFt / m²</th>
@@ -1277,7 +1349,8 @@
 
                 return `
                   <tr>
-                    <td><strong>${b.bundle || "-"}</strong></td>
+                    <td title="Bundle"><strong>${b.bundle || "-"}</strong></td>
+                    <td title="Nº Chapa">${b.chapaNum || "-"}</td>
                     <td>${b.bloco || "-"}</td>
                     <td><strong>${b.material || "-"}</strong><br><span style="font-size:0.75rem; color:#64748b;">${b.categoria || ""}</span></td>
                     <td>${b.acabamento || "-"} • ${b.espessura || "-"}</td>
@@ -1393,6 +1466,7 @@ Para qual cliente deseja reservar?`);
       document.getElementById("b-price-sqft").value = b.priceSqft || "";
       document.getElementById("b-status").value = String(b.status || "").toLowerCase().includes("reserv") ? "Reserved" : "Available";
       document.getElementById("b-reserved-by").value = b.reservedBy || "";
+      document.getElementById("b-chapa-num").value = b.chapaNum || "";
       document.getElementById("box-form-bundle").style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1427,7 +1501,8 @@ Para qual cliente deseja reservar?`);
         priceSqft: priceSqft || "",
         priceM2: priceSqft ? Number((priceSqft * 10.7639).toFixed(2)) : "",
         status: document.getElementById("b-status").value,
-        reservedBy: document.getElementById("b-reserved-by").value
+        reservedBy: document.getElementById("b-reserved-by").value,
+        chapaNum: document.getElementById("b-chapa-num").value
       };
 
       try {
@@ -1658,11 +1733,7 @@ Informe o Price SqFt em USD (ou deixe em branco):`, "");
       });
 
       const area = document.getElementById("email-corpo");
-      const blocoInsercao = "
-Available Bundles:
-" + linhasTexto.join("
-") + "
-";
+      const blocoInsercao = "\nAvailable Bundles:\n" + linhasTexto.join("\n") + "\n";
       area.value = (area.value ? area.value + "
 " : "") + blocoInsercao;
     }
