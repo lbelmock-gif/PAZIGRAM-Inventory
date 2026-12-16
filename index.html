@@ -280,7 +280,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.10</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.11</div>
     </div>
   </div>
 
@@ -504,6 +504,13 @@
           <h2>2. Compor Oferta / Campanha em Massa</h2>
           <form id="form-email-massa">
             <div class="form-group">
+              <label>E-mail Remetente (Responder para / Envio)</label>
+              <select id="email-remetente-select">
+                <option value="lorran@pazigramstones.com.br" selected>lorran@pazigramstones.com.br (Pazigram Stones)</option>
+                <option value="lorran@pazigram.com.br">lorran@pazigram.com.br (Pazigram)</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Incluir Bundles Disponíveis na Mensagem (Opcional)</label>
               <div id="chips-bundles-email" class="bundle-chip-list">
                 <span style="font-size:0.8rem; color:var(--muted);">Carregando bundles disponíveis...</span>
@@ -688,7 +695,7 @@
     // =========================================================================
     // CONTROLE ANTI-CACHE AUTOMÁTICO (EVITA TER QUE LIMPAR CACHE DO NAVEGADOR)
     // =========================================================================
-    const APP_VERSION = "2026.12.16.10";
+    const APP_VERSION = "2026.12.16.11";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -1625,6 +1632,11 @@ Informe o Price SqFt em USD (ou deixe em branco):`, "");
     // ABA 4: E-MAIL EM MASSA PARA CLIENTES
     // =========================================================================
     async function prepararTelaEmails() {
+      const sel = document.getElementById("email-remetente-select");
+      if (sel && usuarioLogado && usuarioLogado.email) {
+        const existe = [...sel.options].some(o => o.value.toLowerCase() === String(usuarioLogado.email).toLowerCase());
+        if (existe) sel.value = usuarioLogado.email;
+      }
       if (!todosClientes.length) await carregarClientes();
       if (!todosBundles.length) await carregarTudoEstoque(true);
       renderizarDestinatariosEmail();
@@ -1766,7 +1778,7 @@ Informe o Price SqFt em USD (ou deixe em branco):`, "");
         const res = await chamarAPI({
           acao: "enviarEmailEmMassa",
           remetenteNome: usuarioLogado.nome,
-          remetenteEmail: usuarioLogado.email,
+          remetenteEmail: (document.getElementById("email-remetente-select") && document.getElementById("email-remetente-select").value) || usuarioLogado.email || "lorran@pazigramstones.com.br",
           assunto: document.getElementById("email-assunto").value.trim(),
           corpo: document.getElementById("email-corpo").value,
           destinatarios: destinatarios
