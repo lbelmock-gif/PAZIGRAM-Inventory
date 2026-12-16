@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Base de Clientes | Pazigram</title>
+  <title>PAZIGRAM — Live Inventory</title>
   <style>
     :root {
-      --primary: #1e293b;
+      --primary: #0f172a;
+      --secondary: #1e293b;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --bg: #f1f5f9;
@@ -14,59 +15,105 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --danger: #dc2626;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-    .login-box { background: var(--card); padding: 36px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 400px; }
-    .login-box h1 { font-size: 1.5rem; margin-bottom: 6px; color: var(--primary); }
+    /* LOGIN */
+    #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    .login-box { background: var(--card); padding: 40px 36px; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); width: 100%; max-width: 400px; }
+    .login-brand { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+    .login-box h1 { font-size: 1.55rem; margin-bottom: 6px; color: var(--primary); }
     .login-box p { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
 
     .form-group { margin-bottom: 14px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 5px; color: var(--primary); }
-    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; outline: none; transition: 0.2s; }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-    
-    button { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button:hover { background: var(--accent-hover); }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; color: var(--secondary); }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; transition: 0.2s; background: #fff; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    button, .btn-link { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:hover, .btn-link:hover { background: var(--accent-hover); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-full { width: 100%; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #e2e8f0; }
-    .btn-nav { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 6px 12px; font-size: 0.85rem; }
-    .btn-nav.active { background: var(--accent); border-color: var(--accent); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); }
     .btn-danger:hover { background: #fecaca; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-emerald:hover { background: #047857; }
 
+    /* HEADER & NAV */
     #app-screen { display: none; }
-    header { background: var(--primary); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .user-info { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-    .badge-user { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+    header { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+    .brand-area { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 0.75rem; color: #94a3b8; font-weight: 500; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-nav { background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 7px 14px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-nav:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-nav.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: 370px 1fr; gap: 24px; }
-    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .user-info { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    .badge-user { background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 20px; font-weight: 600; color: #f8fafc; }
 
-    .card { background: var(--card); border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
-    .card h2 { font-size: 1.15rem; margin-bottom: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    /* LAYOUT */
+    .main-wrap { max-width: 1380px; margin: 22px auto; padding: 0 20px; }
+    .split-layout { display: grid; grid-template-columns: 370px 1fr; gap: 22px; }
+    @media (max-width: 980px) { .split-layout { grid-template-columns: 1fr; } }
 
+    .card { background: var(--card); border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* KPI BAR */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    /* TOOLBAR & FILTERS */
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .search-input { max-width: 280px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .filters input { max-width: 260px; }
+    .filters select { max-width: 175px; }
 
-    .cliente-item { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; background: #fff; }
+    /* TABLE */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th { background: #f8fafc; color: var(--secondary); font-weight: 700; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge-status { padding: 4px 9px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+    .st-available { background: var(--success-bg); color: var(--success-text); }
+    .st-reserved { background: var(--warn-bg); color: var(--warn-text); }
+    .st-sold { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* BANNER REDSIS */
+    .redsis-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .redsis-banner h3 { font-size: 1rem; color: #1e3a8a; margin-bottom: 4px; }
+    .redsis-banner p { font-size: 0.85rem; color: #3b82f6; }
+
+    /* CLIENT CARDS */
+    .cliente-item { border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 12px; background: #fff; }
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-    .item-title { font-weight: 700; font-size: 1.05rem; color: var(--primary); }
-    .item-badge { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 0.88rem; color: #334155; margin: 8px 0; }
-    .item-obs { font-size: 0.88rem; margin-top: 8px; color: #475569; background: #f8fafc; padding: 8px 10px; border-radius: 6px; }
-    .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 0.8rem; color: var(--muted); }
-    .msg-erro { color: var(--danger); font-size: 0.85rem; margin-top: 10px; text-align: center; }
-    .loading { text-align: center; padding: 30px; color: var(--muted); }
+    .item-title { font-weight: 700; font-size: 1.02rem; color: var(--primary); }
+    .item-badge { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+    .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 0.86rem; color: #334155; margin: 8px 0; }
+    .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 0.8rem; color: var(--muted); }
+
+    .msg-erro { color: #dc2626; font-size: 0.85rem; margin-top: 10px; text-align: center; }
+    .loading { text-align: center; padding: 32px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -74,8 +121,11 @@
   <!-- TELA DE LOGIN -->
   <div id="login-screen">
     <div class="login-box">
-      <h1>Base de Clientes</h1>
-      <p>Acesso comercial • Pazigram</p>
+      <div class="brand-area" style="margin-bottom:6px;">
+        <span class="login-brand">PAZIGRAM STONE</span>
+      </div>
+      <h1>Live Inventory</h1>
+      <p>Acesso ao estoque disponibilizado, RedsisWeb e clientes</p>
       <form id="form-login">
         <div class="form-group">
           <label>E-mail</label>
@@ -91,13 +141,20 @@
     </div>
   </div>
 
-  <!-- TELA DO SISTEMA -->
+  <!-- PAINEL PRINCIPAL -->
   <div id="app-screen">
     <header>
-      <div class="nav-group">
-        <strong>Portal Comercial</strong>
-        <button id="tab-clientes" class="btn-nav active" onclick="mudarAba('clientes')">Clientes</button>
-        <button id="tab-usuarios" class="btn-nav" style="display:none;" onclick="mudarAba('usuarios')">Gerenciar Usuários</button>
+      <div class="brand-area">
+        <div>
+          <div class="brand-title">PAZIGRAM • LIVE INVENTORY</div>
+          <div class="brand-sub">Estoque & Comercial Online</div>
+        </div>
+        <div class="nav-tabs">
+          <button id="tab-estoque" class="btn-nav active" onclick="mudarAba('estoque')">Estoque Disponível (Bundles)</button>
+          <button id="tab-redsis" class="btn-nav" onclick="mudarAba('redsis')">Estoque Pazigram (RedsisWeb)</button>
+          <button id="tab-clientes" class="btn-nav" onclick="mudarAba('clientes')">Clientes</button>
+          <button id="tab-usuarios" class="btn-nav" style="display:none;" onclick="mudarAba('usuarios')">Gerenciar Usuários</button>
+        </div>
       </div>
       <div class="user-info">
         <span class="badge-user" id="header-usuario">Usuário</span>
@@ -105,113 +162,245 @@
       </div>
     </header>
 
-    <!-- ABA 1: CLIENTES -->
-    <div id="view-clientes" class="container">
-      <div class="card" style="height: fit-content;">
-        <h2 id="form-titulo">Novo Cliente</h2>
-        <form id="form-cliente">
-          <input type="hidden" id="edit-row" value="">
-          <div class="form-group">
-            <label>Empresa *</label>
-            <input type="text" id="empresa" placeholder="Ex: Stone World Surfaces" required>
+    <div class="main-wrap">
+
+      <!-- =====================================================================
+           ABA 1: ESTOQUE DISPONIBILIZADO (BUNDLES)
+           ===================================================================== -->
+      <div id="view-estoque">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Bundles Disponibilizados</div>
+            <div class="kpi-val" id="kpi-bundles">0</div>
           </div>
-          <div class="form-group">
-            <label>Contato Principal (Comprador) *</label>
-            <input type="text" id="contatoPrincipal" placeholder="Ex: Michael Davis" required>
+          <div class="kpi-card">
+            <div class="kpi-label">Total de Chapas (Slabs)</div>
+            <div class="kpi-val" id="kpi-slabs">0</div>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Telefone / WhatsApp</label>
-              <input type="text" id="telefone" placeholder="+1 713 555-0199">
+          <div class="kpi-card">
+            <div class="kpi-label">Total SqFt Disponível</div>
+            <div class="kpi-val" id="kpi-sqft">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Bundles Reservados</div>
+            <div class="kpi-val" id="kpi-reservados">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input type="text" id="filtro-busca" placeholder="Buscar Bundle, Bloco, Material..." onkeyup="filtrarBundles()">
+              <select id="filtro-status" onchange="filtrarBundles()">
+                <option value="">Todos os Status</option>
+                <option value="Available">Available (Disponível)</option>
+                <option value="Reserved">Reserved (Reservado)</option>
+                <option value="Sold">Sold (Vendido)</option>
+              </select>
+              <select id="filtro-espessura" onchange="filtrarBundles()">
+                <option value="">Todas Espessuras</option>
+                <option value="2cm">2cm</option>
+                <option value="3cm">3cm</option>
+              </select>
             </div>
-            <div class="form-group">
-              <label>E-mail</label>
-              <input type="email" id="email" placeholder="buyer@empresa.com">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a id="btn-atalho-redsis" href="https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA" target="_blank" class="btn-outline btn-sm btn-link">↗ Abrir Link RedsisWeb</a>
+              <button class="btn-outline btn-sm" onclick="carregarBundles()">↻ Sincronizar</button>
+              <button class="btn-sm" onclick="abrirModalNovoBundle()">+ Adicionar Bundle</button>
             </div>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Cidade / Estado</label>
-              <input type="text" id="cidadeEstado" placeholder="Ex: Houston, TX">
-            </div>
-            <div class="form-group">
-              <label>País</label>
-              <input type="text" id="pais" placeholder="Ex: EUA">
-            </div>
+
+          <!-- FORMULÁRIO RÁPIDO PARA ADICIONAR / EDITAR BUNDLE -->
+          <div id="box-form-bundle" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:18px;">
+            <h3 id="titulo-form-bundle" style="font-size:1rem; margin-bottom:12px;">Cadastrar / Editar Bundle</h3>
+            <form id="form-bundle">
+              <input type="hidden" id="bundle-row" value="">
+              <div class="form-row-3">
+                <div class="form-group"><label>Bundle *</label><input type="text" id="b-bundle" required></div>
+                <div class="form-group"><label>Bloco *</label><input type="text" id="b-bloco" required></div>
+                <div class="form-group"><label>Material *</label><input type="text" id="b-material" placeholder="Ex: Infinity White" required></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label>Categoria</label><input type="text" id="b-categoria" placeholder="Ex: Quartzite"></div>
+                <div class="form-group"><label>Acabamento</label><input type="text" id="b-acabamento" placeholder="Ex: Polished"></div>
+                <div class="form-group"><label>Espessura</label><input type="text" id="b-espessura" placeholder="Ex: 3cm"></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label>Chapas (Slabs)</label><input type="number" id="b-chapas"></div>
+                <div class="form-group"><label>Medidas</label><input type="text" id="b-medidas" placeholder="Ex: 3.25 x 1.95"></div>
+                <div class="form-group"><label>SqFt (converte m² automático)</label><input type="number" step="0.01" id="b-sqft"></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label>Price SqFt USD (converte m² automático)</label><input type="number" step="0.01" id="b-price-sqft"></div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select id="b-status">
+                    <option value="Available">Available</option>
+                    <option value="Reserved">Reserved</option>
+                    <option value="Sold">Sold</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Reservado Para (Cliente)</label><input type="text" id="b-reserved-by" placeholder="Nome do cliente / vendedor"></div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="submit" id="btn-salvar-bundle">Salvar na Planilha</button>
+                <button type="button" class="btn-outline" onclick="fecharFormBundle()">Cancelar</button>
+              </div>
+            </form>
           </div>
-          <div class="form-group">
-            <label>Observações / Materiais de Interesse</label>
-            <textarea id="observacoes" rows="3" placeholder="Ex: Compra bundles de Infinity White e quartzitos exóticos..."></textarea>
+
+          <div id="tabela-bundles-container">
+            <div class="loading">Carregando estoque da aba Bundles...</div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button type="submit" id="btn-salvar" class="btn-full">Salvar Cliente</button>
-            <button type="button" id="btn-cancelar" class="btn-outline" style="display:none;" onclick="cancelarEdicao()">Cancelar</button>
-          </div>
-        </form>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="toolbar">
-          <h2 style="border:none; margin:0; padding:0;">Clientes Cadastrados (<span id="total-clientes">0</span>)</h2>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="busca" class="search-input" placeholder="Buscar empresa, contato, cidade..." onkeyup="filtrarLista()">
-            <button class="btn-outline btn-sm" onclick="carregarClientes()">↻ Sincronizar</button>
+      <!-- =====================================================================
+           ABA 2: ESTOQUE PAZIGRAM (REDSISWEB + REDSIS_MIRROR)
+           ===================================================================== -->
+      <div id="view-redsis" style="display:none;">
+        <div class="redsis-banner">
+          <div>
+            <h3>Catálogo Geral Pazigram (RedsisWeb)</h3>
+            <p>Acesse o link oficial do estoque completo com fotos em luz natural ou disponibilize itens direto para a aba principal.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="link-redsis-oficial" href="https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA" target="_blank" class="btn-link">↗ Abrir Estoque Completo (RedsisWeb)</a>
+            <button class="btn-outline" onclick="carregarRedsisMirror()">↻ Atualizar Espelho</button>
           </div>
         </div>
-        <div id="lista-container">
-          <div class="loading">Carregando clientes da planilha...</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- ABA 2: GERENCIAR USUÁRIOS (APENAS ADMIN) -->
-    <div id="view-usuarios" class="container" style="display:none;">
-      <div class="card" style="height: fit-content;">
-        <h2>Cadastrar Novo Usuário</h2>
-        <form id="form-usuario">
-          <div class="form-group">
-            <label>Nome Completo *</label>
-            <input type="text" id="user-nome" placeholder="Ex: João Vitor" required>
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input type="text" id="busca-redsis" placeholder="Filtrar no espelho Redsis (Bundle, Bloco, Material)..." onkeyup="filtrarRedsis()">
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted);">
+              Para trocar este link futuramente, basta alterar a célula <strong>B2</strong> da aba <strong>Config</strong> na planilha.
+            </div>
           </div>
-          <div class="form-group">
-            <label>E-mail de Acesso *</label>
-            <input type="email" id="user-email" placeholder="joao@pazigram.com.br" required>
+          <div id="tabela-redsis-container">
+            <div class="loading">Carregando espelho do Redsis...</div>
           </div>
-          <div class="form-group">
-            <label>Senha *</label>
-            <input type="text" id="user-senha" placeholder="Crie uma senha" required>
-          </div>
-          <div class="form-group">
-            <label>Nível de Permissão *</label>
-            <select id="user-perfil">
-              <option value="assistente">Assistente (Cadastra e edita clientes)</option>
-              <option value="admin">Admin (Acesso total + cria usuários)</option>
-            </select>
-          </div>
-          <button type="submit" id="btn-salvar-user" class="btn-full">Criar Acesso</button>
-        </form>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="toolbar">
-          <h2 style="border:none; margin:0; padding:0;">Usuários com Acesso</h2>
-          <button class="btn-outline btn-sm" onclick="carregarUsuarios()">↻ Atualizar</button>
+      <!-- =====================================================================
+           ABA 3: CLIENTES (SINCRONIZADO COM A ABA CLIENTS)
+           ===================================================================== -->
+      <div id="view-clientes" class="split-layout" style="display:none;">
+        <div class="card" style="height: fit-content;">
+          <h2 id="form-cli-titulo">Novo Cliente</h2>
+          <form id="form-cliente">
+            <input type="hidden" id="cli-row" value="">
+            <div class="form-group">
+              <label>Empresa (Company) *</label>
+              <input type="text" id="cli-company" placeholder="Ex: Paragon Exotic Stones" required>
+            </div>
+            <div class="form-group">
+              <label>Contato Principal (Contact Name) *</label>
+              <input type="text" id="cli-contact" placeholder="Ex: John Smith" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Estado / Região</label>
+                <input type="text" id="cli-region" placeholder="Ex: Texas / NJ">
+              </div>
+              <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="cli-email" placeholder="buyer@company.com">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Espessura Preferida</label>
+                <input type="text" id="cli-thickness" placeholder="Ex: 3cm / 2cm">
+              </div>
+              <div class="form-group">
+                <label>Categoria Preferida</label>
+                <input type="text" id="cli-category" placeholder="Ex: Quartzite, Dolomite">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cargo / Observações (Role)</label>
+              <input type="text" id="cli-role" placeholder="Ex: Buyer / Owner">
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar Cliente</button>
+              <button type="button" id="btn-cancelar-cli" class="btn-outline" style="display:none;" onclick="cancelarEdicaoCli()">Cancelar</button>
+            </div>
+          </form>
         </div>
-        <div id="lista-usuarios">
-          <div class="loading">Carregando usuários...</div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="border:none; margin:0; padding:0;">Clientes (<span id="total-clientes">0</span>)</h2>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="busca-cli" placeholder="Buscar empresa, comprador, região..." onkeyup="filtrarClientes()">
+              <button class="btn-outline btn-sm" onclick="carregarClientes()">↻ Atualizar</button>
+            </div>
+          </div>
+          <div id="lista-clientes">
+            <div class="loading">Carregando clientes da aba Clients...</div>
+          </div>
         </div>
       </div>
+
+      <!-- =====================================================================
+           ABA 4: GERENCIAR USUÁRIOS (APENAS ADMIN)
+           ===================================================================== -->
+      <div id="view-usuarios" class="split-layout" style="display:none;">
+        <div class="card" style="height: fit-content;">
+          <h2>Cadastrar Novo Usuário</h2>
+          <form id="form-usuario">
+            <div class="form-group">
+              <label>Nome Completo *</label>
+              <input type="text" id="user-nome" placeholder="Ex: João Vitor" required>
+            </div>
+            <div class="form-group">
+              <label>E-mail de Acesso *</label>
+              <input type="email" id="user-email" placeholder="joao@pazigram.com.br" required>
+            </div>
+            <div class="form-group">
+              <label>Senha *</label>
+              <input type="text" id="user-senha" placeholder="Crie uma senha" required>
+            </div>
+            <div class="form-group">
+              <label>Nível de Permissão *</label>
+              <select id="user-perfil">
+                <option value="assistente">Assistente (Consulta, reserva e cadastra clientes)</option>
+                <option value="admin">Admin (Acesso total + gerencia usuários)</option>
+              </select>
+            </div>
+            <button type="submit" id="btn-salvar-user" class="btn-full">Criar Acesso</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="border:none; margin:0; padding:0;">Usuários com Acesso</h2>
+            <button class="btn-outline btn-sm" onclick="carregarUsuarios()">↻ Atualizar</button>
+          </div>
+          <div id="lista-usuarios">
+            <div class="loading">Carregando usuários...</div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzKb2MT6mgCAA8Ifg6Yz_kghWrYlBERwsuMbY5wIDMpsHy8ThNgU_EdcCk2W27S6SX8/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbz-hCxz7hWQd93pFBw5ObOBoUepRR96pdkfNAiymIoRmRuue121EG1tWy3Nb-ZSTuY/exec";
 
     let usuarioLogado = null;
+    let todosBundles = [];
+    let todosRedsis = [];
     let todosClientes = [];
+    let redsisUrlAtual = "https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA";
 
     window.onload = () => {
-      const salvo = sessionStorage.getItem("usuario_sistema");
+      const salvo = sessionStorage.getItem("pazigram_user");
       if (salvo) {
         usuarioLogado = JSON.parse(salvo);
         abrirPainel();
@@ -243,13 +432,13 @@
 
         if (res.sucesso) {
           usuarioLogado = res.usuario;
-          sessionStorage.setItem("usuario_sistema", JSON.stringify(usuarioLogado));
+          sessionStorage.setItem("pazigram_user", JSON.stringify(usuarioLogado));
           abrirPainel();
         } else {
           erroDiv.textContent = res.mensagem || "E-mail ou senha inválidos.";
         }
       } catch (err) {
-        erroDiv.textContent = "Erro de conexão com a planilha.";
+        erroDiv.textContent = "Erro de conexão com a planilha Live Inventory.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Entrar no Sistema";
@@ -260,180 +449,491 @@
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("app-screen").style.display = "block";
       document.getElementById("header-usuario").textContent = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
-      
-      if (usuarioLogado.perfil === "admin") {
-        document.getElementById("tab-usuarios").style.display = "inline-block";
-      } else {
-        document.getElementById("tab-usuarios").style.display = "none";
-      }
+      document.getElementById("tab-usuarios").style.display = usuarioLogado.perfil === "admin" ? "inline-block" : "none";
+      carregarConfig();
+      mudarAba("estoque");
+    }
 
-      mudarAba("clientes");
+    async function carregarConfig() {
+      try {
+        const res = await chamarAPI({ acao: "getConfig" });
+        if (res.sucesso && res.redsisUrl) {
+          redsisUrlAtual = res.redsisUrl;
+          document.getElementById("btn-atalho-redsis").href = redsisUrlAtual;
+          document.getElementById("link-redsis-oficial").href = redsisUrlAtual;
+        }
+      } catch (e) {}
     }
 
     function mudarAba(aba) {
+      document.getElementById("view-estoque").style.display = aba === "estoque" ? "block" : "none";
+      document.getElementById("view-redsis").style.display = aba === "redsis" ? "block" : "none";
       document.getElementById("view-clientes").style.display = aba === "clientes" ? "grid" : "none";
       document.getElementById("view-usuarios").style.display = aba === "usuarios" ? "grid" : "none";
+
+      document.getElementById("tab-estoque").classList.toggle("active", aba === "estoque");
+      document.getElementById("tab-redsis").classList.toggle("active", aba === "redsis");
       document.getElementById("tab-clientes").classList.toggle("active", aba === "clientes");
       document.getElementById("tab-usuarios").classList.toggle("active", aba === "usuarios");
 
+      if (aba === "estoque") carregarBundles();
+      if (aba === "redsis") carregarRedsisMirror();
       if (aba === "clientes") carregarClientes();
       if (aba === "usuarios") carregarUsuarios();
     }
 
     function sair() {
-      sessionStorage.removeItem("usuario_sistema");
+      sessionStorage.removeItem("pazigram_user");
       usuarioLogado = null;
       document.getElementById("app-screen").style.display = "none";
       document.getElementById("login-screen").style.display = "flex";
       document.getElementById("login-senha").value = "";
     }
 
-    // --- CLIENTES ---
-    async function carregarClientes() {
-      const container = document.getElementById("lista-container");
-      container.innerHTML = '<div class="loading">Sincronizando com a aba Clientes...</div>';
+    // =========================================================================
+    // ABA 1: ESTOQUE DISPONÍVEL (BUNDLES)
+    // =========================================================================
+    async function carregarBundles() {
+      const container = document.getElementById("tabela-bundles-container");
+      container.innerHTML = '<div class="loading">Sincronizando estoque com a planilha...</div>';
 
       try {
-        const res = await chamarAPI({ acao: "listarClientes" });
+        const res = await chamarAPI({ acao: "listarBundles" });
         if (res.sucesso) {
-          todosClientes = res.dados;
-          renderizarLista(todosClientes);
+          todosBundles = res.dados;
+          filtrarBundles();
         } else {
           container.innerHTML = `<div class="msg-erro">${res.mensagem}</div>`;
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="msg-erro">Erro ao carregar o estoque.</div>';
+      }
+    }
+
+    function filtrarBundles() {
+      const busca = document.getElementById("filtro-busca").value.toLowerCase();
+      const status = document.getElementById("filtro-status").value.toLowerCase();
+      const espessura = document.getElementById("filtro-espessura").value.toLowerCase();
+
+      const filtrados = todosBundles.filter(b => {
+        const matchTexto =
+          String(b.bundle).toLowerCase().includes(busca) ||
+          String(b.bloco).toLowerCase().includes(busca) ||
+          String(b.material).toLowerCase().includes(busca) ||
+          String(b.reservedBy).toLowerCase().includes(busca);
+        const matchStatus = !status || String(b.status).toLowerCase().includes(status);
+        const matchEsp = !espessura || String(b.espessura).toLowerCase().includes(espessura);
+        return matchTexto && matchStatus && matchEsp;
+      });
+
+      renderizarBundles(filtrados);
+    }
+
+    function renderizarBundles(lista) {
+      let totalSlabs = 0;
+      let totalSqft = 0;
+      let totalRes = 0;
+
+      lista.forEach(b => {
+        totalSlabs += Number(b.chapas) || 0;
+        if (String(b.status).toLowerCase().includes("available")) {
+          totalSqft += Number(b.sqft) || 0;
+        }
+        if (String(b.status).toLowerCase().includes("reserved")) {
+          totalRes++;
+        }
+      });
+
+      document.getElementById("kpi-bundles").textContent = lista.length;
+      document.getElementById("kpi-slabs").textContent = totalSlabs.toLocaleString("pt-BR");
+      document.getElementById("kpi-sqft").textContent = totalSqft.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      document.getElementById("kpi-reservados").textContent = totalRes;
+
+      const container = document.getElementById("tabela-bundles-container");
+      if (!lista.length) {
+        container.innerHTML = '<div class="loading">Nenhum bundle disponibilizado ainda. Clique em "+ Adicionar Bundle" ou importe da aba RedsisWeb.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bundle</th>
+                <th>Bloco</th>
+                <th>Material</th>
+                <th>Acab. / Esp.</th>
+                <th>Chapas</th>
+                <th>Medidas</th>
+                <th>SqFt / m²</th>
+                <th>Preço SqFt / m²</th>
+                <th>Status</th>
+                <th>Reservado Por</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lista.map(b => {
+                const stLower = String(b.status || "Available").toLowerCase();
+                let stClass = "st-available";
+                if (stLower.includes("reserv")) stClass = "st-reserved";
+                if (stLower.includes("sold") || stLower.includes("vend")) stClass = "st-sold";
+
+                const m2Calc = b.m2 || (b.sqft ? (Number(b.sqft) / 10.7639).toFixed(2) : "");
+                const priceM2Calc = b.priceM2 || (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
+
+                return `
+                  <tr>
+                    <td><strong>${b.bundle || "-"}</strong></td>
+                    <td>${b.bloco || "-"}</td>
+                    <td><strong>${b.material || "-"}</strong><br><span style="font-size:0.75rem; color:#64748b;">${b.categoria || ""}</span></td>
+                    <td>${b.acabamento || "-"} • ${b.espessura || "-"}</td>
+                    <td>${b.chapas || "-"}</td>
+                    <td>${b.medidas || "-"}</td>
+                    <td>${b.sqft ? `<strong>${b.sqft}</strong> ft²<br><span style="font-size:0.75rem; color:#64748b;">${m2Calc} m²</span>` : "-"}</td>
+                    <td>${b.priceSqft ? `<strong>$${Number(b.priceSqft).toFixed(2)}</strong>/ft²<br><span style="font-size:0.75rem; color:#64748b;">$${Number(priceM2Calc).toFixed(2)}/m²</span>` : "-"}</td>
+                    <td><span class="badge-status ${stClass}">${b.status || "Available"}</span></td>
+                    <td>${b.reservedBy || "-"}</td>
+                    <td style="white-space:nowrap;">
+                      ${stClass === "st-available"
+                        ? `<button class="btn-sm" onclick="reservarRapido(${b.rowNumber})">Reservar</button>`
+                        : `<button class="btn-outline btn-sm" onclick="liberarBundle(${b.rowNumber})">Liberar</button>`
+                      }
+                      <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function reservarRapido(rowNumber) {
+      const cliente = prompt("Para qual cliente deseja reservar este bundle?");
+      if (!cliente) return;
+      const textoReserva = `${cliente} (${usuarioLogado.nome})`;
+      await chamarAPI({ acao: "atualizarStatusBundle", rowNumber, status: "Reserved", reservedBy: textoReserva });
+      await carregarBundles();
+    }
+
+    async function liberarBundle(rowNumber) {
+      if (!confirm("Voltar este bundle para Available (Disponível)?")) return;
+      await chamarAPI({ acao: "atualizarStatusBundle", rowNumber, status: "Available", reservedBy: "" });
+      await carregarBundles();
+    }
+
+    function abrirModalNovoBundle() {
+      document.getElementById("titulo-form-bundle").textContent = "Cadastrar Novo Bundle";
+      document.getElementById("bundle-row").value = "";
+      document.getElementById("form-bundle").reset();
+      document.getElementById("box-form-bundle").style.display = "block";
+    }
+
+    function editarBundle(b) {
+      document.getElementById("titulo-form-bundle").textContent = "Editar Bundle " + b.bundle;
+      document.getElementById("bundle-row").value = b.rowNumber;
+      document.getElementById("b-bundle").value = b.bundle || "";
+      document.getElementById("b-bloco").value = b.bloco || "";
+      document.getElementById("b-material").value = b.material || "";
+      document.getElementById("b-categoria").value = b.categoria || "";
+      document.getElementById("b-acabamento").value = b.acabamento || "";
+      document.getElementById("b-espessura").value = b.espessura || "";
+      document.getElementById("b-chapas").value = b.chapas || "";
+      document.getElementById("b-medidas").value = b.medidas || "";
+      document.getElementById("b-sqft").value = b.sqft || "";
+      document.getElementById("b-price-sqft").value = b.priceSqft || "";
+      document.getElementById("b-status").value = b.status || "Available";
+      document.getElementById("b-reserved-by").value = b.reservedBy || "";
+      document.getElementById("box-form-bundle").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fecharFormBundle() {
+      document.getElementById("box-form-bundle").style.display = "none";
+      document.getElementById("form-bundle").reset();
+    }
+
+    document.getElementById("form-bundle").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-salvar-bundle");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      const sqft = Number(document.getElementById("b-sqft").value) || 0;
+      const priceSqft = Number(document.getElementById("b-price-sqft").value) || 0;
+
+      const payload = {
+        acao: "salvarBundle",
+        rowNumber: document.getElementById("bundle-row").value,
+        bundle: document.getElementById("b-bundle").value,
+        bloco: document.getElementById("b-bloco").value,
+        material: document.getElementById("b-material").value,
+        categoria: document.getElementById("b-categoria").value,
+        acabamento: document.getElementById("b-acabamento").value,
+        espessura: document.getElementById("b-espessura").value,
+        chapas: document.getElementById("b-chapas").value,
+        medidas: document.getElementById("b-medidas").value,
+        sqft: sqft || "",
+        m2: sqft ? Number((sqft / 10.7639).toFixed(2)) : "",
+        priceSqft: priceSqft || "",
+        priceM2: priceSqft ? Number((priceSqft * 10.7639).toFixed(2)) : "",
+        status: document.getElementById("b-status").value,
+        reservedBy: document.getElementById("b-reserved-by").value
+      };
+
+      try {
+        const res = await chamarAPI(payload);
+        if (res.sucesso) {
+          fecharFormBundle();
+          await carregarBundles();
+        } else {
+          alert(res.mensagem);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar na Planilha";
+      }
+    });
+
+    // =========================================================================
+    // ABA 2: REDSIS_MIRROR (ESTOQUE GERAL PAZIGRAM)
+    // =========================================================================
+    async function carregarRedsisMirror() {
+      const container = document.getElementById("tabela-redsis-container");
+      container.innerHTML = '<div class="loading">Carregando itens da aba Redsis_Mirror...</div>';
+
+      try {
+        const res = await chamarAPI({ acao: "listarRedsis" });
+        if (res.sucesso) {
+          todosRedsis = res.dados;
+          filtrarRedsis();
+        } else {
+          container.innerHTML = `<div class="msg-erro">${res.mensagem}</div>`;
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="msg-erro">Erro ao carregar espelho Redsis.</div>';
+      }
+    }
+
+    function filtrarRedsis() {
+      const termo = document.getElementById("busca-redsis").value.toLowerCase();
+      const filtrados = todosRedsis.filter(r =>
+        String(r.bundle).toLowerCase().includes(termo) ||
+        String(r.block).toLowerCase().includes(termo) ||
+        String(r.material).toLowerCase().includes(termo)
+      );
+
+      const container = document.getElementById("tabela-redsis-container");
+      if (!filtrados.length) {
+        container.innerHTML = `<div class="loading">Nenhum item preenchido na aba <strong>Redsis_Mirror</strong> ainda.<br><br>Você pode abrir o link acima para consultar tudo direto no RedsisWeb ou colar a lista na aba <strong>Redsis_Mirror</strong> da planilha.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bundle</th>
+                <th>Block</th>
+                <th>Material</th>
+                <th>Finish / Thickness</th>
+                <th>Slabs</th>
+                <th>Dimensions</th>
+                <th>SqFt</th>
+                <th>Foto / Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtrados.map(r => `
+                <tr>
+                  <td><strong>${r.bundle || "-"}</strong></td>
+                  <td>${r.block || "-"}</td>
+                  <td><strong>${r.material || "-"}</strong></td>
+                  <td>${r.finish || "-"} • ${r.thickness || "-"}</td>
+                  <td>${r.slabs || "-"}</td>
+                  <td>${r.dimensions || "-"}</td>
+                  <td>${r.sqft || "-"}</td>
+                  <td style="white-space:nowrap;">
+                    ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank" class="btn-outline btn-sm btn-link">Foto</a>` : ""}
+                    <button class="btn-emerald btn-sm" onclick='disponibilizarDoRedsis(${JSON.stringify(r)})'>+ Disponibilizar</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function disponibilizarDoRedsis(item) {
+      const preco = prompt(`Disponibilizar Bundle ${item.bundle} (${item.material}) no estoque comercial.
+Informe o Price SqFt em USD (ou deixe em branco):`, "");
+      if (preco === null) return;
+      const priceSqft = Number(preco) || 0;
+      const sqft = Number(item.sqft) || 0;
+
+      const res = await chamarAPI({
+        acao: "salvarBundle",
+        rowNumber: "",
+        bundle: item.bundle,
+        bloco: item.block,
+        material: item.material,
+        categoria: "",
+        acabamento: item.finish,
+        espessura: item.thickness,
+        chapas: item.slabs,
+        medidas: item.dimensions,
+        sqft: sqft || "",
+        m2: sqft ? Number((sqft / 10.7639).toFixed(2)) : "",
+        priceSqft: priceSqft || "",
+        priceM2: priceSqft ? Number((priceSqft * 10.7639).toFixed(2)) : "",
+        status: "Available",
+        reservedBy: ""
+      });
+
+      if (res.sucesso) {
+        alert("Bundle disponibilizado na aba Estoque Disponível!");
+      }
+    }
+
+    // =========================================================================
+    // ABA 3: CLIENTES (ABA CLIENTS)
+    // =========================================================================
+    async function carregarClientes() {
+      const container = document.getElementById("lista-clientes");
+      container.innerHTML = '<div class="loading">Sincronizando aba Clients...</div>';
+
+      try {
+        const res = await chamarAPI({ acao: "listarClients" });
+        if (res.sucesso) {
+          todosClientes = res.dados;
+          renderizarClientes(todosClientes);
         }
       } catch (err) {
         container.innerHTML = '<div class="msg-erro">Erro ao carregar clientes.</div>';
       }
     }
 
-    function renderizarLista(lista) {
+    function renderizarClientes(lista) {
       document.getElementById("total-clientes").textContent = lista.length;
-      const container = document.getElementById("lista-container");
+      const container = document.getElementById("lista-clientes");
       if (!lista.length) {
-        container.innerHTML = '<div class="loading">Nenhum cliente cadastrado ainda.</div>';
+        container.innerHTML = '<div class="loading">Nenhum cliente cadastrado na aba Clients ainda.</div>';
         return;
       }
 
-      container.innerHTML = lista.map(cli => `
+      container.innerHTML = lista.map(c => `
         <div class="cliente-item">
           <div class="item-header">
-            <div class="item-title">${cli.empresa}</div>
-            ${(cli.cidadeEstado || cli.pais) ? `<span class="item-badge">${[cli.cidadeEstado, cli.pais].filter(Boolean).join(" • ")}</span>` : ""}
+            <div class="item-title">${c.company}</div>
+            ${c.region ? `<span class="item-badge">${c.region}</span>` : ""}
           </div>
           <div class="item-grid">
-            <div><strong>Contato:</strong> ${cli.contatoPrincipal || "-"}</div>
-            <div><strong>Tel/WhatsApp:</strong> ${cli.telefone || "-"}</div>
-            <div><strong>E-mail:</strong> ${cli.email || "-"}</div>
+            <div><strong>Contato:</strong> ${c.contactName || "-"}</div>
+            <div><strong>E-mail:</strong> ${c.email || "-"}</div>
+            <div><strong>Espessura Pref.:</strong> ${c.thicknessPref || "-"}</div>
+            <div><strong>Materiais Pref.:</strong> ${c.categoryPref || "-"}</div>
           </div>
-          ${cli.observacoes ? `<div class="item-obs">${cli.observacoes}</div>` : ""}
           <div class="item-footer">
-            <span>Origem: <strong>${cli.cadastradoPor}</strong> ${cli.dataCadastro ? `(${cli.dataCadastro})` : ""}</span>
+            <span>Cargo/Obs: <strong>${c.role || "-"}</strong></span>
             <div style="display:flex; gap:6px;">
-              <button class="btn-outline btn-sm" onclick='prepararEdicao(${JSON.stringify(cli)})'>Editar</button>
-              ${usuarioLogado.perfil === "admin" ? `<button class="btn-danger btn-sm" onclick="excluirCliente(${cli.rowNumber})">Excluir</button>` : ""}
+              <button class="btn-outline btn-sm" onclick='prepararEdicaoCli(${JSON.stringify(c)})'>Editar</button>
+              ${usuarioLogado.perfil === "admin" ? `<button class="btn-danger btn-sm" onclick="excluirCliente(${c.rowNumber})">Excluir</button>` : ""}
             </div>
           </div>
         </div>
       `).join("");
     }
 
-    function filtrarLista() {
-      const termo = document.getElementById("busca").value.toLowerCase();
+    function filtrarClientes() {
+      const termo = document.getElementById("busca-cli").value.toLowerCase();
       const filtrados = todosClientes.filter(c =>
-        String(c.empresa).toLowerCase().includes(termo) ||
-        String(c.contatoPrincipal).toLowerCase().includes(termo) ||
-        String(c.cidadeEstado).toLowerCase().includes(termo) ||
-        String(c.pais).toLowerCase().includes(termo)
+        String(c.company).toLowerCase().includes(termo) ||
+        String(c.contactName).toLowerCase().includes(termo) ||
+        String(c.region).toLowerCase().includes(termo) ||
+        String(c.categoryPref).toLowerCase().includes(termo)
       );
-      renderizarLista(filtrados);
+      renderizarClientes(filtrados);
     }
 
-    function prepararEdicao(cli) {
-      document.getElementById("form-titulo").textContent = "Editar Cliente";
-      document.getElementById("edit-row").value = cli.rowNumber;
-      document.getElementById("empresa").value = cli.empresa || "";
-      document.getElementById("contatoPrincipal").value = cli.contatoPrincipal || "";
-      document.getElementById("telefone").value = cli.telefone || "";
-      document.getElementById("email").value = cli.email || "";
-      document.getElementById("cidadeEstado").value = cli.cidadeEstado || "";
-      document.getElementById("pais").value = cli.pais || "";
-      document.getElementById("observacoes").value = cli.observacoes || "";
-      document.getElementById("btn-salvar").textContent = "Atualizar Dados";
-      document.getElementById("btn-cancelar").style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function prepararEdicaoCli(c) {
+      document.getElementById("form-cli-titulo").textContent = "Editar Cliente";
+      document.getElementById("cli-row").value = c.rowNumber;
+      document.getElementById("cli-company").value = c.company || "";
+      document.getElementById("cli-contact").value = c.contactName || "";
+      document.getElementById("cli-region").value = c.region || "";
+      document.getElementById("cli-email").value = c.email || "";
+      document.getElementById("cli-thickness").value = c.thicknessPref || "";
+      document.getElementById("cli-category").value = c.categoryPref || "";
+      document.getElementById("cli-role").value = c.role || "";
+      document.getElementById("btn-salvar-cli").textContent = "Atualizar Cliente";
+      document.getElementById("btn-cancelar-cli").style.display = "inline-block";
     }
 
-    function cancelarEdicao() {
-      document.getElementById("form-titulo").textContent = "Novo Cliente";
-      document.getElementById("edit-row").value = "";
+    function cancelarEdicaoCli() {
+      document.getElementById("form-cli-titulo").textContent = "Novo Cliente";
+      document.getElementById("cli-row").value = "";
       document.getElementById("form-cliente").reset();
-      document.getElementById("btn-salvar").textContent = "Salvar Cliente";
-      document.getElementById("btn-cancelar").style.display = "none";
+      document.getElementById("btn-salvar-cli").textContent = "Salvar Cliente";
+      document.getElementById("btn-cancelar-cli").style.display = "none";
     }
 
     document.getElementById("form-cliente").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("btn-salvar");
-      const rowNumber = document.getElementById("edit-row").value;
+      const btn = document.getElementById("btn-salvar-cli");
       btn.disabled = true;
       btn.textContent = "Salvando...";
 
-      const payload = {
-        acao: rowNumber ? "editarCliente" : "adicionarCliente",
-        rowNumber: rowNumber,
-        empresa: document.getElementById("empresa").value,
-        contatoPrincipal: document.getElementById("contatoPrincipal").value,
-        telefone: document.getElementById("telefone").value,
-        email: document.getElementById("email").value,
-        cidadeEstado: document.getElementById("cidadeEstado").value,
-        pais: document.getElementById("pais").value,
-        observacoes: document.getElementById("observacoes").value,
-        cadastradoPor: usuarioLogado.nome,
-        editadoPor: usuarioLogado.nome
-      };
-
       try {
-        const res = await chamarAPI(payload);
+        const res = await chamarAPI({
+          acao: "salvarClient",
+          rowNumber: document.getElementById("cli-row").value,
+          company: document.getElementById("cli-company").value,
+          region: document.getElementById("cli-region").value,
+          thicknessPref: document.getElementById("cli-thickness").value,
+          categoryPref: document.getElementById("cli-category").value,
+          contactName: document.getElementById("cli-contact").value,
+          email: document.getElementById("cli-email").value,
+          role: document.getElementById("cli-role").value
+        });
+
         if (res.sucesso) {
-          cancelarEdicao();
+          cancelarEdicaoCli();
           await carregarClientes();
-        } else {
-          alert(res.mensagem);
         }
-      } catch (err) {
-        alert("Erro ao salvar cliente.");
       } finally {
         btn.disabled = false;
-        btn.textContent = document.getElementById("edit-row").value ? "Atualizar Dados" : "Salvar Cliente";
+        btn.textContent = "Salvar Cliente";
       }
     });
 
     async function excluirCliente(rowNumber) {
-      if (!confirm("Deseja realmente excluir este cliente da planilha?")) return;
-      await chamarAPI({ acao: "excluirCliente", rowNumber });
+      if (!confirm("Remover este cliente da aba Clients?")) return;
+      await chamarAPI({ acao: "excluirClient", rowNumber });
       await carregarClientes();
     }
 
-    // --- USUÁRIOS ---
+    // =========================================================================
+    // ABA 4: USUÁRIOS (ABA USUARIOS)
+    // =========================================================================
     async function carregarUsuarios() {
       const container = document.getElementById("lista-usuarios");
       container.innerHTML = '<div class="loading">Carregando usuários...</div>';
-
-      try {
-        const res = await chamarAPI({ acao: "listarUsuarios" });
-        if (res.sucesso) {
-          container.innerHTML = res.dados.map(u => `
-            <div class="cliente-item" style="display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <div class="item-title">${u.nome} <span class="item-badge">${u.perfil}</span></div>
-                <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">${u.email}</div>
-              </div>
-              ${u.email !== usuarioLogado.email ? `<button class="btn-danger btn-sm" onclick="excluirUsuario(${u.rowNumber})">Remover Acesso</button>` : `<span style="font-size:0.8rem; color:#64748b;">(Você)</span>`}
+      const res = await chamarAPI({ acao: "listarUsuarios" });
+      if (res.sucesso) {
+        container.innerHTML = res.dados.map(u => `
+          <div class="cliente-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="item-title">${u.nome} <span class="item-badge">${u.perfil}</span></div>
+              <div style="font-size:0.85rem; color:#64748b; margin-top:4px;">${u.email}</div>
             </div>
-          `).join("");
-        }
-      } catch (err) {
-        container.innerHTML = '<div class="msg-erro">Erro ao carregar usuários.</div>';
+            ${u.email !== usuarioLogado.email ? `<button class="btn-danger btn-sm" onclick="excluirUsuario(${u.rowNumber})">Remover</button>` : `<span style="font-size:0.8rem; color:#64748b;">(Você)</span>`}
+          </div>
+        `).join("");
       }
     }
 
@@ -442,7 +942,6 @@
       const btn = document.getElementById("btn-salvar-user");
       btn.disabled = true;
       btn.textContent = "Criando...";
-
       try {
         const res = await chamarAPI({
           acao: "adicionarUsuario",
@@ -451,15 +950,12 @@
           senha: document.getElementById("user-senha").value,
           perfil: document.getElementById("user-perfil").value
         });
-
         if (res.sucesso) {
           document.getElementById("form-usuario").reset();
           await carregarUsuarios();
         } else {
           alert(res.mensagem);
         }
-      } catch (err) {
-        alert("Erro ao criar usuário.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Criar Acesso";
@@ -467,7 +963,7 @@
     });
 
     async function excluirUsuario(rowNumber) {
-      if (!confirm("Remover o acesso deste usuário?")) return;
+      if (!confirm("Remover acesso deste usuário?")) return;
       await chamarAPI({ acao: "excluirUsuario", rowNumber });
       await carregarUsuarios();
     }
