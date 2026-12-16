@@ -200,6 +200,26 @@
     .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 0.84rem; color: #334155; margin: 6px 0; }
     .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.78rem; color: var(--muted); }
 
+    .auto-calc-badge {
+      display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 6px; margin-left: 4px;
+    }
+    .auto-calc-cell {
+      background: #f1f5f9 !important; color: #475569; border-left: 3px solid #16a34a;
+    }
+    .dim-converter-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 9px; padding: 10px 12px;
+      margin-bottom: 13px;
+    }
+    .dim-converter-title {
+      font-size: 0.76rem; font-weight: 700; color: #166534; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .dim-converter-grid {
+      display: grid; grid-template-columns: 1fr 1fr 120px auto; gap: 8px; align-items: end;
+    }
+    @media (max-width: 720px) { .dim-converter-grid { grid-template-columns: 1fr; } }
+
     .msg-erro { color: #dc2626; font-size: 0.84rem; margin-top: 10px; text-align: center; background: #fef2f2; padding: 8px; border-radius: 8px; display: none; }
     .loading { text-align: center; padding: 28px; color: var(--muted); }
   </style>
@@ -227,7 +247,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.17</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.20</div>
     </div>
   </div>
 
@@ -349,12 +369,17 @@
                 <div class="form-group"><label>Acabamento</label><input type="text" id="b-acabamento" placeholder="Ex: Polished"></div>
               </div>
               <div class="form-row-3">
-                <div class="form-group"><label>Espessura</label><input type="text" id="b-espessura" placeholder="Ex: 3cm"></div>
-                <div class="form-group"><label>Quantidade de Chapas</label><input type="number" id="b-chapas"></div>
-                <div class="form-group"><label>Medidas</label><input type="text" id="b-medidas" placeholder="Ex: 3.25 x 1.95"></div>
+                <div class="form-group"><label>Espessura</label><input type="text" id="b-espessura" placeholder="Ex: 3cm" oninput="recalcularCamposAutomaticosForm()"></div>
+                <div class="form-group"><label>Quantidade de Chapas</label><input type="number" id="b-chapas" oninput="recalcularCamposAutomaticosForm()"></div>
+                <div class="form-group"><label>Comprimento (m ou cm)</label><input type="number" step="0.01" id="b-comprimento" placeholder="Ex: 3.25 ou 325" oninput="recalcularCamposAutomaticosForm()"></div>
               </div>
               <div class="form-row-3">
-                <div class="form-group"><label>Price SqFt USD (converte Price m² automático)</label><input type="number" step="0.01" id="b-price-sqft"></div>
+                <div class="form-group"><label>Altura (m ou cm)</label><input type="number" step="0.01" id="b-altura" placeholder="Ex: 1.95 ou 195" oninput="recalcularCamposAutomaticosForm()"></div>
+                <div class="form-group"><label>m² Total (Automático)</label><input type="text" id="b-m2" readonly placeholder="Calculado automático" style="background:#e5e7eb; color:#475569; cursor:not-allowed;"></div>
+                <div class="form-group"><label>Price SqFt USD</label><input type="number" step="0.01" id="b-price-sqft" placeholder="Ex: 28.00" oninput="recalcularCamposAutomaticosForm()"></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label>Price m² USD (Automático)</label><input type="text" id="b-price-m2" readonly placeholder="Calculado automático" style="background:#e5e7eb; color:#475569; cursor:not-allowed;"></div>
                 <div class="form-group">
                   <label>Status</label>
                   <select id="b-status">
@@ -570,7 +595,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.17";
+    const APP_VERSION = "2026.12.16.20";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -609,6 +634,28 @@
       window.addEventListener("offline", () => setModoOffline(true));
       window.addEventListener("online", () => carregarTudoEstoque(true));
     };
+
+    function recalcularCamposAutomaticosForm() {
+      const comp = parseFloat(document.getElementById("b-comprimento").value);
+      const alt = parseFloat(document.getElementById("b-altura").value);
+      const chapasRaw = parseFloat(document.getElementById("b-chapas").value);
+      const chapas = !isNaN(chapasRaw) && chapasRaw > 0 ? chapasRaw : 1;
+
+      if (!isNaN(comp) && !isNaN(alt)) {
+        const cM = comp > 20 ? comp / 100 : comp;
+        const aM = alt > 20 ? alt / 100 : alt;
+        document.getElementById("b-m2").value = (cM * aM * chapas).toFixed(2);
+      } else {
+        document.getElementById("b-m2").value = "";
+      }
+
+      const priceSqft = parseFloat(document.getElementById("b-price-sqft").value);
+      if (!isNaN(priceSqft)) {
+        document.getElementById("b-price-m2").value = (priceSqft * 10.7639).toFixed(2);
+      } else {
+        document.getElementById("b-price-m2").value = "";
+      }
+    }
 
     function abrirModalConfig() {
       document.getElementById("cfg-redsis-url").value = redsisUrlAtual;
@@ -682,7 +729,7 @@
       }
       const colunas = [
         "Bundle", "Chapa_Num", "Bloco", "Material", "Categoria", "Acabamento", "Espessura",
-        "Chapas", "Medidas", "Price_SqFt", "Price_m2", "Status", "Reserved_By"
+        "Chapas", "Comprimento", "Altura", "m2", "Price_SqFt", "Price_m2", "Status", "Reserved_By"
       ];
       const escaparCSV = (v) => {
         const s = v === null || v === undefined ? "" : String(v);
@@ -696,7 +743,7 @@
         const priceM2Val = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
         linhas.push([
           b.bundle, b.chapaNum, b.bloco, b.material, b.categoria, b.acabamento, b.espessura,
-          b.chapas, b.medidas, b.priceSqft, priceM2Val, b.status, b.reservedBy
+          b.chapas, b.comprimento, b.altura, b.m2, b.priceSqft, priceM2Val, b.status, b.reservedBy
         ].map(escaparCSV).join(","));
       });
       const blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -1102,8 +1149,11 @@
                 <th>Material</th>
                 <th>Acab. / Esp.</th>
                 <th>Quantidade de Chapas</th>
-                <th>Medidas</th>
-                <th>Preço SqFt / m²</th>
+                <th>Comprimento</th>
+                <th>Altura</th>
+                <th style="background:#e5e7eb; color:#334155;">m² (Auto)</th>
+                <th>Price SqFt</th>
+                <th style="background:#e5e7eb; color:#334155;">Price m² (Auto)</th>
                 <th>Status</th>
                 <th>Reservado Por</th>
                 <th>Ações</th>
@@ -1113,7 +1163,13 @@
               ${lista.map(b => {
                 const stLower = String(b.status || "Available").toLowerCase();
                 const isRes = stLower.includes("reserv");
-                const priceM2Calc = b.priceM2 || (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
+                const compNum = parseFloat(b.comprimento);
+                const altNum = parseFloat(b.altura);
+                const chNum = parseFloat(b.chapas) || 1;
+                const m2Calc = b.m2 !== "" && b.m2 !== undefined
+                  ? b.m2
+                  : (!isNaN(compNum) && !isNaN(altNum) ? ((compNum > 20 ? compNum / 100 : compNum) * (altNum > 20 ? altNum / 100 : altNum) * chNum).toFixed(2) : "");
+                const priceM2Calc = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
                 const blkEsc = String(b.bloco || "").replace(/'/g, "\'");
                 const bdlEsc = String(b.bundle || "").replace(/'/g, "\'");
                 return `
@@ -1124,8 +1180,11 @@
                     <td><strong>${b.material || "-"}</strong></td>
                     <td>${b.acabamento || "-"} • ${b.espessura || "-"}</td>
                     <td>${b.chapas || "-"}</td>
-                    <td>${b.medidas || "-"}</td>
-                    <td>${b.priceSqft ? `<strong>$${Number(b.priceSqft).toFixed(2)}</strong>/ft²<br><span style="font-size:0.74rem; color:#64748b;">$${Number(priceM2Calc).toFixed(2)}/m²</span>` : "-"}</td>
+                    <td>${b.comprimento || "-"}</td>
+                    <td>${b.altura || "-"}</td>
+                    <td style="background:#e5e7eb; color:#334155; font-weight:700;">${m2Calc !== "" ? `${m2Calc} m²` : "-"}</td>
+                    <td>${b.priceSqft ? `<strong>$${Number(b.priceSqft).toFixed(2)}</strong>/ft²` : "-"}</td>
+                    <td style="background:#e5e7eb; color:#334155; font-weight:700;">${priceM2Calc !== "" ? `$${Number(priceM2Calc).toFixed(2)}/m²` : "-"}</td>
                     <td><span class="badge-status ${isRes ? "st-reserved" : "st-available"}">${isRes ? "Reserved" : "Available"}</span></td>
                     <td>${b.reservedBy || "-"}</td>
                     <td style="white-space:nowrap;">
@@ -1188,8 +1247,11 @@
       document.getElementById("b-acabamento").value = b.acabamento || "";
       document.getElementById("b-espessura").value = b.espessura || "";
       document.getElementById("b-chapas").value = b.chapas || "";
-      document.getElementById("b-medidas").value = b.medidas || "";
+      document.getElementById("b-comprimento").value = b.comprimento || "";
+      document.getElementById("b-altura").value = b.altura || "";
+      document.getElementById("b-m2").value = b.m2 || "";
       document.getElementById("b-price-sqft").value = b.priceSqft || "";
+      recalcularCamposAutomaticosForm();
       document.getElementById("b-status").value = String(b.status || "").toLowerCase().includes("reserv") ? "Reserved" : "Available";
       document.getElementById("b-reserved-by").value = b.reservedBy || "";
       document.getElementById("box-form-bundle").style.display = "block";
@@ -1217,7 +1279,9 @@
           acabamento: document.getElementById("b-acabamento").value,
           espessura: document.getElementById("b-espessura").value,
           chapas: document.getElementById("b-chapas").value,
-          medidas: document.getElementById("b-medidas").value,
+          comprimento: document.getElementById("b-comprimento").value,
+          altura: document.getElementById("b-altura").value,
+          m2: document.getElementById("b-m2").value,
           priceSqft: priceSqft || "",
           priceM2: priceSqft ? Number((priceSqft * 10.7639).toFixed(2)) : "",
           status: document.getElementById("b-status").value,
@@ -1369,7 +1433,7 @@
       const linhasTexto = marcados.map(chk => {
         const b = disponiveis[Number(chk.dataset.idx)];
         const precoTxt = b.priceSqft ? `$${Number(b.priceSqft).toFixed(2)}/SqFt` : "Price on request";
-        return `- ${b.material} (${b.acabamento || "Polished"}, ${b.espessura || ""}) | Block ${b.bloco} / Bundle ${b.bundle} | ${b.chapas || "-"} slabs | ${b.medidas || "-"} | ${precoTxt}`;
+        return `- ${b.material} (${b.acabamento || "Polished"}, ${b.espessura || ""}) | Block ${b.bloco} / Bundle ${b.bundle} | ${b.chapas || "-"} slabs | ${b.comprimento && b.altura ? `${b.comprimento} x ${b.altura}` : "-"} | ${precoTxt}`;
       });
       const area = document.getElementById("email-corpo");
       area.value = (area.value ? area.value + "\n" : "") + "\nAvailable Bundles:\n" + linhasTexto.join("\n") + "\n";
