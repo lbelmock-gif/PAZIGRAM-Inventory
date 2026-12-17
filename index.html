@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.29</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.31</div>
     </div>
   </div>
 
@@ -717,8 +717,15 @@
         <button type="button" class="btn-outline btn-sm" onclick="fecharModalMidia()">✕</button>
       </div>
 
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 6px;">
+        <label class="btn-outline btn-sm" style="margin:0; cursor:pointer;">
+          + Carregar Fotos/Vídeos Aqui
+          <input type="file" id="midia-local-input" accept="image/*,video/*" multiple style="display:none;" onchange="carregarMidiaLocalNoModal(event)">
+        </label>
+        <span style="font-size:0.75rem; color:var(--muted);">Exibe na hora no modal ou busca do Drive via API.</span>
+      </div>
       <div id="midia-lista-container">
-        <div class="loading">Buscando fotos e vídeos no Google Drive...</div>
+        <div class="loading">Buscando arquivos na pasta do Google Drive...</div>
       </div>
 
       <div class="media-client-box">
@@ -775,7 +782,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.29";
+    const APP_VERSION = "2026.12.16.31";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -896,12 +903,25 @@
           renderizarArquivosMidia(res.arquivos);
         } else {
           document.getElementById("midia-lista-container").innerHTML =
-            `<div class="loading">${(res && res.mensagem) || "Nenhuma foto ou vídeo encontrado para este bundle na pasta do Drive."}</div>`;
+            `<div class="loading">${(res && res.mensagem) || "Nenhuma foto ou vídeo retornado pelo servidor para este bundle no momento."}</div>`;
         }
       } catch (err) {
         document.getElementById("midia-lista-container").innerHTML =
-          `<div class="loading">Não foi possível consultar a pasta do Drive agora. Verifique se o Apps Script possui a ação <strong>listarMidiaBundle</strong> e se as pastas estão configuradas na aba <strong>Config</strong>.</div>`;
+          `<div class="loading">A API do Apps Script ainda não retornou arquivos para <strong>listarMidiaBundle</strong> (${err.message || "sem resposta"}).</div>`;
       }
+    }
+
+    function carregarMidiaLocalNoModal(event) {
+      const files = [...(event.target.files || [])];
+      if (!files.length) return;
+      const locais = files.map(f => ({
+        nome: f.name,
+        mimeType: f.type,
+        viewUrl: URL.createObjectURL(f),
+        thumbUrl: URL.createObjectURL(f)
+      }));
+      midiaArquivosAtuais = [...midiaArquivosAtuais, ...locais];
+      renderizarArquivosMidia(midiaArquivosAtuais);
     }
 
     function fecharModalMidia() {
