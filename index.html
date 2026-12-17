@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.33</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.35</div>
     </div>
   </div>
 
@@ -418,6 +418,7 @@
             <h3 id="titulo-form-bundle" style="font-size:1rem; margin-bottom:12px;">Cadastrar / Editar Bundle</h3>
             <form id="form-bundle">
               <input type="hidden" id="bundle-row" value="">
+              <input type="hidden" id="b-m2" value="">
               <div class="form-row-3">
                 <div class="form-group"><label>Bundle *</label><input type="text" id="b-bundle" required></div>
                 <div class="form-group"><label>Nº Chapa</label><input type="text" id="b-chapa-num" placeholder="Ex: 101 a 108"></div>
@@ -786,7 +787,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.33";
+    const APP_VERSION = "2026.12.16.35";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -897,19 +898,28 @@
       renderizarClientesNoModalMidia();
 
       try {
+        const cfgSnap = JSON.parse(localStorage.getItem(OFFLINE_STORAGE_KEY) || "{}");
         const res = await chamarAPI({
           acao: "listarMidiaBundle",
           bloco: bloco,
           bundle: bundle,
           material: material,
-          status: status
+          status: status,
+          pastaDisponiveis: cfgSnap.pastaDisponiveis || "",
+          pastaReservados: cfgSnap.pastaReservados || ""
         });
         if (res && res.sucesso && Array.isArray(res.arquivos) && res.arquivos.length) {
           midiaArquivosAtuais = res.arquivos;
           renderizarArquivosMidia(res.arquivos);
         } else {
-          document.getElementById("midia-lista-container").innerHTML =
-            `<div class="loading">${(res && res.mensagem) || "Nenhuma foto ou vídeo retornado pelo servidor para este bundle no momento."}</div>`;
+          const capaMat = capasMateriais[String(material || "").trim()];
+          if (capaMat) {
+            midiaArquivosAtuais = [{ nome: `${material || "Material"} - Capa`, mimeType: "image/jpeg", viewUrl: capaMat, thumbUrl: capaMat }];
+            renderizarArquivosMidia(midiaArquivosAtuais);
+          } else {
+            document.getElementById("midia-lista-container").innerHTML =
+              `<div class="loading">${(res && res.mensagem) || "Nenhuma foto ou vídeo retornado pelo servidor para este bundle no momento."}</div>`;
+          }
         }
       } catch (err) {
         document.getElementById("midia-lista-container").innerHTML =
@@ -1963,7 +1973,6 @@
       if (!todosBundles.length) await carregarTudoEstoque(true);
       renderizarDestinatariosEmail();
       renderizarChipsBundlesEmail();
-      atualizarPreviewNomesOferta();
     }
 
     function renderizarDestinatariosEmail() {
