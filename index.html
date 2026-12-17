@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.53</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.54</div>
     </div>
   </div>
 
@@ -798,7 +798,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.53";
+    const APP_VERSION = "2026.12.16.54";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -1996,6 +1996,8 @@
                 const safeKey = CSS && CSS.escape ? CSS.escape(item.chave) : item.chave.replace(/"/g, '\\"');
                 const slot = document.querySelector(`[data-bundle-photo-key="${safeKey}"]`);
                 if (slot) {
+                  const titPf = `${String(item.b.bundle || "-").replace(/'/g, "\\'")} • Bloco ${String(item.b.bloco || "-").replace(/'/g, "\\'")} — ${String(item.b.material || "").replace(/'/g, "\\'")}`;
+                  slot.setAttribute("onclick", `ampliarMidiaInterna('${String(urlEscolhida).replace(/'/g, "\\'")}', '${titPf}', false)`);
                   slot.innerHTML = `<img src="${urlEscolhida}" alt="${item.b.material || "Bundle"}" loading="lazy">
                     <label class="bundle-visual-check" onclick="event.stopPropagation();">
                       <input type="checkbox" ${bundlesCarrinhoOferta.has(item.chave) ? "checked" : ""} onchange="toggleBundleNoCarrinho('${item.chave.replace(/'/g, "\\'")}', this.checked)">
@@ -2046,7 +2048,7 @@
 
           return `
             <div class="bundle-visual-card">
-              <div class="bundle-visual-photo" data-bundle-photo-key="${chave.replace(/"/g, '&quot;')}" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">
+              <div class="bundle-visual-photo" data-bundle-photo-key="${chave.replace(/"/g, '&quot;')}" onclick="ampliarMidiaInterna('${String(fotosBundlesCache[chave] || foto || "").replace(/'/g, "\\'")}', '${bdlEsc} • Bloco ${blkEsc} — ${matEsc}', false)">
                 ${(fotosBundlesCache[chave] || foto) ? `<img src="${fotosBundlesCache[chave] || foto}" alt="${b.material || "Bundle"}" loading="lazy">` : `<div class="mat-placeholder"><span>📷</span><span>Buscando foto...</span></div>`}
                 <label class="bundle-visual-check" onclick="event.stopPropagation();">
                   <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\'")}', this.checked)">
