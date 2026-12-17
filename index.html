@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.57</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.60</div>
     </div>
   </div>
 
@@ -802,7 +802,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.57";
+    const APP_VERSION = "2026.12.16.60";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -979,20 +979,7 @@
           const bdlAlvo = String(bundle || "").trim().toLowerCase();
           const chapasDesteBundle = expandirNumerosChapa(chapaNum).map(x => String(x).replace(/^0+/, "") || "0");
 
-          const porBundle = res.arquivos.filter(a => {
-            const nomeL = String(a.nome || "").toLowerCase();
-            const info = interpretarNomeMidiaFlexivel(a.nome);
-
-            const matchBundleRegex = bdlAlvo ? new RegExp("(?:bdl|bundle|b)[\\s_:-]*0*" + bdlAlvo.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&") + "(?![\\d])", "i") : null;
-            const bateBundleExato = matchBundleRegex ? matchBundleRegex.test(nomeL) : false;
-
-            const slabNorm = info.chapaDetectada ? (String(info.chapaDetectada).replace(/^0+/, "") || "0") : "";
-            const bateChapaDoBundle = (slabNorm && chapasDesteBundle.length) ? chapasDesteBundle.includes(slabNorm) : false;
-
-            const bateVinculoBdl = Array.isArray(info.bundlesVinculados) && info.bundlesVinculados.some(x => String(x).toLowerCase() === bdlAlvo);
-
-            return bateBundleExato || bateChapaDoBundle || bateVinculoBdl;
-          });
+          const porBundle = res.arquivos.filter(a => arquivoPertenceAoBundle(a, { bloco, bundle, material, chapaNum, status }));
 
           midiaArquivosAtuais = porBundle;
           midiaBundlesCache[chaveMidia] = midiaArquivosAtuais;
@@ -1929,7 +1916,35 @@
       if (assunto && !assunto.value.trim()) {
         assunto.value = `Pazigram Stones — Selected Bundles Offer (${itens.length})`;
       }
-      const linhas = itens.map(b => `- ${b.material || "Material"} (${b.acabamento || "Polished"}, ${b.espessura || ""}) | Block ${b.bloco} / Bundle ${b.bundle} | ${b.chapas || "-"} slabs`);
+      const usarMetrosOferta = !!(document.getElementById("chk-converter-metros") && document.getElementById("chk-converter-metros").checked);
+      const linhas = itens.map(b => {
+        const compRaw = String(b.comprimento ?? "").trim();
+        const altRaw  = String(b.altura ?? "").trim();
+        const compNum = parseFloat(compRaw);
+        const altNum  = parseFloat(altRaw);
+        const compM = !isNaN(compNum) ? (compNum > 25 ? compNum * 0.0254 : compNum * 0.3048) : NaN;
+        const altM  = !isNaN(altNum)  ? (altNum > 25  ? altNum * 0.0254  : altNum * 0.3048)  : NaN;
+        const medidaFmt = usarMetrosOferta
+          ? ((!isNaN(compM) && !isNaN(altM)) ? `${compM.toFixed(2)} m x ${altM.toFixed(2)} m` : `${compRaw || "-"} x ${altRaw || "-"}`)
+          : ((compRaw || altRaw) ? `${compRaw || "-"} x ${altRaw || "-"}` : "-");
+
+        const rawSqft = parseFloat(b.priceSqft);
+        const rawM2   = parseFloat(b.priceM2);
+        const pSqft = !isNaN(rawSqft) ? rawSqft : (!isNaN(rawM2) ? rawM2 / 10.7639 : NaN);
+        const pM2   = !isNaN(rawM2)   ? rawM2   : (!isNaN(rawSqft) ? rawSqft * 10.7639 : NaN);
+        const precoFmt = usarMetrosOferta
+          ? (!isNaN(pM2) ? `$${pM2.toFixed(2)}/m²` : "")
+          : (!isNaN(pSqft) ? `$${pSqft.toFixed(2)}/ft²` : "");
+
+        const partes = [
+          `${b.material || "Material"} (${b.acabamento || "Polished"}, ${b.espessura || ""})`,
+          `Block ${b.bloco || "-"} / Bundle ${b.bundle || "-"}`,
+          `${b.chapas || "-"} slabs`,
+          medidaFmt !== "-" ? `Size: ${medidaFmt}` : "",
+          precoFmt ? `Price: ${precoFmt}` : ""
+        ].filter(Boolean);
+        return `- ${partes.join(" | ")}`;
+      });
       if (area && !area.value.includes("Selected Bundles:")) {
         area.value = (area.value ? area.value + "\n" : "Hello {contato},\n\n") + "Selected Bundles:\n" + linhas.join("\n") + "\n";
       }
@@ -1944,7 +1959,7 @@
       while ((rm = rangeRegex.exec(s)) !== null) {
         const ini = parseInt(rm[1], 10);
         const fim = parseInt(rm[2], 10);
-        if (!isNaN(ini) && !isNaN(fim) && fim >= ini && (fim - ini) <= 200) {
+        if (!isNaN(ini) && !isNaN(fim) && fim >= ini && (fim - ini) <= 300) {
           for (let k = ini; k <= fim; k++) {
             setNums.add(String(k));
             setNums.add(String(k).padStart(2, "0"));
@@ -1975,13 +1990,79 @@
       return [...encontrados];
     }
 
+    function extrairCandidatosChapaDoNome(nomeArquivo, blocoDetectado = "") {
+      const semExt = String(nomeArquivo || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase();
+      const mChapaRotulo = semExt.match(/(?:slab|chapa|slb|ch)\s*[-_:#]?\s*(\d+)/i);
+      if (mChapaRotulo && mChapaRotulo[1]) {
+        return [mChapaRotulo[1]];
+      }
+      const blkDigits = String(blocoDetectado || "").replace(/[^\d]/g, "");
+      const todosNums = semExt.match(/\d+/g) || [];
+      return todosNums.filter(num => {
+        if (!blkDigits) return true;
+        const nNorm = num.replace(/^0+/, "") || "0";
+        const bNorm = blkDigits.replace(/^0+/, "") || "0";
+        return nNorm !== bNorm;
+      });
+    }
+
+    function arquivoPertenceAoBundle(arq, bundleObj) {
+      if (!arq || !bundleObj) return false;
+      const nomeL = String(arq.nome || "").toLowerCase();
+      const bdlAlvo = String(bundleObj.bundle || "").trim().toLowerCase();
+      const blkAlvoDigits = String(bundleObj.bloco || "").replace(/[^\d]/g, "");
+      const info = interpretarNomeMidiaFlexivel(arq.nome);
+
+      if (info.blocoDetectado && blkAlvoDigits) {
+        const detBlkDigits = String(info.blocoDetectado).replace(/[^\d]/g, "");
+        if (detBlkDigits && detBlkDigits !== blkAlvoDigits) return false;
+      }
+
+      if (bdlAlvo) {
+        const matchBundleRegex = new RegExp("(?:bdl|bundle|bando|b)[\s_:-]*0*" + bdlAlvo.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&") + "(?![\d])", "i");
+        if (matchBundleRegex.test(nomeL)) return true;
+        if (Array.isArray(info.bundlesVinculados) && info.bundlesVinculados.some(x => String(x).toLowerCase() === bdlAlvo)) {
+          return true;
+        }
+      }
+
+      const chapasDesteBundle = expandirNumerosChapa(bundleObj.chapaNum).map(x => String(x).replace(/^0+/, "") || "0");
+      if (chapasDesteBundle.length) {
+        const candidatos = extrairCandidatosChapaDoNome(arq.nome, info.blocoDetectado || blkAlvoDigits);
+        for (const cand of candidatos) {
+          const cNorm = String(cand).replace(/^0+/, "") || "0";
+          if (chapasDesteBundle.includes(cNorm)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
     function interpretarNomeMidiaFlexivel(nomeArquivo) {
       const n = String(nomeArquivo || "").toLowerCase();
       const temBacklight = /\bbacklight\b|\bbl\b/.test(n);
       const temClose = /\bclose\b|\bcloseup\b|\bclose-up\b/.test(n);
       const temVideo = /\bvideo\b|\bvídeo\b|\bmp4\b|\bmov\b/.test(n);
       const mBloco = n.match(/(?:bloco|block|blk)\s*[-_:#]?\s*(\d+)/i);
-      const mChapa = n.match(/(?:slab|chapa|slb)\s*[-_:#]?\s*(\d+)/i);
+      const mChapa = n.match(/(?:slab|chapa|slb|ch)\s*[-_:#]?\s*(\d+)/i);
+
+      let blocoDet = mBloco ? mBloco[1] : "";
+      if (!blocoDet) {
+        const nums = (n.replace(/\.[a-z0-9]+$/i, "").match(/\d+/g) || []);
+        const blocoConhecido = nums.find(num =>
+          todosBundles.some(b => {
+            const bBlk = String(b.bloco || "").replace(/[^\d]/g, "");
+            return bBlk && ((bBlk.replace(/^0+/, "") || "0") === (num.replace(/^0+/, "") || "0"));
+          })
+        );
+        if (blocoConhecido) blocoDet = blocoConhecido;
+      }
+
+      const candidatosChapa = extrairCandidatosChapaDoNome(n, blocoDet);
+      const chapaDet = (mChapa && mChapa[1]) ? mChapa[1] : (candidatosChapa[0] || "");
+      const bundlesVinculados = descobrirBundlesDaChapa(blocoDet || (bundleAtualMidia && bundleAtualMidia.bloco) || "", chapaDet);
 
       let rotuloTipo = "Chapa";
       if (temVideo && temBacklight) rotuloTipo = "Video - Backlight";
@@ -1990,9 +2071,6 @@
       else if (temClose) rotuloTipo = "Close";
       else if (temBacklight) rotuloTipo = "Backlight";
 
-      const blocoDet = mBloco ? mBloco[1] : "";
-      const chapaDet = mChapa ? mChapa[1] : "";
-      const bundlesVinculados = descobrirBundlesDaChapa(blocoDet || (bundleAtualMidia && bundleAtualMidia.bloco) || "", chapaDet);
       return {
         blocoDetectado: blocoDet,
         chapaDetectada: chapaDet,
@@ -2035,23 +2113,17 @@
               pastaReservados: cfgSnap.pastaReservados || ""
             });
             if (res && res.sucesso && Array.isArray(res.arquivos) && res.arquivos.length) {
-              const bdlAlvo = String(item.b.bundle || "").trim().toLowerCase();
-              const chapasDesteBundle = expandirNumerosChapa(item.b.chapaNum).map(x => String(x).replace(/^0+/, "") || "0");
-              const porBundle = res.arquivos.filter(a => {
-                const nomeL = String(a.nome || "").toLowerCase();
-                const info = interpretarNomeMidiaFlexivel(a.nome);
-                const matchBundleRegex = bdlAlvo ? new RegExp("(?:bdl|bundle|b)[\\s_:-]*0*" + bdlAlvo.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&") + "(?![\\d])", "i") : null;
-                const bateBundleExato = matchBundleRegex ? matchBundleRegex.test(nomeL) : false;
-                const slabNorm = info.chapaDetectada ? (String(info.chapaDetectada).replace(/^0+/, "") || "0") : "";
-                const bateChapaDoBundle = (slabNorm && chapasDesteBundle.length) ? chapasDesteBundle.includes(slabNorm) : false;
-                const bateVinculoBdl = Array.isArray(info.bundlesVinculados) && info.bundlesVinculados.some(x => String(x).toLowerCase() === bdlAlvo);
-                return bateBundleExato || bateChapaDoBundle || bateVinculoBdl;
-              });
+              const porBundle = res.arquivos.filter(a => arquivoPertenceAoBundle(a, item.b));
               midiaBundlesCache[item.chave] = porBundle;
-              const primeiraImg = porBundle.find(a => {
+              const fotosJaUsadas = new Set(Object.values(fotosBundlesCache).filter(Boolean));
+              const candidatosImg = porBundle.filter(a => {
                 const isVid = String(a.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(a.nome || "");
                 return !isVid && (a.thumbUrl || a.viewUrl);
               });
+              const primeiraImg = candidatosImg.find(a => {
+                const u = a.thumbUrl || a.viewUrl || "";
+                return u && !fotosJaUsadas.has(u);
+              }) || candidatosImg[0];
               const urlEscolhida = (primeiraImg && (primeiraImg.thumbUrl || primeiraImg.viewUrl)) || "";
               if (urlEscolhida) {
                 fotosBundlesCache[item.chave] = urlEscolhida;
@@ -2520,6 +2592,140 @@ async function reservarRapido(btnEl, rowNumber, bloco, bundle) {
 
       const area = document.getElementById("email-corpo");
       area.value = (area.value ? area.value + "\n" : "") + "\nSelected Media:\n" + linhasTexto.join("\n") + "\n";
+    }
+
+    let anexosProntosParaEmail = [];
+
+    function montarNomePadronizadoMidia(bundleObj, arq, tagInfo) {
+      const mat = String((bundleObj && bundleObj.material) || (bundleAtualMidia && bundleAtualMidia.material) || "Material").trim();
+      const esp = String((bundleObj && bundleObj.espessura) || "").trim();
+      const blk = String((bundleObj && bundleObj.bloco) || (tagInfo && tagInfo.blocoDetectado) || "").trim();
+      const bdl = String((bundleObj && bundleObj.bundle) || ((tagInfo && tagInfo.bundlesVinculados && tagInfo.bundlesVinculados[0]) || "")).trim();
+      const base = `${mat}${esp ? " " + esp : ""} - Block ${blk || "-"} - Bundles ${bdl || "-"}`;
+      if (tagInfo && tagInfo.temVideo) return `${base} - Video`;
+      if (tagInfo && tagInfo.temClose) return `${base} - Close`;
+      if (tagInfo && tagInfo.temBacklight) return `${base} - Backlight`;
+      return base;
+    }
+
+    function aplicarNomesPadronizadosOferta() {
+      const previewEl = document.getElementById("preview-nomes-oferta-email");
+      const marcados = [...document.querySelectorAll(".chk-bundle-email:checked")];
+      const blkSelecionado = document.getElementById("filtro-bloco-midia-email") ? document.getElementById("filtro-bloco-midia-email").value : "";
+
+      let nomes = [];
+      if (marcados.length) {
+        nomes = marcados.map(chk => {
+          const arq = midiaBlocoEmailAtual[Number(chk.dataset.idx)];
+          if (!arq) return "";
+          const tagInfo = interpretarNomeMidiaFlexivel(arq.nome);
+          const blkRef = blkSelecionado || tagInfo.blocoDetectado || "";
+          const bdlRef = (tagInfo.bundlesVinculados && tagInfo.bundlesVinculados[0]) || "";
+          const bundleObj = todosBundles.find(b =>
+            (!blkRef || String(b.bloco || "").trim() === String(blkRef).trim()) &&
+            (!bdlRef || String(b.bundle || "").trim() === String(bdlRef).trim())
+          ) || todosBundles.find(b => blkRef && String(b.bloco || "").trim() === String(blkRef).trim());
+          return montarNomePadronizadoMidia(bundleObj, arq, tagInfo);
+        }).filter(Boolean);
+      } else if (bundlesCarrinhoOferta && bundlesCarrinhoOferta.size) {
+        nomes = [...bundlesCarrinhoOferta.values()].map(b => montarNomePadronizadoMidia(b, null, null));
+      }
+
+      if (previewEl) {
+        previewEl.textContent = nomes.length ? nomes.join(" • ") : "Nenhum item marcado para gerar nomes padronizados.";
+      }
+      if (nomes.length) {
+        const area = document.getElementById("email-corpo");
+        if (area && !area.value.includes("Standardized Media Names:")) {
+          area.value = (area.value ? area.value + "\n" : "") + "\nStandardized Media Names:\n" + nomes.map(n => `- ${n}`).join("\n") + "\n";
+        }
+      }
+    }
+
+    async function prepararMidiaRedimensionadaParaEmail(event) {
+      const files = [...((event && event.target && event.target.files) || [])];
+      const resumoEl = document.getElementById("resumo-anexos-oferta");
+      if (!files.length) {
+        anexosProntosParaEmail = [];
+        if (resumoEl) resumoEl.textContent = "";
+        return;
+      }
+
+      const maxBytesTotal = 15 * 1024 * 1024;
+      let totalBytes = 0;
+      const preparados = [];
+
+      for (const file of files) {
+        if (file.type && file.type.startsWith("image/")) {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const maxDim = 1600;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                  else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.85));
+              };
+              img.onerror = reject;
+              img.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          const base64Only = String(dataUrl).split(",")[1] || "";
+          const approxBytes = Math.round((base64Only.length * 3) / 4);
+          if (totalBytes + approxBytes > maxBytesTotal) {
+            alert(`Limite de 15 MB atingido. O arquivo "${file.name}" não foi adicionado.`);
+            continue;
+          }
+          totalBytes += approxBytes;
+          const nomeSemExt = file.name.replace(/\.[a-z0-9]+$/i, "");
+          preparados.push({
+            nome: `${nomeSemExt}.jpg`,
+            mimeType: "image/jpeg",
+            base64: base64Only
+          });
+        } else {
+          const b64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const approxBytes = Math.round((b64.length * 3) / 4);
+          if (totalBytes + approxBytes > maxBytesTotal) {
+            alert(`Limite de 15 MB atingido. O arquivo "${file.name}" não foi adicionado.`);
+            continue;
+          }
+          totalBytes += approxBytes;
+          preparados.push({
+            nome: file.name,
+            mimeType: file.type || "application/octet-stream",
+            base64: b64
+          });
+        }
+      }
+
+      anexosProntosParaEmail = preparados;
+      if (resumoEl) {
+        const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+        resumoEl.textContent = preparados.length
+          ? `✓ ${preparados.length} arquivo(s) pronto(s) para anexo (${mb} MB / 15.00 MB).`
+          : "Nenhum arquivo anexado dentro do limite de 15 MB.";
+      }
     }
 
     document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
