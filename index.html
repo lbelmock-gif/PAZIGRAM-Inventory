@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.35</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.36</div>
     </div>
   </div>
 
@@ -787,7 +787,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.35";
+    const APP_VERSION = "2026.12.16.36";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -896,6 +896,12 @@
         try { await carregarClientes(); } catch (e) {}
       }
       renderizarClientesNoModalMidia();
+
+      const chaveMidia = `${String(bloco || "").trim()}__${String(bundle || "").trim()}`;
+      if (midiaBundlesCache[chaveMidia] && midiaBundlesCache[chaveMidia].length) {
+        midiaArquivosAtuais = midiaBundlesCache[chaveMidia];
+        renderizarArquivosMidia(midiaArquivosAtuais);
+      }
 
       try {
         const cfgSnap = JSON.parse(localStorage.getItem(OFFLINE_STORAGE_KEY) || "{}");
@@ -1680,6 +1686,68 @@
       };
     }
 
+    const fotosBundlesCache = {};
+    const midiaBundlesCache = {};
+    const pendentesFotosBundles = new Set();
+
+    async function prefetchFotosBundlesVisiveis(lista) {
+      if (!Array.isArray(lista) || !lista.length) return;
+      const cfgSnap = JSON.parse(localStorage.getItem(OFFLINE_STORAGE_KEY) || "{}");
+      const unicos = [];
+      const vistos = new Set();
+      for (const b of lista) {
+        const chave = chaveBundleCarrinho(b);
+        if (!chave || vistos.has(chave)) continue;
+        vistos.add(chave);
+        if (fotosBundlesCache[chave] !== undefined || pendentesFotosBundles.has(chave)) continue;
+        unicos.push({ chave, b });
+      }
+      const lote = unicos.slice(0, 12);
+      for (const item of lote) {
+        pendentesFotosBundles.add(item.chave);
+        (async () => {
+          try {
+            const res = await chamarAPI({
+              acao: "listarMidiaBundle",
+              bloco: item.b.bloco,
+              bundle: item.b.bundle,
+              material: item.b.material,
+              status: item.b.status || "Available",
+              pastaDisponiveis: cfgSnap.pastaDisponiveis || "",
+              pastaReservados: cfgSnap.pastaReservados || ""
+            });
+            if (res && res.sucesso && Array.isArray(res.arquivos) && res.arquivos.length) {
+              midiaBundlesCache[item.chave] = res.arquivos;
+              const primeiraImg = res.arquivos.find(a => {
+                const isVid = String(a.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(a.nome || "");
+                return !isVid && (a.thumbUrl || a.viewUrl);
+              }) || res.arquivos[0];
+              const urlEscolhida = (primeiraImg && (primeiraImg.thumbUrl || primeiraImg.viewUrl)) || "";
+              if (urlEscolhida) {
+                fotosBundlesCache[item.chave] = urlEscolhida;
+                const safeKey = CSS && CSS.escape ? CSS.escape(item.chave) : item.chave.replace(/"/g, '\\"');
+                const slot = document.querySelector(`[data-bundle-photo-key="${safeKey}"]`);
+                if (slot) {
+                  slot.innerHTML = `<img src="${urlEscolhida}" alt="${item.b.material || "Bundle"}" loading="lazy">
+                    <label class="bundle-visual-check" onclick="event.stopPropagation();">
+                      <input type="checkbox" ${bundlesCarrinhoOferta.has(item.chave) ? "checked" : ""} onchange="toggleBundleNoCarrinho('${item.chave.replace(/'/g, "\\'")}', this.checked)">
+                      <span>Separar</span>
+                    </label>`;
+                }
+              } else {
+                fotosBundlesCache[item.chave] = "";
+              }
+            } else {
+              fotosBundlesCache[item.chave] = "";
+            }
+          } catch (e) {
+          } finally {
+            pendentesFotosBundles.delete(item.chave);
+          }
+        })();
+      }
+    }
+
     function renderizarBundles(lista) {
       const container = document.getElementById("tabela-bundles-container");
       if (!lista.length) {
@@ -1710,10 +1778,10 @@
 
           return `
             <div class="bundle-visual-card">
-              <div class="bundle-visual-photo" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">
-                ${foto ? `<img src="${foto}" alt="${b.material || "Bundle"}">` : `<div class="mat-placeholder"><span>📷</span><span>Sem foto</span></div>`}
+              <div class="bundle-visual-photo" data-bundle-photo-key="${chave.replace(/"/g, '&quot;')}" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">
+                ${(fotosBundlesCache[chave] || foto) ? `<img src="${fotosBundlesCache[chave] || foto}" alt="${b.material || "Bundle"}" loading="lazy">` : `<div class="mat-placeholder"><span>📷</span><span>Buscando foto...</span></div>`}
                 <label class="bundle-visual-check" onclick="event.stopPropagation();">
-                  <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\\'")}', this.checked)">
+                  <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\'")}', this.checked)">
                   <span>Separar</span>
                 </label>
               </div>
@@ -1739,6 +1807,7 @@
               </div>
             </div>`;
         }).join("") + `</div>`;
+        prefetchFotosBundlesVisiveis(lista);
         return;
       }
 
