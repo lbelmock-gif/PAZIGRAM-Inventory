@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.62</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.63</div>
     </div>
   </div>
 
@@ -803,7 +803,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.62";
+    const APP_VERSION = "2026.12.16.63";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -1780,7 +1780,7 @@
     function atualizarPreviewUrl() {
       const url = document.getElementById("capa-url-input").value.trim();
       capaBase64Temp = "";
-      document.getElementById("preview-capa-box").innerHTML = url ? `<img src="${urlAlta}" onerror="this.parentElement.innerHTML='Link inválido'">` : `<span>Sem foto</span>`;
+      document.getElementById("preview-capa-box").innerHTML = url ? `<img src="${url}" onerror="this.parentElement.innerHTML='Link inválido'">` : `<span>Sem foto</span>`;
     }
     function processarFotoLocal(event) {
       const file = event.target.files[0];
