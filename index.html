@@ -220,6 +220,65 @@
     }
     @media (max-width: 720px) { .dim-converter-grid { grid-template-columns: 1fr; } }
 
+    .media-modal-box { max-width: 780px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 12px 0 16px; }
+    .media-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .media-preview-box { width: 100%; height: 140px; border-radius: 8px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+    .media-preview-box img, .media-preview-box video { width: 100%; height: 100%; object-fit: cover; }
+    .media-name { font-size: 0.78rem; font-weight: 700; color: var(--navy); word-break: break-word; }
+    .media-client-box { border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; padding: 12px; margin-top: 10px; }
+    .media-client-list { max-height: 150px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    @media (max-width: 640px) { .media-client-list { grid-template-columns: 1fr; } }
+
+    .visual-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
+      padding-bottom: 72px;
+    }
+    .bundle-visual-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .bundle-visual-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
+    .bundle-visual-photo {
+      width: 100%; height: 155px; background: #e2e8f0; position: relative;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+    }
+    .bundle-visual-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bundle-visual-check {
+      position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,0.92);
+      border-radius: 6px; padding: 3px 7px; font-size: 0.74rem; font-weight: 700; color: var(--navy);
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .bundle-visual-check input { width: auto; cursor: pointer; }
+    .bundle-visual-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .bundle-visual-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bundle-visual-code { font-size: 0.9rem; font-weight: 800; color: var(--navy); }
+    .bundle-visual-price {
+      background: #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+    }
+    .bundle-visual-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.76rem; color: #475569; align-items: center;
+    }
+    .bundle-visual-mat { font-size: 0.8rem; font-weight: 700; color: var(--navy); }
+    .bundle-visual-slabs { font-size: 0.75rem; color: var(--muted); }
+    .bundle-visual-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .floating-cart-btn {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 90; background: #0284c7; color: #fff; border: 3px solid #fff;
+      width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; cursor: pointer;
+    }
+    .floating-cart-btn:hover { background: #0369a1; transform: translateX(-50%) scale(1.05); }
+    .cart-count-pill {
+      position: absolute; top: -5px; right: -5px; background: var(--gold); color: var(--navy-dark);
+      font-size: 0.72rem; font-weight: 800; min-width: 22px; height: 22px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 5px;
+      border: 2px solid #fff;
+    }
+
     .msg-erro { color: #dc2626; font-size: 0.84rem; margin-top: 10px; text-align: center; background: #fef2f2; padding: 8px; border-radius: 8px; display: none; }
     .loading { text-align: center; padding: 28px; color: var(--muted); }
   </style>
@@ -247,7 +306,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.22</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.24</div>
     </div>
   </div>
 
@@ -577,6 +636,35 @@
     </div>
   </div>
 
+  <!-- BOTÃO FLUTUANTE DO CARRINHO PARA SEPARAR BUNDLES E INICIAR OFERTA -->
+  <button type="button" id="btn-floating-cart" class="floating-cart-btn" title="Separar bundles para oferta e selecionar clientes" onclick="abrirModalCarrinhoOferta()">
+    🛒
+    <span class="cart-count-pill" id="cart-badge-count">0</span>
+  </button>
+
+  <!-- MODAL CARRINHO DE OFERTA (SEPARAR BUNDLES -> SELECIONAR CLIENTES) -->
+  <div id="modal-carrinho-oferta" class="modal-backdrop">
+    <div class="modal-box media-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h3>🛒 Bundles Separados para Oferta (<span id="carrinho-qtd-bundles">0</span>)</h3>
+          <p style="margin-bottom:6px;">Separe os bundles desejados e em seguida vá para a seleção de clientes.</p>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="fecharModalCarrinhoOferta()">✕</button>
+      </div>
+
+      <div id="carrinho-bundles-lista" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:10px; background:#f8fafc; margin-bottom:12px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-outline btn-sm" onclick="limparCarrinhoOferta()">Limpar Seleção</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="fecharModalCarrinhoOferta()">Continuar Separando</button>
+          <button type="button" class="btn-gold" onclick="avancarParaSelecaoClientesOferta()">Ir para Seleção de Clientes →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL LINK -->
   <div id="modal-link" class="modal-backdrop">
     <div class="modal-box">
@@ -588,6 +676,40 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button type="button" class="btn-outline" onclick="fecharModalLink()">Fechar</button>
         <button type="button" id="btn-copiar-link" class="btn-gold" onclick="copiarLinkGerado()">Copiar Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FOTOS / VÍDEOS DO BUNDLE + SELECIONAR CLIENTES PARA E-MAIL -->
+  <div id="modal-midia" class="modal-backdrop">
+    <div class="modal-box media-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h3 id="midia-titulo">Fotos e Vídeos do Bundle</h3>
+          <p id="midia-subtitulo" style="margin-bottom:4px;">Arquivos encontrados na pasta do Google Drive.</p>
+        </div>
+        <button type="button" class="btn-outline btn-sm" onclick="fecharModalMidia()">✕</button>
+      </div>
+
+      <div id="midia-lista-container">
+        <div class="loading">Buscando fotos e vídeos no Google Drive...</div>
+      </div>
+
+      <div class="media-client-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:0.86rem; color:var(--navy);">✉ Selecionar Clientes para Enviar por E-mail (<span id="midia-qtd-cli">0</span>)</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline btn-sm" onclick="marcarTodosMidiaClientes(true)">Todos</button>
+            <button type="button" class="btn-outline btn-sm" onclick="marcarTodosMidiaClientes(false)">Limpar</button>
+          </div>
+        </div>
+        <div id="midia-clientes-lista" class="media-client-list">
+          <span style="font-size:0.78rem; color:var(--muted);">Carregando clientes...</span>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="fecharModalMidia()">Fechar</button>
+          <button type="button" class="btn-gold" onclick="irParaEmailComBundleSelecionado()">✉ Preparar E-mail com Clientes Selecionados →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -616,7 +738,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.22";
+    const APP_VERSION = "2026.12.16.24";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -703,6 +825,146 @@
         document.getElementById("b-price-m2").value = (priceSqft * 10.7639).toFixed(2);
       } else {
         document.getElementById("b-price-m2").value = "";
+      }
+    }
+
+    let bundleAtualMidia = null;
+    let midiaArquivosAtuais = [];
+
+    async function abrirMidiaBundle(bloco, bundle, material, chapaNum, status) {
+      bundleAtualMidia = { bloco, bundle, material, chapaNum, status };
+      midiaArquivosAtuais = [];
+      document.getElementById("midia-titulo").textContent = `Bloco ${bloco} • Bundle ${bundle} — ${material || "Material"}`;
+      document.getElementById("midia-subtitulo").textContent = chapaNum
+        ? `Chapa(s): ${chapaNum} • Status: ${status || "Available"}`
+        : `Status: ${status || "Available"}`;
+      document.getElementById("midia-lista-container").innerHTML = '<div class="loading">Buscando arquivos na pasta do Google Drive...</div>';
+      document.getElementById("modal-midia").style.display = "flex";
+
+      if (!todosClientes.length) {
+        try { await carregarClientes(); } catch (e) {}
+      }
+      renderizarClientesNoModalMidia();
+
+      try {
+        const res = await chamarAPI({
+          acao: "listarMidiaBundle",
+          bloco: bloco,
+          bundle: bundle,
+          material: material,
+          status: status
+        });
+        if (res && res.sucesso && Array.isArray(res.arquivos) && res.arquivos.length) {
+          midiaArquivosAtuais = res.arquivos;
+          renderizarArquivosMidia(res.arquivos);
+        } else {
+          document.getElementById("midia-lista-container").innerHTML =
+            `<div class="loading">${(res && res.mensagem) || "Nenhuma foto ou vídeo encontrado para este bundle na pasta do Drive."}</div>`;
+        }
+      } catch (err) {
+        document.getElementById("midia-lista-container").innerHTML =
+          `<div class="loading">Não foi possível consultar a pasta do Drive agora. Verifique se o Apps Script possui a ação <strong>listarMidiaBundle</strong> e se as pastas estão configuradas na aba <strong>Config</strong>.</div>`;
+      }
+    }
+
+    function fecharModalMidia() {
+      document.getElementById("modal-midia").style.display = "none";
+    }
+
+    function renderizarArquivosMidia(arquivos) {
+      const box = document.getElementById("midia-lista-container");
+      box.innerHTML = `<div class="media-grid">` + arquivos.map(arq => {
+        const isVideo = String(arq.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(arq.nome || "");
+        const thumbUrl = arq.thumbUrl || arq.viewUrl || "";
+        return `
+          const infoTag = interpretarNomeMidiaFlexivel(arq.nome);
+          return `
+          <div class="media-card">
+            <div class="media-preview-box">
+              ${isVideo
+                ? `<span style="font-size:0.82rem; font-weight:700; color:var(--navy); padding:8px; text-align:center;">🎬 ${infoTag.rotuloTipo}</span>`
+                : (thumbUrl ? `<img src="${thumbUrl}" alt="${arq.nome || "Mídia"}">` : `<span style="font-size:0.78rem; color:#64748b;">Sem prévia</span>`)
+              }
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <span class="item-badge">${infoTag.rotuloTipo}</span>
+              ${infoTag.blocoDetectado ? `<span class="item-badge">Bloco ${infoTag.blocoDetectado}</span>` : ""}
+              ${infoTag.chapaDetectada ? `<span class="item-badge">Slab ${infoTag.chapaDetectada}</span>` : ""}
+            </div>
+            <div class="media-name">${arq.nome || "Arquivo"}</div>
+            <div style="display:flex; gap:6px;">
+              ${arq.viewUrl ? `<a href="${arq.viewUrl}" target="_blank" class="btn-outline btn-sm btn-link" style="flex:1;">↗ Abrir</a>` : ""}
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+    }
+
+    function renderizarClientesNoModalMidia() {
+      const box = document.getElementById("midia-clientes-lista");
+      const comEmail = todosClientes.filter(c => String(c.email || "").trim() !== "");
+      document.getElementById("midia-qtd-cli").textContent = emailsSelecionados.size;
+      if (!comEmail.length) {
+        box.innerHTML = '<span style="font-size:0.78rem; color:var(--muted);">Nenhum cliente com e-mail cadastrado na aba Clients.</span>';
+        return;
+      }
+      box.innerHTML = comEmail.map(c => {
+        const em = String(c.email).trim();
+        const emEsc = em.replace(/'/g, "\\'");
+        const checked = emailsSelecionados.has(em) ? "checked" : "";
+        return `
+          <label class="bundle-chip" style="justify-content:flex-start;">
+            <input type="checkbox" ${checked} onchange="toggleDestinatarioMidia('${emEsc}', this.checked)">
+            <span><strong>${c.company}</strong> • ${em}</span>
+          </label>`;
+      }).join("");
+    }
+
+    function toggleDestinatarioMidia(email, marcado) {
+      if (marcado) emailsSelecionados.add(email); else emailsSelecionados.delete(email);
+      document.getElementById("midia-qtd-cli").textContent = emailsSelecionados.size;
+      if (document.getElementById("qtd-destinatarios")) {
+        document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size;
+      }
+    }
+
+    function marcarTodosMidiaClientes(marcar) {
+      todosClientes.forEach(c => {
+        const em = String(c.email || "").trim();
+        if (!em) return;
+        if (marcar) emailsSelecionados.add(em); else emailsSelecionados.delete(em);
+      });
+      renderizarClientesNoModalMidia();
+      if (document.getElementById("qtd-destinatarios")) {
+        document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size;
+      }
+    }
+
+    async function irParaEmailComBundleSelecionado() {
+      if (!emailsSelecionados.size) {
+        alert("Selecione pelo menos um cliente para enviar o e-mail.");
+        return;
+      }
+      const b = bundleAtualMidia;
+      fecharModalMidia();
+      mudarAba("emails");
+      await prepararTelaEmails();
+
+      if (b) {
+        const assuntoInp = document.getElementById("email-assunto");
+        const corpoArea = document.getElementById("email-corpo");
+        if (assuntoInp && !assuntoInp.value.trim()) {
+          assuntoInp.value = `Pazigram Stones — ${b.material || "Stone"} | Block ${b.bloco} / Bundle ${b.bundle}`;
+        }
+        const linksMidia = (midiaArquivosAtuais || [])
+          .filter(a => a.viewUrl)
+          .map(a => `  - ${a.nome}: ${a.viewUrl}`)
+          .join("\n");
+        const textoBundle = `\n- ${b.material || "Material"} | Block ${b.bloco} / Bundle ${b.bundle}` +
+          (b.chapaNum ? ` | Slabs: ${b.chapaNum}` : "") +
+          (linksMidia ? `\n${linksMidia}` : "");
+        if (corpoArea && !corpoArea.value.includes(`Bundle ${b.bundle}`)) {
+          corpoArea.value = (corpoArea.value ? corpoArea.value + "\n" : "Hello {contato},\n\n") + textoBundle + "\n";
+        }
       }
     }
 
@@ -1181,17 +1443,177 @@
       renderizarBundles(filtrados);
     }
 
+    let bundlesCarrinhoOferta = new Map();
+
+    function chaveBundleCarrinho(b) {
+      return `${String(b.bloco || "").trim()}__${String(b.bundle || "").trim()}`;
+    }
+
+    function atualizarBadgeCarrinho() {
+      const badge = document.getElementById("cart-badge-count");
+      if (badge) badge.textContent = bundlesCarrinhoOferta.size;
+      const qtdEl = document.getElementById("carrinho-qtd-bundles");
+      if (qtdEl) qtdEl.textContent = bundlesCarrinhoOferta.size;
+    }
+
+    function toggleBundleNoCarrinho(chave, marcado) {
+      if (marcado) {
+        const achado = todosBundles.find(b => chaveBundleCarrinho(b) === chave);
+        if (achado) bundlesCarrinhoOferta.set(chave, achado);
+      } else {
+        bundlesCarrinhoOferta.delete(chave);
+      }
+      atualizarBadgeCarrinho();
+    }
+
+    function limparCarrinhoOferta() {
+      bundlesCarrinhoOferta.clear();
+      atualizarBadgeCarrinho();
+      filtrarBundles();
+      abrirModalCarrinhoOferta();
+    }
+
+    function abrirModalCarrinhoOferta() {
+      atualizarBadgeCarrinho();
+      const box = document.getElementById("carrinho-bundles-lista");
+      if (!bundlesCarrinhoOferta.size) {
+        box.innerHTML = '<div class="loading" style="padding:16px;">Nenhum bundle separado ainda. Marque os bundles nos cartões para montar sua oferta.</div>';
+      } else {
+        box.innerHTML = [...bundlesCarrinhoOferta.entries()].map(([chave, b]) => `
+          <div class="dest-row">
+            <div>
+              <div style="font-weight:800; font-size:0.88rem; color:var(--navy);">${b.bundle || "-"} • Bloco ${b.bloco || "-"}</div>
+              <div style="font-size:0.78rem; color:#475569;">${b.material || "-"} • ${b.chapas || "-"} chapas • ${b.comprimento || "-"} x ${b.altura || "-"} ${b.priceSqft ? `• $${Number(b.priceSqft).toFixed(2)}/ft²` : ""}</div>
+            </div>
+            <button type="button" class="btn-danger btn-sm" onclick="toggleBundleNoCarrinho('${chave.replace(/'/g, "\\'")}', false); abrirModalCarrinhoOferta();">Remover</button>
+          </div>
+        `).join("");
+      }
+      document.getElementById("modal-carrinho-oferta").style.display = "flex";
+    }
+
+    function fecharModalCarrinhoOferta() {
+      document.getElementById("modal-carrinho-oferta").style.display = "none";
+    }
+
+    async function avancarParaSelecaoClientesOferta() {
+      if (!bundlesCarrinhoOferta.size) {
+        alert("Separe pelo menos um bundle antes de ir para a seleção de clientes.");
+        return;
+      }
+      const itens = [...bundlesCarrinhoOferta.values()];
+      fecharModalCarrinhoOferta();
+      mudarAba("emails");
+      await prepararTelaEmails();
+
+      const area = document.getElementById("email-corpo");
+      const assunto = document.getElementById("email-assunto");
+      if (assunto && !assunto.value.trim()) {
+        assunto.value = `Pazigram Stones — Selected Bundles Offer (${itens.length})`;
+      }
+      const linhas = itens.map(b => {
+        const precoTxt = b.priceSqft ? `$${Number(b.priceSqft).toFixed(2)}/SqFt` : "Price on request";
+        return `- Bundle ${b.bundle || "-"} / Block ${b.bloco || "-"} | ${b.material || "-"} (${b.acabamento || "Polished"}, ${b.espessura || ""}) | ${b.chapas || "-"} slabs | ${b.comprimento || "-"} x ${b.altura || "-"} | ${precoTxt}`;
+      });
+      if (area && !area.value.includes("Selected Bundles:")) {
+        area.value = (area.value ? area.value + "\n" : "Hello {contato},\n\n") + "Selected Bundles:\n" + linhas.join("\n") + "\n";
+      }
+    }
+
+    function interpretarNomeMidiaFlexivel(nomeArquivo) {
+      const n = String(nomeArquivo || "").toLowerCase();
+      const temBacklight = /\bbacklight\b|\bbl\b/.test(n);
+      const temClose = /\bclose\b|\bcloseup\b|\bclose-up\b/.test(n);
+      const temVideo = /\bvideo\b|\bvídeo\b|\bmp4\b|\bmov\b/.test(n);
+      const mBloco = n.match(/(?:bloco|block|blk)\s*[-_:#]?\s*(\d+)/i);
+      const mChapa = n.match(/(?:slab|chapa|slb)\s*[-_:#]?\s*(\d+)/i);
+
+      let rotuloTipo = "Chapa";
+      if (temVideo && temBacklight) rotuloTipo = "Video - Backlight";
+      else if (temVideo) rotuloTipo = "Video";
+      else if (temClose && temBacklight) rotuloTipo = "Close - Backlight";
+      else if (temClose) rotuloTipo = "Close";
+      else if (temBacklight) rotuloTipo = "Backlight";
+
+      return {
+        blocoDetectado: mBloco ? mBloco[1] : "",
+        chapaDetectada: mChapa ? mChapa[1] : "",
+        temBacklight,
+        temClose,
+        temVideo,
+        rotuloTipo
+      };
+    }
+
     function renderizarBundles(lista) {
       const container = document.getElementById("tabela-bundles-container");
       if (!lista.length) {
         container.innerHTML = `<div class="loading">Nenhum bundle ${statusListaAtual === "Reserved" ? "reservado" : "disponível"} encontrado.</div>`;
         return;
       }
+
+      const temAlgumaFoto = lista.some(b => Boolean(capasMateriais[String(b.material || "").trim()]));
+      if (temAlgumaFoto) {
+        container.innerHTML = `<div class="visual-cards-grid">` + lista.map(b => {
+          const stLower = String(b.status || "Available").toLowerCase();
+          const isRes = stLower.includes("reserv");
+          const compNum = parseFloat(b.comprimento);
+          const altNum = parseFloat(b.altura);
+          const chNum = parseFloat(b.chapas) || 1;
+          const toMetersAuto = (v) => (v > 25 ? v * 0.0254 : (v > 4.5 ? v * 0.3048 : v));
+          const m2Calc = b.m2 !== "" && b.m2 !== undefined
+            ? Number(b.m2).toFixed(2)
+            : (!isNaN(compNum) && !isNaN(altNum) ? (toMetersAuto(compNum) * toMetersAuto(altNum) * chNum).toFixed(2) : "-");
+          const priceM2Calc = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
+          const foto = capasMateriais[String(b.material || "").trim()] || "";
+          const chave = chaveBundleCarrinho(b);
+          const noCarrinho = bundlesCarrinhoOferta.has(chave);
+          const blkEsc = String(b.bloco || "").replace(/'/g, "\\'");
+          const bdlEsc = String(b.bundle || "").replace(/'/g, "\\'");
+          const matEsc = String(b.material || "").replace(/'/g, "\\'");
+          const chpEsc = String(b.chapaNum || "").replace(/'/g, "\\'");
+          const stEsc = String(b.status || "Available").replace(/'/g, "\\'");
+
+          return `
+            <div class="bundle-visual-card">
+              <div class="bundle-visual-photo" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">
+                ${foto ? `<img src="${foto}" alt="${b.material || "Bundle"}">` : `<div class="mat-placeholder"><span>📷</span><span>Sem foto</span></div>`}
+                <label class="bundle-visual-check" onclick="event.stopPropagation();">
+                  <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\\'")}', this.checked)">
+                  <span>Separar</span>
+                </label>
+              </div>
+              <div class="bundle-visual-body">
+                <div class="bundle-visual-top">
+                  <span class="bundle-visual-code">${b.bundle || "-"} • ${b.bloco || "-"}</span>
+                  <span class="bundle-visual-price">${b.priceSqft ? `$${Number(b.priceSqft).toFixed(2)}/ft²` : "Auto"}</span>
+                </div>
+                <div class="bundle-visual-meta">
+                  <span>${b.comprimento || "-"} x ${b.altura || "-"}</span>
+                  <span style="background:#e5e7eb; padding:1px 6px; border-radius:5px; font-weight:700;">${m2Calc} m²</span>
+                  ${priceM2Calc !== "" ? `<span style="background:#e5e7eb; padding:1px 6px; border-radius:5px; font-weight:700;">$${Number(priceM2Calc).toFixed(2)}/m²</span>` : ""}
+                </div>
+                <div class="bundle-visual-mat">${b.material || "-"} • ${b.espessura || "-"} (${b.acabamento || "Polished"})</div>
+                <div class="bundle-visual-slabs">Chapas (${b.chapas || 0}): ${b.chapaNum || "-"}</div>
+                <div class="bundle-visual-actions">
+                  ${!isRes
+                    ? `<button class="btn-sm btn-gold" onclick="reservarRapido(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Reservar</button>`
+                    : `<button class="btn-outline btn-sm" onclick="liberarBundle(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Liberar</button>`}
+                  <button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">📷 Mídia</button>
+                  <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("") + `</div>`;
+        return;
+      }
+
       container.innerHTML = `
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>Separar</th>
                 <th>Bundle</th>
                 <th>Nº Chapa</th>
                 <th>Bloco</th>
@@ -1220,10 +1642,13 @@
                   ? Number(b.m2).toFixed(2)
                   : (!isNaN(compNum) && !isNaN(altNum) ? (toMetersAuto(compNum) * toMetersAuto(altNum) * chNum).toFixed(2) : "");
                 const priceM2Calc = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
-                const blkEsc = String(b.bloco || "").replace(/'/g, "\'");
-                const bdlEsc = String(b.bundle || "").replace(/'/g, "\'");
+                const blkEsc = String(b.bloco || "").replace(/'/g, "\\'");
+                const bdlEsc = String(b.bundle || "").replace(/'/g, "\\'");
+                const chave = chaveBundleCarrinho(b);
+                const noCarrinho = bundlesCarrinhoOferta.has(chave);
                 return `
                   <tr>
+                    <td><input type="checkbox" style="width:auto; cursor:pointer;" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\\'")}', this.checked)"></td>
                     <td><strong>${b.bundle || "-"}</strong></td>
                     <td>${b.chapaNum || "-"}</td>
                     <td>${b.bloco || "-"}</td>
@@ -1241,7 +1666,7 @@
                       ${!isRes
                         ? `<button class="btn-sm btn-gold" onclick="reservarRapido(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Reservar</button>`
                         : `<button class="btn-outline btn-sm" onclick="liberarBundle(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Liberar</button>`}
-                      <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>
+                      <button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${String(b.material || '').replace(/'/g, "\\'")}', '${String(b.chapaNum || '').replace(/'/g, "\\'")}', '${String(b.status || 'Available').replace(/'/g, "\\'")}')">📷 Fotos/Vídeos</button> <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>
                     </td>
                   </tr>`;
               }).join("")}
