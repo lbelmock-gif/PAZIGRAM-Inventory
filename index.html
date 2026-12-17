@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.63</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.64</div>
     </div>
   </div>
 
@@ -371,7 +371,7 @@
               </select>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a id="btn-vitrine-redsis" href="https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
+              <a id="btn-vitrine-redsis" href="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
               <button type="button" class="btn-outline btn-sm" onclick="gerarLinkPortal('', statusVitrineAtual)">🔗 Link</button>
               <button type="button" class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ CSV</button>
               <button type="button" class="btn-sm btn-gold" onclick="abrirModalNovoBundle()">+ Bundle</button>
@@ -397,7 +397,7 @@
                 <input type="checkbox" id="chk-converter-metros" onchange="filtrarBundles()">
                 <span>⇄ Converter p/ Metro</span>
               </label>
-              <a id="btn-atalho-redsis" href="https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
+              <a id="btn-atalho-redsis" href="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
               <button type="button" class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ CSV</button>
               <button type="button" class="btn-sm btn-gold" onclick="abrirModalNovoBundle()">+ Bundle</button>
             </div>
@@ -493,7 +493,7 @@
             <p>Consulte o estoque completo ou disponibilize itens direto para os bundles.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a id="link-redsis-oficial" href="https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA" target="_blank" class="btn-link">↗ Abrir RedsisWeb</a>
+            <a id="link-redsis-oficial" href="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw" target="_blank" class="btn-link">↗ Abrir RedsisWeb</a>
             <button type="button" class="btn-outline" onclick="carregarRedsisMirror()">↻ Atualizar</button>
           </div>
         </div>
@@ -670,7 +670,7 @@
       <p>Ajustes do portal, sincronização e integração com a planilha.</p>
       <div class="form-group">
         <label>Link do RedsisWeb (aba Config)</label>
-        <input type="text" id="cfg-redsis-url" placeholder="https://pazigram.redsisweb.com.br/...">
+        <input type="text" id="cfg-redsis-url" placeholder="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw">
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn-outline btn-sm" onclick="carregarTudoEstoque(false); fecharModalConfig();">↻ Sincronizar Agora</button>
@@ -803,7 +803,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.63";
+    const APP_VERSION = "2026.12.16.64";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -829,7 +829,7 @@
     let statusVitrineAtual = "Available";
     let statusListaAtual = "Available";
     let capaBase64Temp = "";
-    let redsisUrlAtual = "https://pazigram.redsisweb.com.br/?lk=Dl6i8hmPH0mg-MgtDvLEhA";
+    let redsisUrlAtual = "https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw";
     let syncTimer = null;
     let sincronizandoAgora = false;
 
@@ -2364,11 +2364,15 @@ async function reservarRapido(btnEl, rowNumber, bloco, bundle) {
 
     function filtrarRedsis() {
       const termo = document.getElementById("busca-redsis").value.toLowerCase();
-      const filtrados = todosRedsis.filter(r =>
-        String(r.bundle).toLowerCase().includes(termo) ||
-        String(r.block).toLowerCase().includes(termo) ||
-        String(r.material).toLowerCase().includes(termo)
-      );
+      const filtrados = todosRedsis.filter(r => {
+        const temBando = String(r.bundle || "").trim() !== "";
+        if (!temBando) return false;
+        return (
+          String(r.bundle).toLowerCase().includes(termo) ||
+          String(r.block).toLowerCase().includes(termo) ||
+          String(r.material).toLowerCase().includes(termo)
+        );
+      });
       const container = document.getElementById("tabela-redsis-container");
       if (!filtrados.length) {
         container.innerHTML = `<div class="loading">Nenhum item na aba Redsis_Mirror ainda. Use o botão <strong>↗ Abrir RedsisWeb</strong> acima.</div>`;
