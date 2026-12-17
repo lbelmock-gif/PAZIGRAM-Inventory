@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.55</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.56</div>
     </div>
   </div>
 
@@ -798,7 +798,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.55";
+    const APP_VERSION = "2026.12.16.56";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -1259,7 +1259,18 @@
     });
 
     function ampliarMidiaInterna(url, titulo, isVideo, navOpts = null) {
-      if (!url) return;
+      if (navOpts && navOpts.mode) {
+        lightboxNavState = { mode: navOpts.mode, index: Number(navOpts.index) || 0 };
+      } else if (!navOpts) {
+        lightboxNavState = { mode: "", index: -1 };
+      }
+      if (!url) {
+        if (lightboxNavState.mode === "bundle_card" && bundlesVisiveisLista[lightboxNavState.index]) {
+          const bRef = bundlesVisiveisLista[lightboxNavState.index];
+          abrirMidiaBundle(bRef.bloco, bRef.bundle, bRef.material, bRef.chapaNum, bRef.status);
+        }
+        return;
+      }
       if (navOpts && navOpts.mode) {
         lightboxNavState = { mode: navOpts.mode, index: Number(navOpts.index) || 0 };
       } else if (!navOpts) {
@@ -2053,7 +2064,7 @@
       }
     }
 
-    function renderizarBundles(lista) {
+        function renderizarBundles(lista) {
       const container = document.getElementById("tabela-bundles-container");
       if (!lista.length) {
         container.innerHTML = `<div class="loading">Nenhum bundle ${statusListaAtual === "Reserved" ? "reservado" : "disponível"} encontrado.</div>`;
@@ -2061,133 +2072,78 @@
       }
 
       bundlesVisiveisLista = Array.isArray(lista) ? lista.slice() : [];
-      if (true) {
-        container.innerHTML = `<div class="visual-cards-grid">` + bundlesVisiveisLista.map((b, idx) => {
-          const stLower = String(b.status || "Available").toLowerCase();
-          const isRes = stLower.includes("reserv");
-          const compNum = parseFloat(b.comprimento);
-          const altNum = parseFloat(b.altura);
-          const chNum = parseFloat(b.chapas) || 1;
-          const toMetersAuto = (v) => (v > 25 ? v * 0.0254 : (v > 4.5 ? v * 0.3048 : v));
-          const m2Calc = b.m2 !== "" && b.m2 !== undefined
-            ? Number(b.m2).toFixed(2)
-            : (!isNaN(compNum) && !isNaN(altNum) ? (toMetersAuto(compNum) * toMetersAuto(altNum) * chNum).toFixed(2) : "-");
-          const priceM2Calc = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
-          const foto = capasMateriais[String(b.material || "").trim()] || "";
-          const chave = chaveBundleCarrinho(b);
-          const noCarrinho = bundlesCarrinhoOferta.has(chave);
-          const blkEsc = String(b.bloco || "").replace(/'/g, "\\'");
-          const bdlEsc = String(b.bundle || "").replace(/'/g, "\\'");
-          const matEsc = String(b.material || "").replace(/'/g, "\\'");
-          const chpEsc = String(b.chapaNum || "").replace(/'/g, "\\'");
-          const stEsc = String(b.status || "Available").replace(/'/g, "\\'");
+      const usarMetros = !!(document.getElementById("chk-converter-metros") && document.getElementById("chk-converter-metros").checked);
 
-          return `
-            <div class="bundle-visual-card">
-              <div class="bundle-visual-photo" data-bundle-photo-key="${chave.replace(/"/g, '&quot;')}" onclick="ampliarMidiaInterna('${String(fotosBundlesCache[chave] || foto || "").replace(/'/g, "\\'")}', '${bdlEsc} • Bloco ${blkEsc} — ${matEsc} (${idx + 1}/${bundlesVisiveisLista.length})', false, {mode:'bundle_card',index:${idx}})">
-                ${(fotosBundlesCache[chave] || foto) ? `<img src="${fotosBundlesCache[chave] || foto}" alt="${b.material || "Bundle"}" loading="lazy">` : `<div class="mat-placeholder"><span>📷</span><span>Buscando foto...</span></div>`}
-                <label class="bundle-visual-check" onclick="event.stopPropagation();">
-                  <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\'")}', this.checked)">
-                  <span>Separar</span>
-                </label>
-              </div>
-              <div class="bundle-visual-body">
-                <div class="bundle-visual-top">
-                  <span class="bundle-visual-code">${b.bundle || "-"} • ${b.bloco || "-"}</span>
-                  <span class="bundle-visual-price">${b.priceSqft ? `$${Number(b.priceSqft).toFixed(2)}/ft²` : (priceM2Calc !== "" ? `$${(Number(priceM2Calc) / 10.7639).toFixed(2)}/ft²` : "-")}</span>
-                </div>
-                <div class="bundle-visual-meta">
-                  <span>${b.comprimento || "-"} x ${b.altura || "-"}</span>
-                  ${m2Calc !== "-" ? `<span>• ${m2Calc} m²</span>` : ""}
-                  ${priceM2Calc !== "" ? `<span>• $${Number(priceM2Calc).toFixed(2)}/m²</span>` : ""}
-                </div>
-                <div class="bundle-visual-mat">${b.material || "-"} • ${b.espessura || "-"} (${b.acabamento || "Polished"})</div>
-                <div class="bundle-visual-slabs">Chapas (${b.chapas || 0}): ${b.chapaNum || "-"}</div>
-                <div class="bundle-visual-actions">
-                  ${(typeof modoClientePublico !== "undefined" && modoClientePublico)
-                    ? `<button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">📷 Ver Fotos</button>`
-                    : `${!isRes
-                        ? `<button class="btn-sm btn-gold" onclick="reservarRapido(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Reservar</button>`
-                        : `<button class="btn-outline btn-sm" onclick="liberarBundle(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Liberar</button>`}
-                      <button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">📷 Mídia</button>
-                      <button class="btn-outline btn-sm" onclick="gerarLinkPortal('${matEsc}', '${stEsc}', '${blkEsc}', '${bdlEsc}')">🔗 Link</button>
-                      <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>`}
-                </div>
-              </div>
-            </div>`;
-        }).join("") + `</div>`;
-        prefetchFotosBundlesVisiveis(lista);
-        return;
-      }
+      container.innerHTML = `<div class="visual-cards-grid">` + bundlesVisiveisLista.map((b, idx) => {
+        const stLower = String(b.status || "Available").toLowerCase();
+        const isRes = stLower.includes("reserv");
+        const compNum = parseFloat(b.comprimento);
+        const altNum = parseFloat(b.altura);
 
-      container.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Separar</th>
-                <th>Bundle</th>
-                <th>Nº Chapa</th>
-                <th>Bloco</th>
-                <th>Material</th>
-                <th>Acab. / Esp.</th>
-                <th>Quantidade de Chapas</th>
-                <th>Comprimento</th>
-                <th>Altura</th>
-                <th style="background:#e5e7eb; color:#334155;">Área (m²)</th>
-                <th>Price SqFt</th>
-                <th style="background:#e5e7eb; color:#334155;">Preço / m²</th>
-                <th>Status</th>
-                <th>Reservado Por</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${lista.map(b => {
-                const stLower = String(b.status || "Available").toLowerCase();
-                const isRes = stLower.includes("reserv");
-                const compNum = parseFloat(b.comprimento);
-                const altNum = parseFloat(b.altura);
-                const chNum = parseFloat(b.chapas) || 1;
-                const toMetersAuto = (v) => (v > 25 ? v * 0.0254 : (v > 4.5 ? v * 0.3048 : v));
-                const m2Calc = b.m2 !== "" && b.m2 !== undefined
-                  ? Number(b.m2).toFixed(2)
-                  : (!isNaN(compNum) && !isNaN(altNum) ? (toMetersAuto(compNum) * toMetersAuto(altNum) * chNum).toFixed(2) : "");
-                const priceM2Calc = b.priceM2 !== "" && b.priceM2 !== undefined ? b.priceM2 : (b.priceSqft ? (Number(b.priceSqft) * 10.7639).toFixed(2) : "");
-                const blkEsc = String(b.bloco || "").replace(/'/g, "\\'");
-                const bdlEsc = String(b.bundle || "").replace(/'/g, "\\'");
-                const chave = chaveBundleCarrinho(b);
-                const noCarrinho = bundlesCarrinhoOferta.has(chave);
-                return `
-                  <tr>
-                    <td><input type="checkbox" style="width:auto; cursor:pointer;" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "\\'")}', this.checked)"></td>
-                    <td><strong>${b.bundle || "-"}</strong></td>
-                    <td>${b.chapaNum || "-"}</td>
-                    <td>${b.bloco || "-"}</td>
-                    <td><strong>${b.material || "-"}</strong></td>
-                    <td>${b.acabamento || "-"} • ${b.espessura || "-"}</td>
-                    <td>${b.chapas || "-"}</td>
-                    <td>${!isNaN(compNum) ? `${b.comprimento} <span style="font-size:0.73rem; color:#64748b;">(${toMetersAuto(compNum).toFixed(2)}m)</span>` : (b.comprimento || "-")}</td>
-                    <td>${!isNaN(altNum) ? `${b.altura} <span style="font-size:0.73rem; color:#64748b;">(${toMetersAuto(altNum).toFixed(2)}m)</span>` : (b.altura || "-")}</td>
-                    <td style="background:#e5e7eb; color:#334155; font-weight:700;">${m2Calc !== "" ? `${m2Calc} m²` : "-"}</td>
-                    <td>${b.priceSqft ? `<strong>$${Number(b.priceSqft).toFixed(2)}</strong>/ft²` : "-"}</td>
-                    <td style="background:#e5e7eb; color:#334155; font-weight:700;">${priceM2Calc !== "" ? `$${Number(priceM2Calc).toFixed(2)}/m²` : "-"}</td>
-                    <td><span class="badge-status ${isRes ? "st-reserved" : "st-available"}">${isRes ? "Reserved" : "Available"}</span></td>
-                    <td>${b.reservedBy || "-"}</td>
-                    <td style="white-space:nowrap;">
-                      ${!isRes
-                        ? `<button class="btn-sm btn-gold" onclick="reservarRapido(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Reservar</button>`
-                        : `<button class="btn-outline btn-sm" onclick="liberarBundle(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Liberar</button>`}
-                      <button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${String(b.material || '').replace(/'/g, "\\'")}', '${String(b.chapaNum || '').replace(/'/g, "\\'")}', '${String(b.status || 'Available').replace(/'/g, "\\'")}')">📷 Fotos/Vídeos</button> <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>
-                    </td>
-                  </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>`;
+        const compFt = !isNaN(compNum) ? (compNum > 25 ? compNum / 12 : compNum) : NaN;
+        const altFt  = !isNaN(altNum)  ? (altNum > 25  ? altNum / 12  : altNum)  : NaN;
+        const compM  = !isNaN(compFt)  ? compFt * 0.3048 : NaN;
+        const altM   = !isNaN(altFt)   ? altFt * 0.3048  : NaN;
+
+        const medidaTexto = usarMetros
+          ? ((!isNaN(compM) && !isNaN(altM)) ? `${compM.toFixed(2)} m x ${altM.toFixed(2)} m` : `${b.comprimento || "-"} x ${b.altura || "-"}`)
+          : ((!isNaN(compFt) && !isNaN(altFt)) ? `${compFt.toFixed(2)} ft x ${altFt.toFixed(2)} ft` : `${b.comprimento || "-"} x ${b.altura || "-"}`);
+
+        const rawSqft = parseFloat(b.priceSqft);
+        const rawM2   = parseFloat(b.priceM2);
+        const priceSqftNum = !isNaN(rawSqft) ? rawSqft : (!isNaN(rawM2) ? rawM2 / 10.7639 : NaN);
+        const priceM2Num   = !isNaN(rawM2)   ? rawM2   : (!isNaN(rawSqft) ? rawSqft * 10.7639 : NaN);
+
+        const precoTexto = usarMetros
+          ? (!isNaN(priceM2Num) ? `$${priceM2Num.toFixed(2)}/m²` : "-")
+          : (!isNaN(priceSqftNum) ? `$${priceSqftNum.toFixed(2)}/ft²` : "-");
+
+        const fotoPropriaBundle = b.photoUrl || b.foto || b.imageUrl || b.imagem || b.mediaUrl || "";
+        const chave = chaveBundleCarrinho(b);
+        const fotoExibida = fotosBundlesCache[chave] || fotoPropriaBundle || "";
+        const noCarrinho = bundlesCarrinhoOferta.has(chave);
+        const blkEsc = String(b.bloco || "").replace(/'/g, "\'");
+        const bdlEsc = String(b.bundle || "").replace(/'/g, "\'");
+        const matEsc = String(b.material || "").replace(/'/g, "\'");
+        const chpEsc = String(b.chapaNum || "").replace(/'/g, "\'");
+        const stEsc = String(b.status || "Available").replace(/'/g, "\'");
+
+        return `
+          <div class="bundle-visual-card">
+            <div class="bundle-visual-photo" data-bundle-photo-key="${chave.replace(/"/g, '&quot;')}" onclick="ampliarMidiaInterna('${String(fotoExibida).replace(/'/g, "\'")}', '${bdlEsc} • Bloco ${blkEsc} — ${matEsc} (${idx + 1}/${bundlesVisiveisLista.length})', false, {mode:'bundle_card',index:${idx}})">
+              ${fotoExibida ? `<img src="${fotoExibida}" alt="${b.material || "Bundle"}" loading="lazy">` : `<div class="mat-placeholder"><span>📷</span><span>Sem foto do bundle</span></div>`}
+              <label class="bundle-visual-check" onclick="event.stopPropagation();">
+                <input type="checkbox" ${noCarrinho ? "checked" : ""} onchange="toggleBundleNoCarrinho('${chave.replace(/'/g, "'")}', this.checked)">
+                <span>Separar</span>
+              </label>
+            </div>
+            <div class="bundle-visual-body">
+              <div class="bundle-visual-top">
+                <span class="bundle-visual-code">${b.bundle || "-"} • ${b.bloco || "-"}</span>
+                <span class="bundle-visual-price">${precoTexto}</span>
+              </div>
+              <div class="bundle-visual-meta">
+                <span>${medidaTexto}</span>
+              </div>
+              <div class="bundle-visual-mat">${b.material || "-"} • ${b.espessura || "-"} (${b.acabamento || "Polished"})</div>
+              <div class="bundle-visual-slabs">Chapas (${b.chapas || 0}): ${b.chapaNum || "-"}</div>
+              <div class="bundle-visual-actions">
+                ${(typeof modoClientePublico !== "undefined" && modoClientePublico)
+                  ? `<button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">📷 Ver Fotos</button>`
+                  : `${!isRes
+                      ? `<button class="btn-sm btn-gold" onclick="reservarRapido(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Reservar</button>`
+                      : `<button class="btn-outline btn-sm" onclick="liberarBundle(this, ${b.rowNumber}, '${blkEsc}', '${bdlEsc}')">Liberar</button>`}
+                    <button class="btn-mat btn-sm" onclick="abrirMidiaBundle('${blkEsc}', '${bdlEsc}', '${matEsc}', '${chpEsc}', '${stEsc}')">📷 Mídia</button>
+                    <button class="btn-outline btn-sm" onclick="gerarLinkPortal('${matEsc}', '${stEsc}', '${blkEsc}', '${bdlEsc}')">🔗 Link</button>
+                    <button class="btn-outline btn-sm" onclick='editarBundle(${JSON.stringify(b)})'>Editar</button>`}
+              </div>
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+      prefetchFotosBundlesVisiveis(lista);
     }
 
-    async function reservarRapido(btnEl, rowNumber, bloco, bundle) {
+async function reservarRapido(btnEl, rowNumber, bloco, bundle) {
       const cliente = prompt(`Reservar Bloco ${bloco} - Bundle ${bundle} para qual cliente?`);
       if (!cliente) return;
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Salvando..."; }
