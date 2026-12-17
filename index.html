@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.52</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.53</div>
     </div>
   </div>
 
@@ -798,7 +798,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.52";
+    const APP_VERSION = "2026.12.16.53";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -1056,17 +1056,19 @@
     }
 
     function renderizarArquivosMidia(arquivos) {
+      midiaArquivosAtuais = Array.isArray(arquivos) ? arquivos.slice() : [];
       const box = document.getElementById("midia-lista-container");
-      box.innerHTML = `<div class="media-grid">` + arquivos.map(arq => {
+      box.innerHTML = `<div class="media-grid">` + midiaArquivosAtuais.map((arq, idx) => {
         const isVideo = String(arq.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(arq.nome || "");
         const fid = extrairDriveFileId(arq);
         const thumbUrl = arq.thumbUrl || (fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w1200` : "") || arq.viewUrl || "";
         const playUrl = isVideo ? obterUrlPlayVideo(arq) : thumbUrl;
         const drivePreviewUrl = fid ? `https://drive.google.com/file/d/${fid}/preview` : (arq.viewUrl || "");
         const infoTag = interpretarNomeMidiaFlexivel(arq.nome);
+        const tituloIdx = `${String(arq.nome || "Mídia").replace(/'/g, "\\'")} (${idx + 1}/${midiaArquivosAtuais.length})`;
         return `
           <div class="media-card">
-            <div class="media-preview-box" style="cursor:pointer; position:relative;" onclick="ampliarMidiaInterna('${String(isVideo ? (drivePreviewUrl || playUrl) : (thumbUrl || arq.viewUrl)).replace(/'/g, "\\'")}', '${String(arq.nome || 'Mídia').replace(/'/g, "\\'")}', ${isVideo})">
+            <div class="media-preview-box" style="cursor:pointer; position:relative;" onclick="ampliarMidiaInterna('${String(isVideo ? (drivePreviewUrl || playUrl) : (thumbUrl || arq.viewUrl)).replace(/'/g, "\\'")}', '${tituloIdx}', ${isVideo}, {mode:'bundle',index:${idx}})">
               ${isVideo
                 ? (thumbUrl
                     ? `<img src="${thumbUrl}" alt="${arq.nome || "Vídeo"}" loading="lazy"><span class="mat-cam-badge" style="background:rgba(15,23,42,0.88);">▶ Assistir Vídeo</span>`
@@ -1158,22 +1160,79 @@
       }
     }
 
+    let vitrineMateriaisLista = [];
+    let lightboxNavState = { mode: "", index: -1 };
+
+    function obterCapaDoMaterial(nomeMaterial) {
+      const alvo = String(nomeMaterial || "").trim();
+      if (!alvo || !capasMateriais || typeof capasMateriais !== "object") return "";
+      if (capasMateriais[alvo]) return capasMateriais[alvo];
+      const chaveMatch = Object.keys(capasMateriais).find(k => String(k || "").trim().toLowerCase() === alvo.toLowerCase());
+      return chaveMatch ? capasMateriais[chaveMatch] : "";
+    }
+
     function abrirCapaTelaCheia(material) {
       const alvo = String(material || "").trim();
-      let foto = capasMateriais[alvo] || "";
-      if (!foto && capasMateriais && typeof capasMateriais === "object") {
-        const chaveMatch = Object.keys(capasMateriais).find(k => String(k || "").trim().toLowerCase() === alvo.toLowerCase());
-        if (chaveMatch) foto = capasMateriais[chaveMatch];
-      }
+      const foto = obterCapaDoMaterial(alvo);
       if (!foto) {
         abrirModalCapa(alvo, "");
         return;
       }
-      ampliarMidiaInterna(foto, `${alvo} — Capa`, false);
+      const idxVisivel = vitrineMateriaisLista.findIndex(m => String(m.material || "").trim().toLowerCase() === alvo.toLowerCase());
+      lightboxNavState = { mode: "capa", index: idxVisivel };
+      ampliarMidiaInterna(foto, `${alvo} — Capa`, false, { mode: "capa", index: idxVisivel });
     }
 
-    function ampliarMidiaInterna(url, titulo, isVideo) {
+    function navegarLightbox(delta) {
+      if (!lightboxNavState || !lightboxNavState.mode) return;
+      if (lightboxNavState.mode === "capa") {
+        const comCapa = vitrineMateriaisLista
+          .map((m, i) => ({ m, i, foto: obterCapaDoMaterial(m.material) }))
+          .filter(x => !!x.foto);
+        if (comCapa.length <= 1) return;
+        const posAtual = comCapa.findIndex(x => x.i === lightboxNavState.index);
+        const basePos = posAtual >= 0 ? posAtual : 0;
+        const proxPos = (basePos + delta + comCapa.length) % comCapa.length;
+        const proxItem = comCapa[proxPos];
+        lightboxNavState = { mode: "capa", index: proxItem.i };
+        ampliarMidiaInterna(proxItem.foto, `${proxItem.m.material} — Capa (${proxPos + 1}/${comCapa.length})`, false, lightboxNavState);
+      } else if (lightboxNavState.mode === "bundle") {
+        const lista = Array.isArray(midiaArquivosAtuais) ? midiaArquivosAtuais : [];
+        if (lista.length <= 1) return;
+        const proxIdx = (lightboxNavState.index + delta + lista.length) % lista.length;
+        const arq = lista[proxIdx];
+        if (!arq) return;
+        const isVideo = String(arq.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(arq.nome || "");
+        const fid = extrairDriveFileId(arq);
+        const thumbUrl = arq.thumbUrl || (fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w1600` : "") || arq.viewUrl || "";
+        const drivePreviewUrl = fid ? `https://drive.google.com/file/d/${fid}/preview` : (arq.viewUrl || "");
+        const playUrl = isVideo ? obterUrlPlayVideo(arq) : thumbUrl;
+        lightboxNavState = { mode: "bundle", index: proxIdx };
+        ampliarMidiaInterna(
+          isVideo ? (drivePreviewUrl || playUrl) : (thumbUrl || arq.viewUrl),
+          `${arq.nome || "Mídia"} (${proxIdx + 1}/${lista.length})`,
+          isVideo,
+          lightboxNavState
+        );
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("modal-lightbox");
+      if (!lb || lb.style.display !== "flex") return;
+      if (e.key === "ArrowRight") { e.preventDefault(); navegarLightbox(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); navegarLightbox(-1); }
+      else if (e.key === "Escape") { e.preventDefault(); fecharLightboxInterno(); }
+    });
+
+    function ampliarMidiaInterna(url, titulo, isVideo, navOpts = null) {
       if (!url) return;
+      if (navOpts && navOpts.mode) {
+        lightboxNavState = { mode: navOpts.mode, index: Number(navOpts.index) || 0 };
+      } else if (!navOpts) {
+        lightboxNavState = { mode: "", index: -1 };
+      }
+
       let urlAlta = String(url).trim();
       const mId = urlAlta.match(/\/d\/([a-zA-Z0-9_-]+)/) || urlAlta.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       const driveId = mId && mId[1] ? mId[1] : "";
@@ -1184,20 +1243,47 @@
         urlAlta = urlAlta.replace(/sz=w\d+/i, "sz=w1600");
       }
 
+      let totalNav = 0;
+      if (lightboxNavState.mode === "capa") {
+        totalNav = vitrineMateriaisLista.filter(m => !!obterCapaDoMaterial(m.material)).length;
+      } else if (lightboxNavState.mode === "bundle") {
+        totalNav = Array.isArray(midiaArquivosAtuais) ? midiaArquivosAtuais.length : 0;
+      }
+      const mostrarSetas = totalNav > 1;
+
+      const labelProx = lightboxNavState.mode === "capa" ? "Próximo bando →" : "Próxima foto →";
+      const labelAnt = lightboxNavState.mode === "capa" ? "← Bando anterior" : "← Foto anterior";
+
       document.getElementById("lightbox-titulo").textContent = titulo || "Visualização";
       const corpo = document.getElementById("lightbox-corpo");
+
+      let mediaHtml = "";
       if (isVideo) {
         if (driveId) {
           const srcIframe = `https://drive.google.com/file/d/${driveId}/preview`;
-          corpo.innerHTML = `<iframe src="${srcIframe}" allow="autoplay; encrypted-media" allowfullscreen style="width:100%; height:100%; border:none; border-radius:8px; background:#000;"></iframe>`;
+          mediaHtml = `<iframe src="${srcIframe}" allow="autoplay; encrypted-media" allowfullscreen style="width:100%; height:100%; border:none; border-radius:8px; background:#000;"></iframe>`;
         } else {
-          corpo.innerHTML = `<video src="${urlAlta}" controls autoplay playsinline style="width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;"></video>`;
+          mediaHtml = `<video src="${urlAlta}" controls autoplay playsinline style="width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;"></video>`;
         }
       } else {
         const fallbackSrc = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w1600` : "";
         const safeUrl = String(url).replace(/'/g, "\\'");
-        corpo.innerHTML = `<img src="${urlAlta}" alt="${(titulo || "Foto").replace(/"/g, "&quot;")}" style="width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;" onerror="if(this.dataset.fb!='1' && '${fallbackSrc}'){this.dataset.fb='1';this.src='${fallbackSrc}';}else{this.parentElement.innerHTML='<div style=\'color:#e2e8f0;text-align:center;padding:20px;\'>Não foi possível carregar a imagem direto aqui.<br><a href=\'${safeUrl}\' target=\'_blank\' class=\'btn-gold btn-sm btn-link\' style=\'margin-top:10px;\'>↗ Abrir no Google Drive</a></div>';}">`;
+        mediaHtml = `<img src="${urlAlta}" alt="${(titulo || "Foto").replace(/"/g, "&quot;")}" style="width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;" onerror="if(this.dataset.fb!='1' && '${fallbackSrc}'){this.dataset.fb='1';this.src='${fallbackSrc}';}else{this.parentElement.innerHTML='<div style=\'color:#e2e8f0;text-align:center;padding:20px;\'>Não foi possível carregar a imagem direto aqui.<br><a href=\'${safeUrl}\' target=\'_blank\' class=\'btn-gold btn-sm btn-link\' style=\'margin-top:10px;\'>↗ Abrir no Google Drive</a></div>';}">`;
       }
+
+      corpo.innerHTML = `
+        <div style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+          ${mediaHtml}
+          ${mostrarSetas ? `
+            <button type="button" onclick="event.stopPropagation(); navegarLightbox(-1);" title="${labelAnt}" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); background:rgba(15,23,42,0.82); color:#eab308; border:2px solid #eab308; width:46px; height:46px; border-radius:50%; font-size:1.3rem; font-weight:800; cursor:pointer; z-index:10;">‹</button>
+            <button type="button" onclick="event.stopPropagation(); navegarLightbox(1);" title="${labelProx}" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); background:rgba(15,23,42,0.82); color:#eab308; border:2px solid #eab308; width:46px; height:46px; border-radius:50%; font-size:1.3rem; font-weight:800; cursor:pointer; z-index:10;">›</button>
+            <div style="position:absolute; bottom:12px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.82); color:#f8fafc; padding:4px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; display:flex; gap:10px; align-items:center;">
+              <span>${labelAnt}</span>
+              <span>•</span>
+              <span>${labelProx}</span>
+            </div>
+          ` : ""}
+        </div>`;
       document.getElementById("modal-lightbox").style.display = "flex";
     }
 
@@ -1598,6 +1684,7 @@
         return temNoStatus && matchTexto && matchCat;
       }).sort((a, b) => a.material.localeCompare(b.material));
 
+      vitrineMateriaisLista = lista.slice();
       const container = document.getElementById("vitrine-container");
       if (!lista.length) {
         container.innerHTML = `<div class="loading">Nenhum material ${statusVitrineAtual === "Available" ? "disponível" : "reservado"} no momento.</div>`;
