@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.44</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.45</div>
     </div>
   </div>
 
@@ -798,7 +798,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.44";
+    const APP_VERSION = "2026.12.16.45";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -942,6 +942,7 @@
           });
 
           midiaArquivosAtuais = porBundle.length ? porBundle : res.arquivos;
+          midiaBundlesCache[chaveMidia] = midiaArquivosAtuais;
           renderizarArquivosMidia(midiaArquivosAtuais);
         } else {
           const capaMat = capasMateriais[String(material || "").trim()];
@@ -2232,7 +2233,6 @@
       const bundleRef = todosBundles.find(b => String(b.bloco || "").trim() === blkLimpo) || { bloco: blkLimpo, bundle: "", material: "", status: "Available" };
       const cacheKey = `${blkLimpo}__${String(bundleRef.bundle || "").trim()}`;
 
-      // Check already cached media for this block
       let arquivos = [];
       if (!forcar && midiaBundlesCache[cacheKey] && midiaBundlesCache[cacheKey].length) {
         arquivos = midiaBundlesCache[cacheKey];
@@ -2261,7 +2261,6 @@
         } catch (e) {}
       }
 
-      // Filter strictly to files matching the selected block if possible
       const blkDigits = blkLimpo.replace(/[^\d]/g, "");
       const filtradosBloco = arquivos.filter(a => {
         const nomeL = String(a.nome || "").toLowerCase();
@@ -2283,115 +2282,6 @@
             <span>[${tagInfo.rotuloTipo}] ${arq.nome || "Arquivo"}</span>
           </label>`;
       }).join("");
-    }
-
-    function calcularAreaM2Bundle(b) {
-      if (!b) return null;
-      if (b.m2 !== "" && b.m2 !== undefined && !isNaN(parseFloat(b.m2))) {
-        return Number(b.m2);
-      }
-      const compNum = parseFloat(b.comprimento);
-      const altNum = parseFloat(b.altura);
-      const chNum = parseFloat(b.chapas) || 1;
-      const toM = (v) => (v > 25 ? v * 0.0254 : (v > 4.5 ? v * 0.3048 : v));
-      if (!isNaN(compNum) && !isNaN(altNum)) {
-        return Number((toM(compNum) * toM(altNum) * chNum).toFixed(2));
-      }
-      return null;
-    }
-
-    function obterPrecoConvertidoBundle(b, unidPreco) {
-      if (!b) return "";
-      const pSqftRaw = parseFloat(b.priceSqft);
-      const pM2Raw = (b.priceM2 !== "" && b.priceM2 !== undefined && !isNaN(parseFloat(b.priceM2)))
-        ? parseFloat(b.priceM2)
-        : NaN;
-
-      let pSqft = !isNaN(pSqftRaw) ? pSqftRaw : (!isNaN(pM2Raw) ? (pM2Raw / 10.7639) : NaN);
-      let pM2 = !isNaN(pM2Raw) ? pM2Raw : (!isNaN(pSqftRaw) ? (pSqftRaw * 10.7639) : NaN);
-
-      if (unidPreco === "sqft") {
-        return !isNaN(pSqft) ? `$${pSqft.toFixed(2)}/SqFt` : "";
-      } else {
-        return !isNaN(pM2) ? `$${pM2.toFixed(2)}/m²` : "";
-      }
-    }
-
-    function obterAreaConvertidaBundle(b, unidMedida) {
-      if (!b) return "";
-      const areaM2 = calcularAreaM2Bundle(b);
-      if (areaM2 === null || isNaN(areaM2)) return "";
-      if (unidMedida === "sqft") {
-        return `${(areaM2 * 10.7639).toFixed(2)} SqFt`;
-      }
-      return `${areaM2.toFixed(2)} m²`;
-    }
-
-    let anexosProntosParaEmail = [];
-
-    async function prepararMidiaRedimensionadaParaEmail(event) {
-      const files = [...(event.target.files || [])];
-      const resumo = document.getElementById("resumo-anexos-oferta");
-      if (!files.length) {
-        anexosProntosParaEmail = [];
-        if (resumo) resumo.textContent = "";
-        return;
-      }
-      anexosProntosParaEmail = [];
-      let totalBytes = 0;
-      const maxBytes = 15 * 1024 * 1024;
-
-      for (const file of files) {
-        if (file.type.startsWith("image/")) {
-          // Compress ONLY for email attachment / sending (max 1280px, quality 0.75)
-          const dataUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const img = new Image();
-              img.onload = () => {
-                const maxDim = 1280;
-                let w = img.width;
-                let h = img.height;
-                if (w > maxDim || h > maxDim) {
-                  if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-                  else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-                }
-                const canvas = document.createElement("canvas");
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext("2d");
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = "medium";
-                ctx.drawImage(img, 0, 0, w, h);
-                resolve(canvas.toDataURL("image/jpeg", 0.75));
-              };
-              img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-          });
-          const approxBytes = Math.round((dataUrl.length * 3) / 4);
-          totalBytes += approxBytes;
-          anexosProntosParaEmail.push({
-            nome: file.name.replace(/\.[^.]+$/, "") + ".jpg",
-            mimeType: "image/jpeg",
-            dataUrl
-          });
-        } else {
-          totalBytes += file.size;
-          anexosProntosParaEmail.push({
-            nome: file.name,
-            mimeType: file.type || "video/mp4",
-            file
-          });
-        }
-      }
-
-      if (resumo) {
-        const mb = (totalBytes / (1024 * 1024)).toFixed(2);
-        resumo.textContent = totalBytes > maxBytes
-          ? `⚠️ Atenção: ${anexosProntosParaEmail.length} arquivo(s) somam ${mb} MB (acima do limite de 15 MB para e-mail).`
-          : `✓ ${anexosProntosParaEmail.length} arquivo(s) preparados para envio (${mb} MB / máx. 15 MB).`;
-      }
     }
 
     function inserirBundlesSelecionadosNoCorpo() {
@@ -2445,6 +2335,7 @@
           remetenteEmail: document.getElementById("email-remetente-select").value || "lorran@pazigramstones.com.br",
           assunto: document.getElementById("email-assunto").value.trim(),
           corpo: document.getElementById("email-corpo").value,
+          anexos: (typeof anexosProntosParaEmail !== "undefined" && Array.isArray(anexosProntosParaEmail)) ? anexosProntosParaEmail : [],
           destinatarios
         });
         if (res.sucesso) {
