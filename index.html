@@ -373,6 +373,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <a id="btn-vitrine-redsis" href="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
               <button type="button" class="btn-outline btn-sm" onclick="gerarLinkPortal('', statusVitrineAtual)">🔗 Link</button>
+              <button type="button" class="btn-outline btn-sm" onclick="baixarCatalogoOfflineHTML()" title="Baixa um arquivo HTML completo para abrir sem internet e mostrar ao cliente">⬇ Offline</button>
               <button type="button" class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ CSV</button>
               <button type="button" class="btn-sm btn-gold" onclick="abrirModalNovoBundle()">+ Bundle</button>
             </div>
@@ -398,6 +399,7 @@
                 <span>⇄ Converter p/ Metro</span>
               </label>
               <a id="btn-atalho-redsis" href="https://pazigram.redsisweb.com.br/?lk=NSNulHJhKkqMZMEDJuK-Lw" target="_blank" class="btn-outline btn-sm btn-link">↗ RedsisWeb</a>
+              <button type="button" class="btn-outline btn-sm" onclick="baixarCatalogoOfflineHTML()" title="Baixa um arquivo HTML completo para abrir sem internet e mostrar ao cliente">⬇ Offline</button>
               <button type="button" class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ CSV</button>
               <button type="button" class="btn-sm btn-gold" onclick="abrirModalNovoBundle()">+ Bundle</button>
             </div>
@@ -674,6 +676,7 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn-outline btn-sm" onclick="carregarTudoEstoque(false); fecharModalConfig();">↻ Sincronizar Agora</button>
+        <button type="button" class="btn-outline btn-sm" onclick="baixarCatalogoOfflineHTML()">⬇ Baixar Catálogo Offline (HTML)</button>
         <button type="button" class="btn-outline btn-sm" onclick="baixarCSVEstoque()">⬇ Baixar CSV</button>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:18px;">
@@ -1430,6 +1433,182 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = `PAZIGRAM_Live_Inventory_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+
+    function baixarCatalogoOfflineHTML() {
+      if (!todosBundles.length) {
+        alert("Não há bundles carregados ainda. Aguarde carregar o estoque para baixar o catálogo offline.");
+        return;
+      }
+      const dataHoje = new Date().toISOString().slice(0, 10);
+      const dataHoraBr = new Date().toLocaleString("pt-BR");
+      const payloadOffline = {
+        geradoEm: dataHoraBr,
+        bundles: todosBundles,
+        capas: capasMateriais || {},
+        fotosBundles: (typeof fotosBundlesCache !== "undefined" && fotosBundlesCache) ? fotosBundlesCache : {}
+      };
+      const jsonSeguro = JSON.stringify(payloadOffline).replace(/<\/script>/gi, "<\\/script>");
+
+      const htmlOffline = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAZIGRAM — Catálogo Offline (${dataHoje})</title>
+<style>
+  :root { --navy:#1b2856; --navy-dark:#0f172a; --gold:#eab308; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; }
+  header { background:var(--navy); color:#fff; padding:12px 20px; border-bottom:3px solid var(--gold); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:20; }
+  .brand { font-size:1.1rem; font-weight:800; letter-spacing:0.4px; }
+  .brand span { color:var(--gold); }
+  .pill { background:rgba(234,179,8,0.18); border:1px solid var(--gold); color:#fef08a; padding:4px 10px; border-radius:20px; font-size:0.75rem; font-weight:700; }
+  .wrap { max-width:1360px; margin:18px auto; padding:0 16px 40px; }
+  .toolbar { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; flex:1; align-items:center; }
+  input, select { padding:8px 11px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem; background:#fff; }
+  input[type="text"] { min-width:220px; flex:1; max-width:320px; }
+  .toggle { display:inline-flex; align-items:center; gap:6px; background:#f8fafc; border:1px solid #cbd5e1; padding:7px 11px; border-radius:8px; font-size:0.82rem; font-weight:700; color:var(--navy); cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(265px, 1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,0.05); display:flex; flex-direction:column; }
+  .photo { width:100%; height:170px; background:#e2e8f0; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; position:relative; }
+  .photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  .badge-st { position:absolute; top:8px; right:8px; padding:3px 8px; border-radius:999px; font-size:0.7rem; font-weight:800; }
+  .st-av { background:#dcfce7; color:#166534; }
+  .st-rs { background:#fef3c7; color:#92400e; }
+  .body { padding:12px 14px; display:flex; flex-direction:column; gap:5px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .code { font-size:0.92rem; font-weight:800; color:var(--navy); }
+  .price { background:#dcfce7; color:#166534; font-size:0.78rem; font-weight:800; padding:2px 8px; border-radius:6px; white-space:nowrap; }
+  .mat { font-size:0.86rem; font-weight:700; color:var(--navy); }
+  .meta { font-size:0.78rem; color:#475569; }
+  .lb { position:fixed; inset:0; background:rgba(15,23,42,0.88); display:none; align-items:center; justify-content:center; padding:20px; z-index:100; }
+  .lb-box { max-width:95vw; max-height:92vh; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .lb-box img { max-width:92vw; max-height:82vh; object-fit:contain; border-radius:10px; }
+  .lb-cap { color:#fff; font-size:0.9rem; font-weight:700; }
+  .empty { text-align:center; padding:40px; color:var(--muted); background:#fff; border-radius:12px; border:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PAZIGRAM <span>• Catálogo Offline</span></div>
+  <div class="pill" id="info-gerado">Offline • Sem Internet</div>
+</header>
+<div class="wrap">
+  <div class="toolbar">
+    <div class="filters">
+      <input type="text" id="q" placeholder="Buscar material, bloco, bundle..." oninput="render()">
+      <select id="st" onchange="render()">
+        <option value="Available" selected>🟢 Disponíveis</option>
+        <option value="Reserved">🟡 Reservados</option>
+        <option value="ALL">Todos</option>
+      </select>
+      <select id="cat" onchange="render()"><option value="">Todas Categorias</option></select>
+      <select id="esp" onchange="render()">
+        <option value="">Todas Espessuras</option>
+        <option value="2cm">2cm</option>
+        <option value="3cm">3cm</option>
+      </select>
+    </div>
+    <label class="toggle"><input type="checkbox" id="metros" onchange="render()"> ⇄ Converter p/ Metro</label>
+  </div>
+  <div id="grid" class="grid"></div>
+</div>
+<div id="lb" class="lb" onclick="this.style.display='none'">
+  <div class="lb-box" onclick="event.stopPropagation()">
+    <img id="lb-img" src="" alt="">
+    <div id="lb-cap" class="lb-cap"></div>
+  </div>
+</div>
+<script>
+const DATA = ${jsonSeguro};
+document.getElementById("info-gerado").textContent = "Offline • Atualizado em " + (DATA.geradoEm || "");
+const cats = [...new Set((DATA.bundles || []).map(b => String(b.categoria || "").trim()).filter(Boolean))].sort();
+document.getElementById("cat").innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => '<option value="' + c.replace(/"/g, "&quot;") + '">' + c + '</option>').join("");
+
+function abrirFoto(src, cap) {
+  if (!src) return;
+  document.getElementById("lb-img").src = src;
+  document.getElementById("lb-cap").textContent = cap || "";
+  document.getElementById("lb").style.display = "flex";
+}
+
+function render() {
+  const q = document.getElementById("q").value.toLowerCase();
+  const st = document.getElementById("st").value;
+  const cat = document.getElementById("cat").value.toLowerCase();
+  const esp = document.getElementById("esp").value.toLowerCase();
+  const usarM = document.getElementById("metros").checked;
+
+  const lista = (DATA.bundles || []).filter(b => {
+    const stl = String(b.status || "Available").toLowerCase();
+    const isRes = stl.includes("reserv");
+    const isAv = !isRes && !stl.includes("sold");
+    if (st === "Available" && !isAv) return false;
+    if (st === "Reserved" && !isRes) return false;
+    if (cat && String(b.categoria || "").toLowerCase() !== cat) return false;
+    if (esp && !String(b.espessura || "").toLowerCase().includes(esp)) return false;
+    if (q) {
+      const txt = [b.material, b.bloco, b.bundle, b.chapaNum, b.categoria, b.acabamento].join(" ").toLowerCase();
+      if (!txt.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById("grid");
+  if (!lista.length) {
+    grid.className = "";
+    grid.innerHTML = '<div class="empty">Nenhum bundle encontrado para este filtro.</div>';
+    return;
+  }
+  grid.className = "grid";
+  grid.innerHTML = lista.map(b => {
+    const stl = String(b.status || "Available").toLowerCase();
+    const isRes = stl.includes("reserv");
+    const compRaw = String(b.comprimento ?? "").trim();
+    const altRaw = String(b.altura ?? "").trim();
+    const cNum = parseFloat(compRaw), aNum = parseFloat(altRaw);
+    const cM = !isNaN(cNum) ? (cNum > 25 ? cNum * 0.0254 : cNum * 0.3048) : NaN;
+    const aM = !isNaN(aNum) ? (aNum > 25 ? aNum * 0.0254 : aNum * 0.3048) : NaN;
+    const med = usarM && !isNaN(cM) && !isNaN(aM) ? cM.toFixed(2) + " m x " + aM.toFixed(2) + " m" : (compRaw || "-") + " x " + (altRaw || "-");
+
+    const pSq = parseFloat(b.priceSqft);
+    const pM2 = parseFloat(b.priceM2);
+    const valSq = !isNaN(pSq) ? pSq : (!isNaN(pM2) ? pM2 / 10.7639 : NaN);
+    const valM2 = !isNaN(pM2) ? pM2 : (!isNaN(pSq) ? pSq * 10.7639 : NaN);
+    const preco = usarM ? (!isNaN(valM2) ? "$" + valM2.toFixed(2) + "/m²" : "-") : (!isNaN(valSq) ? "$" + valSq.toFixed(2) + "/ft²" : "-");
+
+    const chave = String(b.bloco || "").trim() + "__" + String(b.bundle || "").trim();
+    const foto = (DATA.fotosBundles && DATA.fotosBundles[chave]) || (DATA.capas && DATA.capas[String(b.material || "").trim()]) || "";
+    const cap = (b.material || "") + " • Bloco " + (b.bloco || "-") + " / Bundle " + (b.bundle || "-");
+    return '<div class="card">' +
+      '<div class="photo" onclick="abrirFoto(\'' + String(foto).replace(/\\/g,"\\\\").replace(/\'/g,"\\\'") + '\', \'' + cap.replace(/\'/g,"\\\'") + '\')">' +
+      (foto ? '<img src="' + foto + '" alt="">' : '<span style="color:#94a3b8;font-size:0.8rem;">Sem foto</span>') +
+      '<span class="badge-st ' + (isRes ? 'st-rs' : 'st-av') + '">' + (isRes ? 'Reservado' : 'Disponível') + '</span>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="top"><span class="code">' + (b.bundle || "-") + ' • Bloco ' + (b.bloco || "-") + '</span><span class="price">' + preco + '</span></div>' +
+        '<div class="mat">' + (b.material || "-") + ' • ' + (b.espessura || "-") + ' (' + (b.acabamento || "Polished") + ')</div>' +
+        '<div class="meta">Medidas: ' + med + ' • Chapas (' + (b.chapas || 0) + '): ' + (b.chapaNum || "-") + '</div>' +
+      '</div></div>';
+  }).join("");
+}
+render();
+<\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([htmlOffline], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `PAZIGRAM_Catalogo_Offline_${dataHoje}.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
