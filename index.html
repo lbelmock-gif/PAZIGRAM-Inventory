@@ -307,7 +307,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.60</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v2.6.62</div>
     </div>
   </div>
 
@@ -591,6 +591,7 @@
               <div id="preview-nomes-oferta-email" style="font-size:0.76rem; color:var(--navy); background:#fff; border:1px dashed #cbd5e1; border-radius:8px; padding:8px; margin-bottom:8px;"></div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <button type="button" class="btn-outline btn-sm" onclick="aplicarNomesPadronizadosOferta()">↻ Gerar Nomes Padronizados na Mensagem</button>
+                <button type="button" class="btn-outline btn-sm" onclick="anexarMidiasMarcadasDaOferta()">📎 Anexar Fotos Marcadas</button>
                 <input type="file" id="anexos-oferta-midia" accept="image/*,video/*" multiple style="max-width:340px; padding:5px; font-size:0.78rem;" onchange="prepararMidiaRedimensionadaParaEmail(event)">
               </div>
               <div id="resumo-anexos-oferta" style="font-size:0.76rem; color:#166534; font-weight:600; margin-top:6px;"></div>
@@ -802,7 +803,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2026.12.16.60";
+    const APP_VERSION = "2026.12.16.62";
     (function verificarVersaoCache() {
       const versaoSalva = localStorage.getItem("pazigram_app_version");
       if (versaoSalva && versaoSalva !== APP_VERSION) {
@@ -841,11 +842,16 @@
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("app-screen").style.display = "block";
 
-      // Hide internal staff controls in client view
-      ["tab-redsis", "tab-emails", "tab-clientes", "tab-usuarios", "btn-floating-cart"].forEach(id => {
+      // Hide internal staff controls in client view, keeping client selection & reservation request enabled
+      ["tab-redsis", "tab-emails", "tab-clientes", "tab-usuarios"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = "none";
       });
+      const cartBtn = document.getElementById("btn-floating-cart");
+      if (cartBtn) {
+        cartBtn.style.display = "inline-flex";
+        cartBtn.title = "Ver bundles escolhidos e solicitar reserva";
+      }
       document.querySelectorAll(".user-info button, .user-info .live-pill, .user-info .badge-user").forEach(el => {
         if (el && el.tagName === "BUTTON") el.style.display = "none";
       });
@@ -1903,7 +1909,29 @@
 
     async function avancarParaSelecaoClientesOferta() {
       if (!bundlesCarrinhoOferta.size) {
-        alert("Separe pelo menos um bundle antes de ir para a seleção de clientes.");
+        alert("Escolha pelo menos um bundle antes de solicitar a reserva.");
+        return;
+      }
+      if (modoClientePublico) {
+        const itens = [...bundlesCarrinhoOferta.values()];
+        const nomeCli = prompt("Seu nome e empresa para registrar a solicitação de reserva:");
+        if (!nomeCli || !nomeCli.trim()) return;
+        const resumoItens = itens.map(b => `${b.material || "Material"} | Block ${b.bloco || "-"} / Bundle ${b.bundle || "-"} (${b.chapas || "-"} slabs)`).join("\n");
+        try {
+          for (const b of itens) {
+            await chamarAPI({
+              acao: "solicitarReservaCliente",
+              bloco: b.bloco,
+              bundle: b.bundle,
+              material: b.material,
+              chapas: b.chapas,
+              clienteSolicitante: nomeCli.trim(),
+              statusSolicitado: "Reservation Requested"
+            });
+          }
+        } catch (e) {}
+        fecharModalCarrinhoOferta();
+        alert(`✓ Solicitação de reserva enviada por ${nomeCli.trim()} para:\n\n${resumoItens}`);
         return;
       }
       const itens = [...bundlesCarrinhoOferta.values()];
@@ -2725,6 +2753,75 @@ async function reservarRapido(btnEl, rowNumber, bloco, bundle) {
         resumoEl.textContent = preparados.length
           ? `✓ ${preparados.length} arquivo(s) pronto(s) para anexo (${mb} MB / 15.00 MB).`
           : "Nenhum arquivo anexado dentro do limite de 15 MB.";
+      }
+    }
+
+    async function anexarMidiasMarcadasDaOferta() {
+      const marcados = [...document.querySelectorAll(".chk-bundle-email:checked")];
+      const resumoEl = document.getElementById("resumo-anexos-oferta");
+      if (!marcados.length) {
+        alert("Marque ao menos uma foto/mídia na lista acima para tentar anexar.");
+        return;
+      }
+      if (resumoEl) resumoEl.textContent = "Preparando imagens marcadas para anexo...";
+      const maxBytesTotal = 15 * 1024 * 1024;
+      let totalBytes = anexosProntosParaEmail.reduce((acc, a) => acc + Math.round(((a.base64 || "").length * 3) / 4), 0);
+      const adicionados = [];
+
+      for (const chk of marcados) {
+        const arq = midiaBlocoEmailAtual[Number(chk.dataset.idx)];
+        if (!arq) continue;
+        const isVideo = String(arq.mimeType || "").toLowerCase().includes("video") || /\.(mp4|mov|avi|webm)$/i.test(arq.nome || "");
+        if (isVideo) continue;
+        const fid = extrairDriveFileId(arq);
+        const urlCand = (fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w1600` : "") || arq.thumbUrl || arq.viewUrl || "";
+        if (!urlCand) continue;
+        try {
+          const resp = await fetch(urlCand, { mode: "cors" });
+          if (!resp.ok) continue;
+          const blob = await resp.blob();
+          if (!blob || !blob.type.startsWith("image/")) continue;
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const maxDim = 1600;
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                  else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.85));
+              };
+              img.onerror = reject;
+              img.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          const b64 = String(dataUrl).split(",")[1] || "";
+          const bytes = Math.round((b64.length * 3) / 4);
+          if (!b64 || totalBytes + bytes > maxBytesTotal) continue;
+          totalBytes += bytes;
+          const nomeLimpo = String(arq.nome || "foto").replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+          const itemAnexo = { nome: nomeLimpo, mimeType: "image/jpeg", base64: b64 };
+          anexosProntosParaEmail.push(itemAnexo);
+          adicionados.push(itemAnexo);
+        } catch (e) {}
+      }
+
+      if (resumoEl) {
+        const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+        resumoEl.textContent = anexosProntosParaEmail.length
+          ? `✓ ${anexosProntosParaEmail.length} arquivo(s) pronto(s) para anexo (${mb} MB / 15.00 MB).`
+          : "Não foi possível baixar as imagens do Drive direto pelo navegador (bloqueio CORS). Use o botão 'Escolher arquivos' ao lado para anexar direto do seu dispositivo.";
       }
     }
 
