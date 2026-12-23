@@ -140,7 +140,6 @@
     .bundle-chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; padding:4px 8px; border-radius:7px; font-size:0.77rem; font-weight:600; color:var(--navy); cursor:pointer; }
     .bundle-chip input { width:auto; }
 
-    /* E-MAIL THUMBNAIL CARDS & 20MB BAR */
     .email-groups-box { border:1px solid var(--border); border-radius:10px; background:#f8fafc; padding:12px; margin-bottom:14px; max-height:440px; overflow-y:auto; }
     .email-bundle-group { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
     .email-bundle-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }
@@ -209,7 +208,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.5</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.6</div>
     </div>
   </div>
 
@@ -381,7 +380,7 @@
               <strong style="font-size:0.88rem; color:var(--navy);">Itens selecionados por Bundle / Chapa</strong>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="btn-outline btn-sm" onclick="marcarApenasFotosEmail()">📷 Só fotos (sem vídeo)</button>
-                <button type="button" class="btn-outline btn-sm" onclick="calcularTamanhoAnexosEmail()">⚖ Calcular MB</button>
+                <button type="button" id="btn-calc-mb-email" class="btn-outline btn-sm" onclick="calcularTamanhoAnexosEmail()">⚖ Calcular MB</button>
               </div>
             </div>
             <div id="email-grupos-container"><div class="loading">Selecione chapas/bundles na aba Bundles para montar os grupos aqui.</div></div>
@@ -499,12 +498,12 @@
       <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked> 📝 Incluir legenda pronta</label></div>
       <div id="caption-preview-wrap" class="form-group">
         <label>Prévia da legenda (<span id="caption-char-count">0</span> caracteres):</label>
-        <textarea id="caption-preview" rows="5" oninput="atualizarContadorLegenda()"></textarea>
+        <textarea id="caption-preview" rows="6" oninput="atualizarContadorLegenda()"></textarea>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn-outline" onclick="copiarLegendaAtual()">📋 Copiar Texto</button>
-        <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar Renomeado</button>
-        <button type="button" class="btn-wa" onclick="executarDownloadOuShare('whatsapp')">📲 Abrir App WhatsApp</button>
+        <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar HD</button>
+        <button type="button" class="btn-wa" onclick="executarDownloadOuShare('whatsapp')">📲 WhatsApp + HD</button>
       </div>
     </div>
   </div>
@@ -565,13 +564,13 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-outline btn-sm" onclick="copiarLinksMidiasSelecionadas()">📋 Copiar links</button>
-          <button type="button" class="btn-wa btn-sm" onclick="enviarMidiasSelecionadasWhatsApp()">📲 Enviar selecionadas</button>
-          <button type="button" id="btn-dl-sel-midia" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar selecionadas</button>
+          <button type="button" class="btn-wa btn-sm" onclick="enviarMidiasSelecionadasWhatsApp()">📲 WhatsApp + HD</button>
+          <button type="button" id="btn-dl-sel-midia" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar HD</button>
         </div>
       </div>
       <div id="midia-lista-container"><div class="loading">Carregando mídias...</div></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn-wa" id="btn-midia-wa">📲 WhatsApp (todas)</button>
+        <button type="button" class="btn-wa" id="btn-midia-wa">📲 Legenda + WhatsApp</button>
         <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar (todas)</button>
         <button type="button" class="btn-outline" onclick="fecharModal('modal-midia')">Fechar</button>
       </div>
@@ -615,7 +614,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_5";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_6";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
@@ -1053,14 +1052,64 @@
       const txt = sel.filter(m=>m.fileId).map(m=>`${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
       try { await navigator.clipboard.writeText(txt); toast("✓ Links copiados!"); } catch (e) { toast("Não foi possível copiar."); }
     }
+
+    async function compartilharArquivosNativosOuBaixar(lista, legenda, itemRef) {
+      const arquivos = [];
+      const baixadosFallback = [];
+      for (let i = 0; i < lista.length; i++) {
+        const m = lista[i];
+        if (!m?.fileId) continue;
+        const r = await buscarArquivoDriveBase64(m.fileId);
+        if (r && r.base64) {
+          const bin = atob(r.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+          const mime = r.mimeType || (m.tipo === "video" ? "video/mp4" : "image/jpeg");
+          const ext = mime.startsWith("video/") ? "mp4" : "jpg";
+          const nome = `${montarNomeDownload(itemRef || {})} - ${i + 1}.${ext}`;
+          arquivos.push(new File([bytes], nome, { type: mime }));
+          baixadosFallback.push({ bytes, mime, nome });
+        }
+      }
+
+      if (arquivos.length && navigator.canShare && navigator.canShare({ files: arquivos })) {
+        try {
+          await navigator.share({ text: legenda || "", files: arquivos });
+          toast("✓ Compartilhado com arquivos originais!");
+          return;
+        } catch (e) {}
+      }
+
+      for (const f of baixadosFallback) {
+        const blob = new Blob([f.bytes], { type: f.mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = f.nome;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      if (legenda && navigator.clipboard?.writeText) navigator.clipboard.writeText(legenda).catch(() => {});
+      const win = window.open(
+        legenda ? `https://api.whatsapp.com/send?text=${encodeURIComponent(legenda)}` : "https://api.whatsapp.com/send",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      if (!win) toast("Pop-up bloqueado — legenda copiada e arquivos em HD baixados.");
+      else toast("✓ Arquivos HD baixados + legenda enviada ao WhatsApp.");
+    }
+
     function enviarMidiasSelecionadasWhatsApp() {
       const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
       const b = midiaBundleAtual || {};
-      const texto = [`*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`, ...sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`)].join("\n");
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).catch(() => {});
-      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
-      if (!win) toast("Pop-up bloqueado — texto copiado; abra o WhatsApp e cole.");
+      const legenda = [
+        `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`,
+        b.Preco ? `Price: US$ ${b.Preco}` : "",
+        ...sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`)
+      ].filter(Boolean).join("\n");
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(legenda).catch(() => {});
+      compartilharArquivosNativosOuBaixar(sel, legenda, b);
     }
+
     async function baixarMidiasSelecionadas() { const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia."); await baixarArquivosMidia(sel, midiaBundleAtual||{}); }
     async function baixarArquivosMidia(lista, b) {
       const btn = document.getElementById("btn-dl-sel-midia");
@@ -1080,7 +1129,7 @@
           window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
         }
       }
-      if (btn) btn.textContent = "⬇ Baixar selecionadas";
+      if (btn) btn.textContent = "⬇ Baixar HD";
       toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Abriu download direto no Drive.");
     }
 
@@ -1241,7 +1290,7 @@
     async function calcularTamanhoAnexosEmail() {
       const itens = obterItensLote(), tokens = [];
       itens.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (set) set.forEach(t => tokens.push({ item:b, token:t })); });
-      const btn = document.querySelector('#view-emails button[onclick="calcularTamanhoAnexosEmail()"]');
+      const btn = document.getElementById("btn-calc-mb-email");
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Calculando..."; }
       let total = 0;
       for (const entry of tokens) {
@@ -1270,7 +1319,14 @@
     async function confirmarLoteStatus() { const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status"); const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli }); if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); } }
 
     function montarNomeDownload(b) { return `${b?.Material||"Material"} ${b?.Espessura||""} - Block ${b?.Bloco||""}`.replace(/[\\/:*?"<>|]/g,"").trim(); }
-    function montarLegenda(items) { return items.map(b => `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`).join("\n"); }
+    function montarLegenda(items) {
+      return items.map(b => {
+        const base = `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`;
+        const preco = b.Preco ? `\nPrice: US$ ${b.Preco}` : "";
+        const link = b.FotoPrincipalId ? `\nPhoto: https://drive.google.com/file/d/${b.FotoPrincipalId}/view` : "";
+        return base + preco + link;
+      }).join("\n\n");
+    }
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
     async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Texto copiado!"); } catch (e) {} }
 
@@ -1281,7 +1337,7 @@
     }
     function abrirModalDownloadShare(items, modo) {
       shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return toast("Nenhum item selecionado.");
-      document.getElementById("share-title").textContent = modo==="whatsapp"?"📲 Enviar para WhatsApp":"⬇ Baixar Renomeado";
+      document.getElementById("share-title").textContent = modo==="whatsapp"?"📲 Enviar para WhatsApp":"⬇ Baixar HD";
       document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
       document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
       atualizarContadorLegenda();
@@ -1293,10 +1349,17 @@
       fecharModal("modal-share");
       if (comLeg && leg && navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
       if (modo === "whatsapp") {
-        if (leg.length > 1800) toast("Texto longo — já copiado para a área de transferência caso o app corte.");
-        const url = comLeg && leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send";
-        const win = window.open(url, "_blank", "noopener,noreferrer");
-        if (!win) toast("Pop-up bloqueado — texto copiado; abra o WhatsApp e cole.");
+        const listaMidias = shareItensAtuais.map((b, i) => ({
+          fileId: String(b?.FotoPrincipalId || "").trim(),
+          tipo: "image",
+          titulo: `Foto ${i + 1}`
+        })).filter(x => x.fileId);
+        if (listaMidias.length) {
+          await compartilharArquivosNativosOuBaixar(listaMidias, leg, shareItensAtuais[0]);
+        } else {
+          const win = window.open(leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
+          if (!win) toast("Pop-up bloqueado — legenda copiada.");
+        }
         return;
       }
       let ok = 0;
