@@ -221,7 +221,6 @@
     .dest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #e2e8f0; background: #fff; border-radius: 8px; margin-bottom: 5px; }
     .dest-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
     .dest-left input[type="checkbox"] { width: auto; cursor: pointer; }
-    .bundle-chip-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; max-height: 145px; overflow-y: auto; margin-bottom: 10px; }
     .bundle-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 7px; font-size: 0.77rem; font-weight: 600; color: var(--navy); cursor: pointer; }
     .bundle-chip input { width: auto; }
 
@@ -250,6 +249,26 @@
     .media-preview-box { width: 100%; height: 140px; border-radius: 8px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .media-preview-box img, .media-preview-box video { width: 100%; height: 100%; object-fit: cover; }
     .media-name { font-size: 0.78rem; font-weight: 700; color: var(--navy); word-break: break-word; }
+
+    /* LIGHTBOX NAVEGÁVEL */
+    .lightbox-stage {
+      position: relative; flex: 1; width: 100%; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f172a; border-radius: 10px; overflow: hidden;
+    }
+    .lightbox-nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85); color: var(--gold); border: 2px solid var(--gold);
+      font-size: 1.4rem; font-weight: 800; cursor: pointer;
+    }
+    .lightbox-nav-prev { left: 14px; }
+    .lightbox-nav-next { right: 14px; }
+    .lightbox-caption {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; padding: 5px 14px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+    }
 
     body:not(.logged-in) .floating-cart-btn { display: none !important; }
     .floating-cart-btn {
@@ -298,7 +317,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.1</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.3</div>
     </div>
   </div>
 
@@ -739,14 +758,19 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX -->
+  <!-- LIGHTBOX NAVEGÁVEL -->
   <div id="modal-lightbox" class="modal-backdrop" style="z-index:250;" onclick="fecharModal('modal-lightbox')">
-    <div class="modal-box" onclick="event.stopPropagation();" style="width:94vw; max-width:1100px; height:88vh; display:flex; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div class="modal-box" onclick="event.stopPropagation();" style="width:94vw; max-width:1160px; height:88vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px;">
         <h3 id="lightbox-titulo" style="margin:0;">Visualização</h3>
         <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
       </div>
-      <div id="lightbox-corpo" style="flex:1; display:flex; align-items:center; justify-content:center; background:#0f172a; border-radius:10px; overflow:hidden;"></div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav-btn lightbox-nav-prev" onclick="navegarLightbox(-1)" title="Anterior (←)">‹</button>
+        <div id="lightbox-corpo" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:14px;"></div>
+        <button type="button" class="lightbox-nav-btn lightbox-nav-next" onclick="navegarLightbox(1)" title="Próximo (→)">›</button>
+        <div id="lightbox-legenda" class="lightbox-caption">Use ← e → para passar</div>
+      </div>
     </div>
   </div>
 
@@ -796,6 +820,11 @@
     let shareItensAtuais = [];
     let pendingLoteStatus = "";
     let offlineImagesCache = {};
+
+    let vitrineFotosLista = [];
+    let bundlesFotosLista = [];
+    let lightboxLista = [];
+    let lightboxIdx = -1;
 
     (function registrarManifestPWA() {
       const m = { name: "PAZIGRAM Live Inventory", short_name: "PAZIGRAM", start_url: location.href, display: "standalone", background_color: "#1b2856", theme_color: "#1b2856" };
@@ -849,6 +878,35 @@
         abrirPainel();
       }
     };
+
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("modal-lightbox");
+      if (!lb || lb.style.display !== "flex") return;
+      if (e.key === "ArrowRight") { e.preventDefault(); navegarLightbox(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); navegarLightbox(-1); }
+      else if (e.key === "Escape") { e.preventDefault(); fecharModal("modal-lightbox"); }
+    });
+
+    function abrirLightboxLista(lista, idx) {
+      lightboxLista = (lista || []).filter(x => x && x.src);
+      if (!lightboxLista.length) return toast("Nenhuma foto disponível para ampliar.");
+      lightboxIdx = Math.max(0, Math.min(idx || 0, lightboxLista.length - 1));
+      const item = lightboxLista[lightboxIdx];
+      document.getElementById("lightbox-titulo").textContent = `${item.titulo} (${lightboxIdx + 1}/${lightboxLista.length})`;
+      document.getElementById("lightbox-corpo").innerHTML = `<img src="${item.src}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
+      document.getElementById("lightbox-legenda").textContent = `${item.subtitulo || ""} • ← Anterior / Próximo →`;
+      document.getElementById("modal-lightbox").style.display = "flex";
+    }
+
+    function navegarLightbox(delta) {
+      if (!lightboxLista.length) return;
+      lightboxIdx = (lightboxIdx + delta + lightboxLista.length) % lightboxLista.length;
+      abrirLightboxLista(lightboxLista, lightboxIdx);
+    }
+
+    function abrirLightboxUnico(src, titulo) {
+      abrirLightboxLista([{ src, titulo: titulo || "Visualização", subtitulo: "" }], 0);
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -1100,14 +1158,18 @@
       const box = document.getElementById("vitrine-container");
       if (!lista.length) { box.innerHTML = '<div class="loading">Nenhum material neste status.</div>'; return; }
 
+      vitrineFotosLista = [];
       box.innerHTML = `<div class="mat-grid">` + lista.map(m => {
-        const foto = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w600`) : "");
+        const foto = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w1200`) : "");
         const qtd = statusVitrineAtual === "Available" ? m.avail : (statusVitrineAtual === "Reserved" ? m.res : m.sold);
         const matEsc = m.material.replace(/'/g, "\\'");
         const catEsc = m.categoria.replace(/'/g, "\\'");
+        const fotoIdx = vitrineFotosLista.length;
+        vitrineFotosLista.push({ src: foto, titulo: m.material, subtitulo: m.categoria });
+
         return `
           <div class="mat-card">
-            <div class="mat-thumb" onclick="abrirEstoqueDoMaterial('${matEsc}')">
+            <div class="mat-thumb" onclick="abrirLightboxLista(vitrineFotosLista, ${fotoIdx})">
               ${foto ? `<img src="${foto}" alt="">` : `<div class="mat-placeholder"><span>📷</span><span>Sem capa</span></div>`}
               <span class="mat-cam-badge staff-only" onclick="event.stopPropagation(); abrirModalCapa('${matEsc}', '${catEsc}')">${foto ? "Trocar" : "+ Capa"}</span>
             </div>
@@ -1117,6 +1179,7 @@
                 <div class="mat-name">${m.material}</div>
                 <div class="mat-actions">
                   <button class="btn-mat btn-mat-primary" onclick="abrirEstoqueDoMaterial('${matEsc}')">Ver (${qtd})</button>
+                  <button class="btn-mat" onclick="abrirLightboxLista(vitrineFotosLista, ${fotoIdx})">Tela cheia</button>
                   <button class="btn-mat staff-only" onclick="abrirModalCapa('${matEsc}', '${catEsc}')">Capa</button>
                   <button class="btn-mat staff-only" onclick="gerarLinkPortal('${matEsc}', '${statusVitrineAtual}')">🔗 Link</button>
                 </div>
@@ -1131,7 +1194,7 @@
     function getFotoItem(b) {
       const fid = b.FotoPrincipalId || "";
       if (fid && offlineImagesCache[fid]) return offlineImagesCache[fid];
-      if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=w800`;
+      if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`;
       return capasMateriais[b.Material || b.material] || "";
     }
 
@@ -1167,6 +1230,7 @@
         porBloco[bl].push(b);
       });
 
+      bundlesFotosLista = [];
       box.innerHTML = Object.keys(porBloco).sort().map(bl => {
         const itens = porBloco[bl];
         const blEsc = bl.replace(/'/g, "\\'");
@@ -1187,9 +1251,16 @@
                 const a = parseFloat(String(b.Altura || "").replace(",", "."));
                 const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)} × ${(a/100).toFixed(2)} m` : `${c} × ${a} cm`) : "Medida sob consulta";
                 const price = b.Preco ? `US$ ${b.Preco}` : "Sob consulta";
+                const fIdx = bundlesFotosLista.length;
+                bundlesFotosLista.push({
+                  src: foto,
+                  titulo: `${b.Material || "Material"} — Block ${bl} ${b.Chapa ? "Slab " + b.Chapa : ""}`,
+                  subtitulo: `${b.Bundle ? "Bundle " + b.Bundle + " • " : ""}${med}`
+                });
+
                 return `
                   <div class="bundle-visual-card ${checked ? "selected" : ""}">
-                    <div class="bundle-visual-photo" onclick="abrirModalMidia('${kEsc}')">
+                    <div class="bundle-visual-photo" onclick="abrirLightboxLista(bundlesFotosLista, ${fIdx})">
                       ${foto ? `<img src="${foto}" alt="">` : `<div class="mat-placeholder"><span>📷</span><span>Sem foto</span></div>`}
                       <label class="bundle-visual-check" onclick="event.stopPropagation();">
                         <input type="checkbox" ${checked} onchange="toggleLote('${kEsc}', this.checked)">
@@ -1404,19 +1475,22 @@
       const b = buscarPorChave(chave);
       if (!b) return;
       document.getElementById("midia-titulo").textContent = `${b.Material || "A Classificar"} — Block ${b.Bloco || "-"} ${b.Chapa ? "Slab " + b.Chapa : ""}`;
+      const galeria = [];
       const foto = getFotoItem(b);
-      document.getElementById("midia-lista-container").innerHTML = foto
-        ? `<div class="media-grid"><div class="media-card"><div class="media-preview-box" onclick="abrirLightbox('${foto}', '${b.Material}')"><img src="${foto}"></div><div class="media-name">Foto Principal</div></div></div>`
+      if (foto) galeria.push({ src: foto, titulo: `${b.Material || "Material"} — Principal`, subtitulo: `Block ${b.Bloco || "-"}` });
+      (b.CloseIds || "").split(",").filter(Boolean).forEach((fid, i) => {
+        galeria.push({ src: offlineImagesCache[fid] || `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, titulo: `Close ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
+      });
+      (b.BacklightIds || "").split(",").filter(Boolean).forEach((fid, i) => {
+        galeria.push({ src: offlineImagesCache[fid] || `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, titulo: `Backlight ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
+      });
+
+      document.getElementById("midia-lista-container").innerHTML = galeria.length
+        ? `<div class="media-grid">${galeria.map((g, i) => `<div class="media-card"><div class="media-preview-box" onclick='abrirLightboxLista(${JSON.stringify(galeria)}, ${i})'><img src="${g.src}"></div><div class="media-name">${g.titulo}</div></div>`).join("")}</div>`
         : `<p class="loading">Sem mídia vinculada.</p>`;
       document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "whatsapp"); };
       document.getElementById("btn-midia-dl").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "download"); };
       document.getElementById("modal-midia").style.display = "flex";
-    }
-
-    function abrirLightbox(src, titulo) {
-      document.getElementById("lightbox-titulo").textContent = titulo || "Visualização";
-      document.getElementById("lightbox-corpo").innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%;object-fit:contain;">`;
-      document.getElementById("modal-lightbox").style.display = "flex";
     }
 
     function toggleCarrinho(k) {
@@ -1662,7 +1736,6 @@
 
     async function carregarUsuarios() {
       try {
-        const res = await (await fetch(`${API_URL}?action=init&t=${Date.now()}`)).json();
         const postRes = await chamarAPI({ action: "getUsers" });
         if (postRes && postRes.ok) {
           document.getElementById("lista-usuarios").innerHTML = (postRes.users || []).map(u => `<div class="cliente-item"><strong>${u.nome}</strong> (${u.perfil}) — ${u.email}</div>`).join("");
