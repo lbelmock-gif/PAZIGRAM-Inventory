@@ -132,7 +132,6 @@
     .mat-thumb { width: 112px; min-width: 112px; background: #f1f5f9; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; border-right: 1px solid var(--border); overflow: hidden; }
     .mat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .mat-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.7rem; text-align: center; padding: 6px; gap: 3px; }
-    .mat-cam-badge { position: absolute; bottom: 5px; left: 5px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 0.66rem; font-weight: 600; padding: 2px 6px; border-radius: 5px; }
     .mat-body { flex: 1; padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between; }
     .mat-cat { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .mat-name { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-top: 2px; line-height: 1.25; }
@@ -141,6 +140,13 @@
     .btn-mat:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn-mat-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .mat-stats { font-size: 0.76rem; font-weight: 700; }
+
+    /* BLOCOS TABELA */
+    .blocks-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table.blocks-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.blocks-table th { background: #f8fafc; color: var(--navy); font-weight: 700; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.blocks-table td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    table.blocks-table tr:hover td { background: #f8fafc; }
 
     /* TOOLBAR & FILTERS */
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -186,7 +192,7 @@
 
     /* MODALS */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
-    .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 520px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); border-top: 4px solid var(--gold); max-height: 90vh; overflow-y: auto; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 540px; box-shadow: 0 20px 45px rgba(0,0,0,0.3); border-top: 4px solid var(--gold); max-height: 90vh; overflow-y: auto; }
     .modal-box h3 { font-size: 1.12rem; color: var(--navy); margin-bottom: 6px; }
     .modal-box p { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; }
     .preview-capa-box { width: 100%; height: 160px; border: 2px dashed #cbd5e1; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; margin-bottom: 12px; color: #94a3b8; font-size: 0.84rem; }
@@ -200,28 +206,44 @@
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .item-title { font-weight: 700; font-size: 1rem; color: var(--navy); }
 
-    .media-modal-box { max-width: 860px; }
+    .media-modal-box { max-width: 880px; }
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px; }
     .media-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .media-preview-box { width: 100%; height: 155px; border-radius: 8px; overflow: hidden; background: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
-    .media-preview-box img, .media-preview-box iframe { width: 100%; height: 100%; object-fit: cover; border: 0; }
+    .media-preview-box img, .media-preview-box iframe, .media-preview-box video { width: 100%; height: 100%; object-fit: cover; border: 0; }
     .media-name { font-size: 0.78rem; font-weight: 700; color: var(--navy); word-break: break-word; }
+    .audio-note { font-size: 0.72rem; color: #92400e; background: #fef3c7; border: 1px solid #f59e0b; padding: 5px 8px; border-radius: 7px; }
 
-    /* LIGHTBOX NAVEGÁVEL */
-    .lightbox-stage { position: relative; flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; background: #0f172a; border-radius: 10px; overflow: hidden; }
-    .lightbox-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 46px; height: 46px; border-radius: 50%; background: rgba(15, 23, 42, 0.85); color: var(--gold); border: 2px solid var(--gold); font-size: 1.4rem; font-weight: 800; cursor: pointer; }
-    .lightbox-nav-prev { left: 14px; }
-    .lightbox-nav-next { right: 14px; }
-    .lightbox-caption { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #f8fafc; padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
-
-    body:not(.logged-in) .floating-cart-btn { display: none !important; }
-    .floating-cart-btn { position: fixed; bottom: 24px; right: 24px; z-index: 90; background: var(--navy); color: var(--gold); border: 2px solid var(--gold); width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; }
-    .cart-count-pill { position: absolute; top: -5px; right: -5px; background: var(--gold); color: var(--navy-dark); font-size: 0.72rem; font-weight: 800; min-width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid #fff; }
+    /* LIGHTBOX EM TELA CHEIA REAL (100vw x 100vh) */
+    #modal-lightbox {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; padding: 0;
+      background: #000000; z-index: 250; display: none; align-items: center; justify-content: center;
+    }
+    .lightbox-fullscreen-stage { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+    .lightbox-top-bar {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 265;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none;
+    }
+    .lightbox-top-bar > * { pointer-events: auto; }
+    .lightbox-title-pill { background: rgba(15, 23, 42, 0.78); color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.18); }
+    .lightbox-nav-btn {
+      position: fixed; top: 50%; transform: translateY(-50%); z-index: 265;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.78); color: var(--gold); border: 2px solid var(--gold);
+      font-size: 1.6rem; font-weight: 800; cursor: pointer;
+    }
+    .lightbox-nav-prev { left: 18px; }
+    .lightbox-nav-next { right: 18px; }
+    .lightbox-caption {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 265;
+      background: rgba(15, 23, 42, 0.82); color: #f8fafc; padding: 6px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
 
     body.client-public-view .staff-only { display: none !important; }
     .msg-erro { color: #dc2626; font-size: 0.84rem; margin-top: 10px; text-align: center; background: #fef2f2; padding: 8px; border-radius: 8px; display: none; }
     .loading { text-align: center; padding: 28px; color: var(--muted); }
-    .toast { position: fixed; top: 72px; right: 16px; background: var(--navy-dark); color: #fff; padding: 10px 14px; border-radius: 10px; z-index: 300; display: none; max-width: 340px; font-size: 0.85rem; border-left: 4px solid var(--gold); box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .toast { position: fixed; top: 72px; right: 16px; background: var(--navy-dark); color: #fff; padding: 10px 14px; border-radius: 10px; z-index: 300; display: none; max-width: 360px; font-size: 0.85rem; border-left: 4px solid var(--gold); box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
@@ -248,7 +270,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.6</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.7</div>
     </div>
   </div>
 
@@ -259,6 +281,7 @@
         <div class="header-logo-pill">PAZIGRAM</div>
         <div class="nav-tabs">
           <button id="tab-materiais" class="btn-nav active" onclick="mudarAba('materiais')">Materiais</button>
+          <button id="tab-blocos" class="btn-nav" onclick="mudarAba('blocos')">Blocos</button>
           <button id="tab-estoque" class="btn-nav" onclick="abrirTodosBundles()">Bundles</button>
           <button id="tab-emails" class="btn-nav staff-only" onclick="mudarAba('emails')">✉ E-mail</button>
           <button id="tab-clientes" class="btn-nav staff-only" onclick="mudarAba('clientes')">Clientes</button>
@@ -268,7 +291,7 @@
       <div class="user-info">
         <span class="live-pill" id="live-status-pill"><span class="live-dot"></span> Ao Vivo</span>
         <button type="button" class="btn-gold btn-sm staff-only" onclick="sincronizarDoDrive()">↻ Sincronizar Drive</button>
-        <button type="button" class="btn-outline btn-sm staff-only" onclick="sincronizarParaOffline()">☁ Sincronizar Offline</button>
+        <button type="button" class="btn-outline btn-sm staff-only" onclick="sincronizarParaOffline()">☁ Salvar Offline</button>
         <button type="button" class="btn-outline btn-sm staff-only" onclick="abrirModalConfig()">⚙ Configuração</button>
         <span class="badge-user" id="header-usuario">Usuário</span>
         <button class="btn-nav staff-only" onclick="sair()">Sair</button>
@@ -285,6 +308,7 @@
       <div id="view-materiais">
         <div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-label">Materiais</div><div class="kpi-val" id="kpi-mat-count">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Blocos Ativos</div><div class="kpi-val" id="kpi-blocks-count">0</div></div>
           <div class="kpi-card"><div class="kpi-label">Chapas / Bundles Disponíveis</div><div class="kpi-val" id="kpi-mat-bundles">0</div></div>
           <div class="kpi-card"><div class="kpi-label">Reservados</div><div class="kpi-val" id="kpi-mat-res">0</div></div>
         </div>
@@ -304,9 +328,7 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn-outline btn-sm staff-only" onclick="gerarLinkPortal('', statusVitrineAtual)">🔗 Link</button>
-              <button type="button" class="btn-outline btn-sm staff-only" onclick="baixarCatalogoOfflineHTML()">⬇ Offline</button>
-              <button type="button" class="btn-outline btn-sm staff-only" onclick="baixarCSVEstoque()">⬇ CSV</button>
-              <button type="button" class="btn-sm btn-gold staff-only" onclick="abrirModalNovoBundle()">+ Bundle</button>
+              <button type="button" class="btn-outline btn-sm staff-only" onclick="baixarCatalogoOfflineHTML()">⬇ Exportar HTML</button>
             </div>
           </div>
 
@@ -314,7 +336,27 @@
         </div>
       </div>
 
-      <!-- ABA 2: BUNDLES / CHAPAS -->
+      <!-- ABA 2: GESTÃO POR BLOCO -->
+      <div id="view-blocos" style="display:none;">
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <div class="status-toggle-group">
+                <button type="button" id="blocos-btn-avail" class="btn-seg active-avail" onclick="setFiltroStatusBlocos('Available')">🟢 Disponível</button>
+                <button type="button" id="blocos-btn-res" class="btn-seg" onclick="setFiltroStatusBlocos('Reserved')">🟡 Reservado</button>
+                <button type="button" id="blocos-btn-sold" class="btn-seg staff-only" onclick="setFiltroStatusBlocos('Sold')">🔴 Vendido</button>
+              </div>
+              <input type="text" id="filtro-bloco-busca" placeholder="Buscar bloco, material ou bundle..." onkeyup="renderizarTabelaBlocos()">
+              <select id="filtro-bloco-material" onchange="renderizarTabelaBlocos()">
+                <option value="">Todos Materiais</option>
+              </select>
+            </div>
+          </div>
+          <div id="tabela-blocos-container"><div class="loading">Carregando blocos...</div></div>
+        </div>
+      </div>
+
+      <!-- ABA 3: BUNDLES / CHAPAS -->
       <div id="view-estoque" style="display:none;">
         <div class="card">
           <div class="toolbar">
@@ -327,7 +369,6 @@
                 <input type="checkbox" id="chk-converter-metros" onchange="filtrarBundles()">
                 <span>⇄ Converter p/ Metro</span>
               </label>
-              <button type="button" class="btn-outline btn-sm staff-only" onclick="baixarCatalogoOfflineHTML()">⬇ Offline</button>
               <button type="button" class="btn-outline btn-sm staff-only" onclick="baixarCSVEstoque()">⬇ CSV</button>
               <button type="button" class="btn-sm btn-gold staff-only" onclick="abrirModalNovoBundle()">+ Bundle</button>
             </div>
@@ -340,7 +381,10 @@
                 <button type="button" id="lista-btn-res" class="btn-seg" onclick="setFiltroStatusLista('Reserved')">🟡 Reservado</button>
                 <button type="button" id="lista-btn-sold" class="btn-seg staff-only" onclick="setFiltroStatusLista('Sold')">🔴 Vendido</button>
               </div>
-              <input type="text" id="filtro-busca" placeholder="Filtrar Bundle, Chapa, Bloco, Material..." onkeyup="filtrarBundles()">
+              <input type="text" id="filtro-busca" placeholder="Filtrar Bundle, Chapa, Material..." onkeyup="filtrarBundles()">
+              <select id="filtro-bloco-lista" onchange="filtrarBundles()">
+                <option value="">Todos Blocos</option>
+              </select>
               <select id="filtro-espessura" onchange="filtrarBundles()">
                 <option value="">Todas Espessuras</option>
                 <option value="2cm">2cm</option>
@@ -368,25 +412,12 @@
               </div>
               <div class="form-row-3">
                 <div class="form-group"><label>Espessura</label><input type="text" id="b-espessura" placeholder="Ex: 2cm ou 3cm"></div>
-                <div class="form-group"><label>Quantidade de Chapas</label><input type="number" id="b-chapas" oninput="recalcularCamposAutomaticosForm()"></div>
-                <div class="form-group">
-                  <label>Unidade da Medida Digitada</label>
-                  <select id="b-medida-unid" onchange="recalcularCamposAutomaticosForm()">
-                    <option value="cm">Centímetros (cm)</option>
-                    <option value="in" selected>Polegadas (in)</option>
-                    <option value="ft">Pés (ft)</option>
-                    <option value="m">Metros (m)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-row-3">
-                <div class="form-group"><label>Comprimento</label><input type="number" step="0.01" id="b-comprimento" oninput="recalcularCamposAutomaticosForm()"></div>
-                <div class="form-group"><label>Altura</label><input type="number" step="0.01" id="b-altura" oninput="recalcularCamposAutomaticosForm()"></div>
-                <div class="form-group"><label>Obs. / Peso (Opcional)</label><input type="text" id="b-obs-med"></div>
+                <div class="form-group"><label>Comprimento (cm)</label><input type="number" step="0.01" id="b-comprimento" oninput="recalcularCamposAutomaticosForm()"></div>
+                <div class="form-group"><label>Altura (cm)</label><input type="number" step="0.01" id="b-altura" oninput="recalcularCamposAutomaticosForm()"></div>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>Price SqFt USD</label><input type="number" step="0.01" id="b-price-sqft" oninput="recalcularCamposAutomaticosForm()"></div>
-                <div class="form-group"><label>Price m² USD (Automático)</label><input type="text" id="b-price-m2" readonly style="background:#e5e7eb; color:#475569; font-weight:700;"></div>
+                <div class="form-group"><label>Preço USD</label><input type="number" step="0.01" id="b-price-sqft" oninput="recalcularCamposAutomaticosForm()"></div>
+                <div class="form-group"><label>M² Calculado</label><input type="text" id="b-price-m2" readonly style="background:#e5e7eb; color:#475569; font-weight:700;"></div>
               </div>
               <div class="form-row">
                 <div class="form-group">
@@ -410,7 +441,7 @@
         </div>
       </div>
 
-      <!-- ABA 3: E-MAIL -->
+      <!-- ABA 4: E-MAIL -->
       <div id="view-emails" class="split-layout" style="display:none;">
         <div class="card" style="height: fit-content;">
           <h2>Clientes (<span id="qtd-destinatarios">0</span>)</h2>
@@ -439,7 +470,7 @@
         </div>
       </div>
 
-      <!-- ABA 4: CLIENTES -->
+      <!-- ABA 5: CLIENTES -->
       <div id="view-clientes" class="split-layout" style="display:none;">
         <div class="card" style="height: fit-content;">
           <h2 id="form-cli-titulo">Novo Cliente</h2>
@@ -468,7 +499,7 @@
         </div>
       </div>
 
-      <!-- ABA 5: USUÁRIOS -->
+      <!-- ABA 6: USUÁRIOS -->
       <div id="view-usuarios" class="split-layout" style="display:none;">
         <div class="card" style="height: fit-content;">
           <h2>Novo Usuário</h2>
@@ -496,8 +527,44 @@
     <button type="button" class="btn-emerald btn-sm staff-only" onclick="abrirModalLoteStatus('Available')">🔓 Liberar</button>
     <button type="button" class="btn-wa btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')">📲 WhatsApp</button>
     <button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'download')">⬇ Baixar</button>
-    <button type="button" class="btn-outline btn-sm" onclick="adicionarLoteAoCarrinho()">🛒 Carrinho</button>
     <button type="button" class="btn-nav btn-sm" onclick="limparSelecaoLote()">✕</button>
+  </div>
+
+  <!-- MODAL EDITAR BLOCO INTEIRO -->
+  <div id="modal-editar-bloco" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>✏️ Editar Bloco Inteiro — <span id="bulk-bloco-nome"></span></h3>
+      <p id="bulk-bloco-resumo">Atualiza todas as chapas deste bloco direto na planilha.</p>
+      <div class="form-row">
+        <div class="form-group"><label>Material</label><input type="text" id="bulk-material" placeholder="Ex: Infinity White"></div>
+        <div class="form-group"><label>Espessura</label><input type="text" id="bulk-espessura" placeholder="Ex: 2cm ou 3cm"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Bundle</label><input type="text" id="bulk-bundle" placeholder="Ex: B01"></div>
+        <div class="form-group"><label>Comprimento (cm)</label><input type="number" step="0.1" id="bulk-comp"></div>
+        <div class="form-group"><label>Altura (cm)</label><input type="number" step="0.1" id="bulk-alt"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Preço USD</label><input type="number" step="0.01" id="bulk-preco"></div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="bulk-status">
+            <option value="">Manter atual</option>
+            <option value="Available">Available</option>
+            <option value="Reserved">Reserved</option>
+            <option value="Sold">Sold</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Cliente</label><input type="text" id="bulk-cliente" placeholder="Opcional"></div>
+      </div>
+      <div class="switch-row">
+        <label><input type="checkbox" id="bulk-overwrite"> Sobrescrever campos que já estão preenchidos</label>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn-outline" onclick="fecharModal('modal-editar-bloco')">Cancelar</button>
+        <button type="button" id="btn-salvar-bloco-bulk" class="btn-gold" onclick="salvarBlocoInteiro()">Salvar Bloco Inteiro</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL DOWNLOAD / WHATSAPP -->
@@ -529,22 +596,6 @@
     </div>
   </div>
 
-  <!-- MODAL MEDIDA MÉDIA -->
-  <div id="modal-medida-media" class="modal-backdrop">
-    <div class="modal-box">
-      <h3>📏 Medida Média — Bloco <span id="avg-bloco-nome"></span></h3>
-      <div class="form-row">
-        <div class="form-group"><label>Comprimento médio (cm)</label><input type="number" step="0.1" id="avg-comp"></div>
-        <div class="form-group"><label>Altura média (cm)</label><input type="number" step="0.1" id="avg-alt"></div>
-      </div>
-      <div class="switch-row"><label><input type="checkbox" id="avg-overwrite"> Sobrescrever chapas já preenchidas</label></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="btn-outline" onclick="fecharModal('modal-medida-media')">Cancelar</button>
-        <button type="button" class="btn-gold" onclick="aplicarMedidaMediaBloco()">Aplicar no Bloco</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL CONFIG -->
   <div id="modal-config" class="modal-backdrop">
     <div class="modal-box">
@@ -558,29 +609,6 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-config')">Fechar</button>
         <button type="button" class="btn-gold" onclick="salvarConfigCompleta()">Salvar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CARRINHO -->
-  <button type="button" id="btn-floating-cart" class="floating-cart-btn" onclick="abrirModalCarrinhoOferta()">
-    🛒 <span class="cart-count-pill" id="cart-badge-count">0</span>
-  </button>
-
-  <div id="modal-carrinho-oferta" class="modal-backdrop">
-    <div class="modal-box media-modal-box">
-      <div style="display:flex; justify-content:space-between;">
-        <h3>🛒 Seleção (<span id="carrinho-qtd-bundles">0</span>)</h3>
-        <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-carrinho-oferta')">✕</button>
-      </div>
-      <div id="carrinho-bundles-lista" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:10px; background:#f8fafc; margin:10px 0;"></div>
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn-outline btn-sm" onclick="limparCarrinhoOferta()">Limpar</button>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline staff-only" onclick="gerarLinkSelecaoPersonalizada()">🔗 Gerar Link</button>
-          <button type="button" class="btn-wa" onclick="abrirModalDownloadShare([...bundlesCarrinhoOferta.values()], 'whatsapp')">📲 WhatsApp</button>
-          <button type="button" class="btn-gold" onclick="avancarParaSelecaoClientesOferta()">Continuar →</button>
-        </div>
       </div>
     </div>
   </div>
@@ -607,6 +635,9 @@
         </div>
         <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-midia')">✕</button>
       </div>
+      <div class="audio-note" style="margin-bottom:10px;">
+        🔇 Prévia no app sem som quando possível. O embed do Google Drive não permite mutar por código — ao abrir no Drive, o áudio original será reproduzido.
+      </div>
       <div id="midia-lista-container"><div class="loading">Carregando mídias...</div></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn-wa" id="btn-midia-wa">📲 WhatsApp</button>
@@ -616,22 +647,20 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX NAVEGÁVEL (FOTOS + VÍDEOS) -->
-  <div id="modal-lightbox" class="modal-backdrop" style="z-index:250;" onclick="fecharModal('modal-lightbox')">
-    <div class="modal-box" onclick="event.stopPropagation();" style="width:94vw; max-width:1160px; height:88vh; display:flex; flex-direction:column;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px;">
-        <h3 id="lightbox-titulo" style="margin:0;">Visualização</h3>
+  <!-- LIGHTBOX EM TELA CHEIA REAL -->
+  <div id="modal-lightbox" onclick="fecharModal('modal-lightbox')">
+    <div class="lightbox-fullscreen-stage" onclick="event.stopPropagation();">
+      <div class="lightbox-top-bar">
+        <span id="lightbox-titulo" class="lightbox-title-pill">Visualização</span>
         <div style="display:flex; gap:8px;">
           <a id="lightbox-drive-link" href="#" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Abrir no Drive</a>
-          <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
+          <button type="button" class="btn-gold btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
         </div>
       </div>
-      <div class="lightbox-stage">
-        <button type="button" class="lightbox-nav-btn lightbox-nav-prev" onclick="navegarLightbox(-1)" title="Anterior (←)">‹</button>
-        <div id="lightbox-corpo" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:14px;"></div>
-        <button type="button" class="lightbox-nav-btn lightbox-nav-next" onclick="navegarLightbox(1)" title="Próximo (→)">›</button>
-        <div id="lightbox-legenda" class="lightbox-caption">Use ← e → para passar</div>
-      </div>
+      <button type="button" class="lightbox-nav-btn lightbox-nav-prev" onclick="navegarLightbox(-1)" title="Anterior (←)">‹</button>
+      <div id="lightbox-corpo" style="width:100vw; height:100vh; display:flex; align-items:center; justify-content:center;"></div>
+      <button type="button" class="lightbox-nav-btn lightbox-nav-next" onclick="navegarLightbox(1)" title="Próximo (→)">›</button>
+      <div id="lightbox-legenda" class="lightbox-caption">Use ← e → para passar</div>
     </div>
   </div>
 
@@ -655,7 +684,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_0_6";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_0_7";
 
     let usuarioLogado = null;
     let todosBundles = [];
@@ -665,14 +694,15 @@
     let configApp = { AVAILABLE_FOLDER_ID: "", RESERVED_FOLDER_ID: "", SOLD_FOLDER_ID: "", DOWNLOAD_NAME_PATTERN: "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}", DEFAULT_WITH_CAPTION: "true", DEFAULT_WITH_STAMP: "false" };
     let materialSelecionadoFiltro = "";
     let statusVitrineAtual = "Available";
+    let statusBlocosAtual = "Available";
     let statusListaAtual = "Available";
     let capaBase64Temp = "";
     let modoClientePublico = false;
     let selecaoPersonalizadaIds = null;
     let selecaoLoteKeys = new Set();
-    let bundlesCarrinhoOferta = new Map();
     let shareItensAtuais = [];
     let pendingLoteStatus = "";
+    let blocoBulkAtual = "";
     let offlineImagesCache = {};
 
     let vitrineFotosLista = [];
@@ -712,10 +742,10 @@
       todosBundles = (bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
       const idsAtivos = new Set(todosBundles.map(chaveItem));
       selecaoLoteKeys.forEach(k => { if (!idsAtivos.has(k)) selecaoLoteKeys.delete(k); });
-      [...bundlesCarrinhoOferta.keys()].forEach(k => { if (!idsAtivos.has(k)) bundlesCarrinhoOferta.delete(k); });
       localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
-      atualizarFiltroCategoriasVitrine();
+      atualizarFiltrosDinamicos();
       renderizarVitrineMateriais();
+      renderizarTabelaBlocos();
       filtrarBundles();
     }
 
@@ -738,9 +768,9 @@
         document.getElementById("lightbox-corpo").innerHTML = `
           <iframe src="https://drive.google.com/file/d/${item.videoId}/preview"
             allow="autoplay; fullscreen" allowfullscreen
-            style="width:100%; height:100%; border:0; border-radius:8px; background:#000;"></iframe>`;
+            style="width:100vw; height:100vh; border:0; background:#000;"></iframe>`;
       } else {
-        document.getElementById("lightbox-corpo").innerHTML = `<img src="${item.src}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
+        document.getElementById("lightbox-corpo").innerHTML = `<img src="${item.src}" alt="" style="width:100vw; height:100vh; object-fit:contain; background:#000;">`;
       }
       document.getElementById("lightbox-legenda").textContent = `${item.subtitulo || ""} • ← Anterior / Próximo →`;
       document.getElementById("modal-lightbox").style.display = "flex";
@@ -808,12 +838,12 @@
     function sair() { sessionStorage.removeItem("pazigram_user"); usuarioLogado = null; document.body.classList.remove("logged-in"); document.getElementById("app-screen").style.display = "none"; document.getElementById("login-screen").style.display = "flex"; }
 
     function mudarAba(aba) {
-      ["materiais", "estoque", "emails", "clientes", "usuarios"].forEach(a => {
+      ["materiais", "blocos", "estoque", "emails", "clientes", "usuarios"].forEach(a => {
         const v = document.getElementById("view-" + a); const t = document.getElementById("tab-" + a);
         if (v) v.style.display = a === aba ? ((a === "emails" || a === "clientes" || a === "usuarios") ? "grid" : "block") : "none";
         if (t) t.classList.toggle("active", a === aba);
       });
-      if (aba === "materiais") carregarTudoEstoque(todosBundles.length > 0);
+      if (aba === "materiais" || aba === "blocos") carregarTudoEstoque(todosBundles.length > 0);
       if (aba === "emails") renderizarDestinatariosEmail();
       if (aba === "clientes") renderizarClientes(todosClientes);
       if (aba === "usuarios") carregarUsuarios();
@@ -821,6 +851,14 @@
 
     function abrirTodosBundles() { materialSelecionadoFiltro = ""; statusListaAtual = statusVitrineAtual; atualizarBotoesStatusLista(); mudarAba("estoque"); carregarTudoEstoque(todosBundles.length > 0); }
     function abrirEstoqueDoMaterial(mat) { materialSelecionadoFiltro = mat; statusListaAtual = statusVitrineAtual; atualizarBotoesStatusLista(); mudarAba("estoque"); filtrarBundles(); }
+    function abrirEstoqueDoBloco(bloco) {
+      materialSelecionadoFiltro = "";
+      document.getElementById("filtro-bloco-lista").value = bloco;
+      statusListaAtual = statusBlocosAtual;
+      atualizarBotoesStatusLista();
+      mudarAba("estoque");
+      filtrarBundles();
+    }
 
     function setFiltroStatusVitrine(st) {
       statusVitrineAtual = st;
@@ -828,6 +866,13 @@
       document.getElementById("vitrine-btn-res").className = st === "Reserved" ? "btn-seg active-res" : "btn-seg";
       const sb = document.getElementById("vitrine-btn-sold"); if (sb) sb.className = st === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
       renderizarVitrineMateriais();
+    }
+    function setFiltroStatusBlocos(st) {
+      statusBlocosAtual = st;
+      document.getElementById("blocos-btn-avail").className = st === "Available" ? "btn-seg active-avail" : "btn-seg";
+      document.getElementById("blocos-btn-res").className = st === "Reserved" ? "btn-seg active-res" : "btn-seg";
+      const sb = document.getElementById("blocos-btn-sold"); if (sb) sb.className = st === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
+      renderizarTabelaBlocos();
     }
     function setFiltroStatusLista(st) { statusListaAtual = st; atualizarBotoesStatusLista(); filtrarBundles(); }
     function atualizarBotoesStatusLista() {
@@ -851,7 +896,7 @@
       const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
       if (raw) {
         const snap = JSON.parse(raw); todosBundles = snap.bundles || []; capasMateriais = snap.capas || {}; configApp = Object.assign(configApp, snap.config || {});
-        setModoOffline(true); atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles();
+        setModoOffline(true); atualizarFiltrosDinamicos(); renderizarVitrineMateriais(); renderizarTabelaBlocos(); filtrarBundles();
       } else if (!silencioso) toast("Não foi possível carregar os dados.");
     }
 
@@ -890,29 +935,43 @@
           } catch (e) {}
         }
       }
-      toast("✓ Offline pronto!");
+      toast("✓ Offline salvo!");
     }
 
-    function atualizarFiltroCategoriasVitrine() {
-      const sel = document.getElementById("filtro-cat-vitrine");
+    function atualizarFiltrosDinamicos() {
+      const selCat = document.getElementById("filtro-cat-vitrine");
       const cats = [...new Set(todosBundles.map(b => String(b.Categoria || "").trim()).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      selCat.innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const selMat = document.getElementById("filtro-bloco-material");
+      const mats = [...new Set(todosBundles.map(b => String(b.Material || "A Classificar").trim()).filter(Boolean))].sort();
+      const curMat = selMat.value;
+      selMat.innerHTML = '<option value="">Todos Materiais</option>' + mats.map(m => `<option value="${m}">${m}</option>`).join("");
+      if (curMat) selMat.value = curMat;
+
+      const selBlk = document.getElementById("filtro-bloco-lista");
+      const blks = [...new Set(todosBundles.map(b => String(b.Bloco || "").trim()).filter(Boolean))].sort();
+      const curBlk = selBlk.value;
+      selBlk.innerHTML = '<option value="">Todos Blocos</option>' + blks.map(bl => `<option value="${bl}">Bloco ${bl}</option>`).join("");
+      if (curBlk) selBlk.value = curBlk;
     }
 
     function renderizarVitrineMateriais() {
       const busca = (document.getElementById("busca-material").value || "").toLowerCase();
       const catF = (document.getElementById("filtro-cat-vitrine").value || "").toLowerCase();
-      const mapa = {}; let totAv = 0, totRes = 0;
+      const mapa = {}; const blocosSet = new Set(); let totAv = 0, totRes = 0;
 
       todosBundles.forEach(b => {
         const mat = String(b.Material || "A Classificar").trim() || "A Classificar";
         const cat = String(b.Categoria || "Natural Stone").trim();
         const st = String(b.Status || "Available");
+        if (b.Bloco) blocosSet.add(String(b.Bloco).trim());
         if (!mapa[mat]) mapa[mat] = { material: mat, categoria: cat, avail: 0, res: 0, sold: 0, fotoId: b.FotoPrincipalId || "" };
         if (st === "Reserved") { mapa[mat].res++; totRes++; } else if (st === "Sold") { mapa[mat].sold++; } else { mapa[mat].avail++; totAv++; }
       });
 
       document.getElementById("kpi-mat-count").textContent = Object.keys(mapa).length;
+      document.getElementById("kpi-blocks-count").textContent = blocosSet.size;
       document.getElementById("kpi-mat-bundles").textContent = totAv;
       document.getElementById("kpi-mat-res").textContent = totRes;
 
@@ -936,7 +995,6 @@
           <div class="mat-card">
             <div class="mat-thumb" onclick="abrirLightboxLista(vitrineFotosLista, ${fotoIdx})">
               ${foto ? `<img src="${foto}" alt="">` : `<div class="mat-placeholder"><span>📷</span><span>Sem capa</span></div>`}
-              <span class="mat-cam-badge staff-only" onclick="event.stopPropagation(); abrirModalCapa('${matEsc}', '${catEsc}')">${foto ? "Trocar" : "+ Capa"}</span>
             </div>
             <div class="mat-body">
               <div>
@@ -955,6 +1013,119 @@
       }).join("") + `</div>`;
     }
 
+    function renderizarTabelaBlocos() {
+      const q = (document.getElementById("filtro-bloco-busca").value || "").toLowerCase();
+      const matF = document.getElementById("filtro-bloco-material").value || "";
+      const mapa = {};
+
+      todosBundles.forEach(b => {
+        const st = b.Status || "Available";
+        if (st !== statusBlocosAtual) return;
+        const bl = String(b.Bloco || "Sem Bloco").trim();
+        const mat = String(b.Material || "A Classificar").trim();
+        if (!mapa[bl]) mapa[bl] = { bloco: bl, itens: [], materiais: new Set(), espessuras: new Set(), bundles: new Set(), videos: 0, preco: "" };
+        mapa[bl].itens.push(b);
+        mapa[bl].materiais.add(mat);
+        if (b.Espessura) mapa[bl].espessuras.add(b.Espessura);
+        if (b.Bundle) mapa[bl].bundles.add(b.Bundle);
+        if (b.Preco && !mapa[bl].preco) mapa[bl].preco = b.Preco;
+        const vids = (b.VideoIds || "").split(",").map(s => s.trim()).filter(Boolean);
+        mapa[bl].videos += vids.length;
+      });
+
+      const linhas = Object.values(mapa).filter(g => {
+        const matsArr = [...g.materiais];
+        if (matF && !matsArr.includes(matF)) return false;
+        if (q && !`${g.bloco} ${matsArr.join(" ")} ${[...g.bundles].join(" ")}`.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => a.bloco.localeCompare(b.bloco));
+
+      const box = document.getElementById("tabela-blocos-container");
+      if (!linhas.length) { box.innerHTML = '<div class="loading">Nenhum bloco encontrado neste status.</div>'; return; }
+
+      box.innerHTML = `
+        <div class="blocks-table-wrap">
+          <table class="blocks-table">
+            <thead>
+              <tr>
+                <th>Bloco</th>
+                <th>Material</th>
+                <th>Espessura</th>
+                <th>Bundles</th>
+                <th>Qtd</th>
+                <th>Vídeos</th>
+                <th>Preço</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${linhas.map(g => {
+                const blEsc = g.bloco.replace(/'/g, "\\'");
+                return `
+                  <tr>
+                    <td><strong>Bloco ${g.bloco}</strong></td>
+                    <td>${[...g.materiais].join(", ")}</td>
+                    <td>${[...g.espessuras].join(", ") || "-"}</td>
+                    <td>${[...g.bundles].join(", ") || "-"}</td>
+                    <td>${g.itens.length}</td>
+                    <td>${g.videos ? `▶ ${g.videos}` : "-"}</td>
+                    <td>${g.preco ? `US$ ${g.preco}` : "-"}</td>
+                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button class="btn-mat btn-mat-primary" onclick="abrirEstoqueDoBloco('${blEsc}')">Ver chapas</button>
+                      <button class="btn-gold btn-sm staff-only" onclick="abrirModalEditarBloco('${blEsc}')">✏️ Editar Bloco Inteiro</button>
+                    </td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function abrirModalEditarBloco(bloco) {
+      blocoBulkAtual = bloco;
+      const itens = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco);
+      const first = itens[0] || {};
+      document.getElementById("bulk-bloco-nome").textContent = `Bloco ${bloco}`;
+      document.getElementById("bulk-bloco-resumo").textContent = `${itens.length} chapa(s) neste bloco. Preencha apenas o que deseja atualizar.`;
+      document.getElementById("bulk-material").value = first.Material === "A Classificar" ? "" : (first.Material || "");
+      document.getElementById("bulk-espessura").value = first.Espessura || "";
+      document.getElementById("bulk-bundle").value = first.Bundle || "";
+      document.getElementById("bulk-comp").value = first.Comprimento || "";
+      document.getElementById("bulk-alt").value = first.Altura || "";
+      document.getElementById("bulk-preco").value = first.Preco || "";
+      document.getElementById("bulk-status").value = "";
+      document.getElementById("bulk-cliente").value = first.Cliente || "";
+      document.getElementById("bulk-overwrite").checked = false;
+      document.getElementById("modal-editar-bloco").style.display = "flex";
+    }
+
+    async function salvarBlocoInteiro() {
+      const btn = document.getElementById("btn-salvar-bloco-bulk");
+      btn.disabled = true; btn.textContent = "Salvando...";
+      try {
+        const fields = {
+          Material: document.getElementById("bulk-material").value.trim(),
+          Espessura: document.getElementById("bulk-espessura").value.trim(),
+          Bundle: document.getElementById("bulk-bundle").value.trim(),
+          Comprimento: document.getElementById("bulk-comp").value.trim(),
+          Altura: document.getElementById("bulk-alt").value.trim(),
+          Preco: document.getElementById("bulk-preco").value.trim(),
+          Status: document.getElementById("bulk-status").value.trim(),
+          Cliente: document.getElementById("bulk-cliente").value.trim()
+        };
+        const overwriteAll = document.getElementById("bulk-overwrite").checked;
+        const res = await chamarAPI({ action: "updateBlockBulk", bloco: blocoBulkAtual, fields, overwriteAll });
+        if (res && res.ok) {
+          fecharModal("modal-editar-bloco");
+          aplicarBundlesDoServidor(res.bundles || todosBundles);
+          toast(`✓ Bloco ${blocoBulkAtual} atualizado (${res.updated || 0} chapa(s)).`);
+        } else {
+          toast("Erro: " + ((res && res.error) || "Falha ao atualizar bloco."));
+        }
+      } catch (err) { toast("Erro: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "Salvar Bloco Inteiro"; }
+    }
+
     function chaveItem(b) { return String(b.ID || b.rowNumber || ""); }
     function getFotoItem(b) {
       const fid = b.FotoPrincipalId || "";
@@ -965,6 +1136,7 @@
 
     function filtrarBundles() {
       const busca = (document.getElementById("filtro-busca").value || "").toLowerCase();
+      const blkF = document.getElementById("filtro-bloco-lista").value || "";
       const esp = (document.getElementById("filtro-espessura").value || "").toLowerCase();
       const lista = todosBundles.filter(b => {
         if (selecaoPersonalizadaIds && !selecaoPersonalizadaIds.includes(chaveItem(b))) return false;
@@ -972,6 +1144,7 @@
         if (!selecaoPersonalizadaIds && st !== statusListaAtual) return false;
         const mat = b.Material || "A Classificar";
         if (materialSelecionadoFiltro && mat.toLowerCase() !== materialSelecionadoFiltro.toLowerCase()) return false;
+        if (blkF && String(b.Bloco || "").trim() !== blkF) return false;
         if (esp && !String(b.Espessura || "").toLowerCase().includes(esp)) return false;
         if (busca && !`${mat} ${b.Bloco||""} ${b.Bundle||""} ${b.Chapa||""} ${b.Cliente||""}`.toLowerCase().includes(busca)) return false;
         return true;
@@ -994,7 +1167,7 @@
           <div class="block-group">
             <div class="block-group-head">
               <div><strong>Bloco ${bl}</strong> <span style="color:var(--muted); font-size:0.82rem;">(${itens.length} item(ns))</span></div>
-              <button type="button" class="btn-outline btn-sm staff-only" onclick="abrirModalMedidaMedia('${blEsc}')">📏 Medida Média do Bloco</button>
+              <button type="button" class="btn-gold btn-sm staff-only" onclick="abrirModalEditarBloco('${blEsc}')">✏️ Editar Bloco Inteiro</button>
             </div>
             <div class="visual-cards-grid">
               ${itens.map(b => {
@@ -1027,9 +1200,8 @@
                       ${b.Cliente ? `<div class="bundle-visual-slabs">Cliente: ${b.Cliente}</div>` : ""}
                       <div class="bundle-visual-actions">
                         <button class="btn-mat btn-sm" onclick="abrirModalMidia('${kEsc}')">📷 Mídia${vids.length ? " (▶)" : ""}</button>
-                        <button class="btn-wa btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'whatsapp')">📲</button>
-                        <button class="btn-outline btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'download')">⬇</button>
-                        <button class="btn-outline btn-sm" onclick="toggleCarrinho('${kEsc}')">${bundlesCarrinhoOferta.has(k) ? "✔" : "+🛒"}</button>
+                        <button class="btn-wa btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'whatsapp')">📲 WhatsApp</button>
+                        <button class="btn-outline btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'download')">⬇ Baixar</button>
                         <button class="btn-outline btn-sm staff-only" onclick='editarBundle(${JSON.stringify(b)})'>✏️</button>
                       </div>
                     </div>
@@ -1038,7 +1210,7 @@
             </div>
           </div>`;
       }).join("");
-      atualizarBarraLote(); atualizarBadgeCarrinho();
+      atualizarBarraLote();
     }
 
     function abrirModalMidia(chave) {
@@ -1078,7 +1250,7 @@
               <div class="media-card">
                 <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})"><img src="${g.src}"></div>
                 <div class="media-name">${g.titulo}</div>
-                <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">🔍 Ampliar</button>
+                <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">🔍 Tela cheia</button>
               </div>`;
           }).join("") + `</div>`
         : `<p class="loading">Sem mídia vinculada.</p>`;
@@ -1107,13 +1279,6 @@
       if (res && res.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles || todosBundles); toast("✓ Concluído!"); }
     }
 
-    let blocoAvgAtual = "";
-    function abrirModalMedidaMedia(bloco) { blocoAvgAtual = bloco; document.getElementById("avg-bloco-nome").textContent = bloco; document.getElementById("modal-medida-media").style.display = "flex"; }
-    async function aplicarMedidaMediaBloco() {
-      const res = await chamarAPI({ action: "applyBlockAverage", bloco: blocoAvgAtual, comprimento: document.getElementById("avg-comp").value, altura: document.getElementById("avg-alt").value, overwriteAll: document.getElementById("avg-overwrite").checked });
-      if (res && res.ok) { fecharModal("modal-medida-media"); aplicarBundlesDoServidor(res.bundles || todosBundles); toast("✓ Medida aplicada!"); }
-    }
-
     function montarNomeDownload(b) { return `${b.Material || "Material"} ${b.Espessura || ""} - Block ${b.Bloco || ""}`.replace(/[\\/:*?"<>|]/g, "").trim(); }
     function montarLegenda(items) { return items.map(b => `*${b.Material || "Material"}* ${b.Espessura || ""} | Block: ${b.Bloco || "-"} ${b.Chapa ? "| Slab: " + b.Chapa : ""}`).join("\n"); }
 
@@ -1139,27 +1304,15 @@
       }
     }
 
-    function toggleCarrinho(k) { if (bundlesCarrinhoOferta.has(k)) bundlesCarrinhoOferta.delete(k); else { const b = buscarPorChave(k); if (b) bundlesCarrinhoOferta.set(k, b); } atualizarBadgeCarrinho(); filtrarBundles(); }
-    function adicionarLoteAoCarrinho() { obterItensLote().forEach(b => bundlesCarrinhoOferta.set(chaveItem(b), b)); selecaoLoteKeys.clear(); atualizarBadgeCarrinho(); filtrarBundles(); toast("Adicionado ao carrinho!"); }
-    function limparCarrinhoOferta() { bundlesCarrinhoOferta.clear(); atualizarBadgeCarrinho(); fecharModal("modal-carrinho-oferta"); filtrarBundles(); }
-    function atualizarBadgeCarrinho() { document.getElementById("cart-badge-count").textContent = bundlesCarrinhoOferta.size; document.getElementById("carrinho-qtd-bundles").textContent = bundlesCarrinhoOferta.size; }
-    function abrirModalCarrinhoOferta() {
-      document.getElementById("carrinho-bundles-lista").innerHTML = bundlesCarrinhoOferta.size
-        ? [...bundlesCarrinhoOferta.entries()].map(([k, b]) => `<div class="dest-row"><span><strong>${b.Material || "Item"}</strong> • Block ${b.Bloco || "-"}</span><button class="btn-danger btn-sm" onclick="toggleCarrinho('${k.replace(/'/g, "\\'")}');abrirModalCarrinhoOferta()">✕</button></div>`).join("")
-        : '<div class="loading">Carrinho vazio.</div>';
-      document.getElementById("modal-carrinho-oferta").style.display = "flex";
-    }
-    function gerarLinkSelecaoPersonalizada() { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view", "client"); url.searchParams.set("sel", [...bundlesCarrinhoOferta.keys()].join(",")); document.getElementById("input-link-gerado").value = url.toString(); fecharModal("modal-carrinho-oferta"); document.getElementById("modal-link").style.display = "flex"; }
     function gerarLinkPortal(mat, st) { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view", "client"); if (mat) url.searchParams.set("material", mat); if (st) url.searchParams.set("status", st); document.getElementById("input-link-gerado").value = url.toString(); document.getElementById("modal-link").style.display = "flex"; }
     async function copiarLinkGerado() { const inp = document.getElementById("input-link-gerado"); inp.select(); try { await navigator.clipboard.writeText(inp.value); } catch (e) {} document.getElementById("btn-copiar-link").textContent = "✓ Copiado!"; }
-    async function avancarParaSelecaoClientesOferta() { fecharModal("modal-carrinho-oferta"); mudarAba("emails"); document.getElementById("email-corpo").value = "Hello {contato},\n\n" + montarLegenda([...bundlesCarrinhoOferta.values()]); }
 
     function abrirModalConfig() { document.getElementById("cfg-pasta-disp").value = configApp.AVAILABLE_FOLDER_ID || ""; document.getElementById("cfg-pasta-res").value = configApp.RESERVED_FOLDER_ID || ""; document.getElementById("cfg-pasta-sold").value = configApp.SOLD_FOLDER_ID || ""; document.getElementById("cfg-nome-padrao").value = configApp.DOWNLOAD_NAME_PATTERN || ""; document.getElementById("cfg-def-caption").checked = configApp.DEFAULT_WITH_CAPTION !== "false"; document.getElementById("cfg-def-stamp").checked = configApp.DEFAULT_WITH_STAMP === "true"; document.getElementById("modal-config").style.display = "flex"; }
     async function salvarConfigCompleta() { configApp.AVAILABLE_FOLDER_ID = document.getElementById("cfg-pasta-disp").value.trim(); configApp.RESERVED_FOLDER_ID = document.getElementById("cfg-pasta-res").value.trim(); configApp.SOLD_FOLDER_ID = document.getElementById("cfg-pasta-sold").value.trim(); configApp.DOWNLOAD_NAME_PATTERN = document.getElementById("cfg-nome-padrao").value.trim(); configApp.DEFAULT_WITH_CAPTION = String(document.getElementById("cfg-def-caption").checked); configApp.DEFAULT_WITH_STAMP = String(document.getElementById("cfg-def-stamp").checked); await chamarAPI({ action: "saveConfig", config: configApp }); fecharModal("modal-config"); toast("✓ Salvo!"); }
 
-    function recalcularCamposAutomaticosForm() { const c = parseFloat(document.getElementById("b-comprimento").value); const a = parseFloat(document.getElementById("b-altura").value); const p = parseFloat(document.getElementById("b-price-sqft").value); if (!isNaN(p)) document.getElementById("b-price-m2").value = (p * 10.7639).toFixed(2); if (!isNaN(c) && !isNaN(a)) document.getElementById("b-m2").value = ((c * a) / 10000).toFixed(2); }
+    function recalcularCamposAutomaticosForm() { const c = parseFloat(document.getElementById("b-comprimento").value); const a = parseFloat(document.getElementById("b-altura").value); if (!isNaN(c) && !isNaN(a)) { const m2 = ((c * a) / 10000).toFixed(2); document.getElementById("b-price-m2").value = m2; document.getElementById("b-m2").value = m2; } }
     function abrirModalNovoBundle() { mudarAba("estoque"); document.getElementById("form-bundle").reset(); document.getElementById("b-id").value = ""; document.getElementById("box-form-bundle").style.display = "block"; }
-    function editarBundle(b) { document.getElementById("b-id").value = b.ID || ""; document.getElementById("b-bundle").value = b.Bundle || ""; document.getElementById("b-chapa-num").value = b.Chapa || ""; document.getElementById("b-bloco").value = b.Bloco || ""; document.getElementById("b-material").value = b.Material || ""; document.getElementById("b-categoria").value = b.Categoria || ""; document.getElementById("b-acabamento").value = b.Acabamento || ""; document.getElementById("b-espessura").value = b.Espessura || ""; document.getElementById("b-comprimento").value = b.Comprimento || ""; document.getElementById("b-altura").value = b.Altura || ""; document.getElementById("b-price-sqft").value = b.Preco || ""; document.getElementById("b-status").value = b.Status || "Available"; document.getElementById("b-reserved-by").value = b.Cliente || ""; document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function editarBundle(b) { document.getElementById("b-id").value = b.ID || ""; document.getElementById("b-bundle").value = b.Bundle || ""; document.getElementById("b-chapa-num").value = b.Chapa || ""; document.getElementById("b-bloco").value = b.Bloco || ""; document.getElementById("b-material").value = b.Material || ""; document.getElementById("b-categoria").value = b.Categoria || ""; document.getElementById("b-acabamento").value = b.Acabamento || ""; document.getElementById("b-espessura").value = b.Espessura || ""; document.getElementById("b-comprimento").value = b.Comprimento || ""; document.getElementById("b-altura").value = b.Altura || ""; document.getElementById("b-price-sqft").value = b.Preco || ""; document.getElementById("b-status").value = b.Status || "Available"; document.getElementById("b-reserved-by").value = b.Cliente || ""; recalcularCamposAutomaticosForm(); document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top: 0, behavior: "smooth" }); }
     function fecharFormBundle() { document.getElementById("box-form-bundle").style.display = "none"; }
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
       e.preventDefault(); const cur = buscarPorChave(document.getElementById("b-id").value) || {};
