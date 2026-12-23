@@ -185,7 +185,7 @@
     body.client-public-view .staff-only { display:none !important; }
     .msg-erro { color:#dc2626; font-size:0.84rem; margin-top:10px; text-align:center; background:#fef2f2; padding:8px; border-radius:8px; display:none; }
     .loading { text-align:center; padding:28px; color:var(--muted); }
-    .toast { position:fixed; top:72px; right:16px; background:var(--navy-dark); color:#fff; padding:10px 14px; border-radius:10px; z-index:300; display:none; max-width:360px; font-size:0.85rem; border-left:4px solid var(--gold); box-shadow:0 10px 25px rgba(0,0,0,0.25); }
+    .toast { position:fixed; top:72px; right:16px; background:var(--navy-dark); color:#fff; padding:10px 14px; border-radius:10px; z-index:300; display:none; max-width:380px; font-size:0.85rem; border-left:4px solid var(--gold); box-shadow:0 10px 25px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
@@ -202,7 +202,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.2</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.3</div>
     </div>
   </div>
 
@@ -611,7 +611,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_2";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_3";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
@@ -625,6 +625,9 @@
     let emailTotalBytes = 0;
 
     const escHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    window.addEventListener("error", (ev) => { toast("Erro JS: " + (ev.message || "falha no script")); });
+    window.addEventListener("unhandledrejection", (ev) => { toast("Erro: " + (ev.reason?.message || ev.reason || "falha assíncrona")); });
 
     const IDB = {
       open() { return new Promise((res, rej) => { const r = indexedDB.open("pazigram_media_v3", 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("imgs")) r.result.createObjectStore("imgs"); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
@@ -666,6 +669,7 @@
     }
 
     async function buscarArquivoDriveBase64(fileId) {
+      fileId = String(fileId || "").trim();
       if (!fileId) return null;
       if (emailFileCache.has(fileId)) return emailFileCache.get(fileId);
       try {
@@ -1026,8 +1030,9 @@
       const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
       const b = midiaBundleAtual || {};
       const texto = [`*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`, ...sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`)].join("\n");
-      if (navigator.clipboard) { try { navigator.clipboard.writeText(texto); } catch (e) {} }
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).catch(() => {});
+      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+      if (!win) toast("Pop-up bloqueado — texto copiado; abra o WhatsApp e cole.");
     }
     async function baixarMidiasSelecionadas() { const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia."); await baixarArquivosMidia(sel, midiaBundleAtual||{}); }
     async function baixarArquivosMidia(lista, b) {
@@ -1192,7 +1197,7 @@
     function abrirModalLoteStatus(status) { pendingLoteStatus = status; document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote"); document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`; document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block"; document.getElementById("modal-lote-status").style.display = "flex"; }
     async function confirmarLoteStatus() { const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status"); const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli }); if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); } }
 
-    function montarNomeDownload(b) { return `${b.Material||"Material"} ${b.Espessura||""} - Block ${b.Bloco||""}`.replace(/[\\/:*?"<>|]/g,"").trim(); }
+    function montarNomeDownload(b) { return `${b?.Material||"Material"} ${b?.Espessura||""} - Block ${b?.Bloco||""}`.replace(/[\\/:*?"<>|]/g,"").trim(); }
     function montarLegenda(items) { return items.map(b => `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`).join("\n"); }
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
     async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Texto copiado!"); } catch (e) {} }
@@ -1211,30 +1216,33 @@
       document.getElementById("modal-share").style.display = "flex";
     }
     async function executarDownloadOuShare(modo) {
-      const comLeg = document.getElementById("opt-with-caption").checked, leg = comLeg ? document.getElementById("caption-preview").value.trim() : "";
+      const comLeg = document.getElementById("opt-with-caption")?.checked ?? true;
+      const leg = comLeg ? (document.getElementById("caption-preview")?.value || "").trim() : "";
       fecharModal("modal-share");
-      if (comLeg && leg && navigator.clipboard) { try { await navigator.clipboard.writeText(leg); } catch (e) {} }
+      if (comLeg && leg && navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
       if (modo === "whatsapp") {
         if (leg.length > 1800) toast("Texto longo — já copiado para a área de transferência caso o app corte.");
-        window.open(comLeg && leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
-      } else {
-        let ok = 0;
-        for (const b of shareItensAtuais) {
-          const fid = String(b.FotoPrincipalId || "").trim();
-          if (!fid) continue;
-          const r = await buscarArquivoDriveBase64(fid);
-          if (r && r.base64) {
-            const a = document.createElement("a");
-            a.href = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`;
-            a.download = montarNomeDownload(b) + ".jpg";
-            document.body.appendChild(a); a.click(); a.remove();
-            ok++;
-          } else {
-            window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
-          }
-        }
-        toast(ok ? `✓ ${ok} foto(s) baixada(s).` : "Abriu download direto no Drive.");
+        const url = comLeg && leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send";
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) toast("Pop-up bloqueado — texto copiado; abra o WhatsApp e cole.");
+        return;
       }
+      let ok = 0;
+      for (const b of shareItensAtuais) {
+        const fid = String(b?.FotoPrincipalId || "").trim();
+        if (!fid) continue;
+        const r = await buscarArquivoDriveBase64(fid);
+        if (r && r.base64) {
+          const a = document.createElement("a");
+          a.href = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`;
+          a.download = montarNomeDownload(b) + ".jpg";
+          document.body.appendChild(a); a.click(); a.remove();
+          ok++;
+        } else {
+          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
+        }
+      }
+      toast(ok ? `✓ ${ok} foto(s) baixada(s).` : "Abriu download direto no Drive.");
     }
 
     function gerarLinkPortal(mat, st) { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view","client"); if (mat) url.searchParams.set("material",mat); if (st) url.searchParams.set("status",st); document.getElementById("input-link-gerado").value = url.toString(); document.getElementById("modal-link").style.display = "flex"; }
