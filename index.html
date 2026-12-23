@@ -248,7 +248,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.4</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.6</div>
     </div>
   </div>
 
@@ -654,8 +654,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbz-hCxz7hWQd93pFBw5ObOBoUepRR96pdkfNAiymIoRmRuue121EG1tWy3Nb-ZSTuY/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3";
+    const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_0_6";
 
     let usuarioLogado = null;
     let todosBundles = [];
@@ -707,6 +707,17 @@
       else if (e.key === "ArrowLeft") { e.preventDefault(); navegarLightbox(-1); }
       else if (e.key === "Escape") { e.preventDefault(); fecharModal("modal-lightbox"); }
     });
+
+    function aplicarBundlesDoServidor(bundles) {
+      todosBundles = (bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
+      const idsAtivos = new Set(todosBundles.map(chaveItem));
+      selecaoLoteKeys.forEach(k => { if (!idsAtivos.has(k)) selecaoLoteKeys.delete(k); });
+      [...bundlesCarrinhoOferta.keys()].forEach(k => { if (!idsAtivos.has(k)) bundlesCarrinhoOferta.delete(k); });
+      localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
+      atualizarFiltroCategoriasVitrine();
+      renderizarVitrineMateriais();
+      filtrarBundles();
+    }
 
     function abrirLightboxLista(lista, idx) {
       lightboxLista = (lista || []).filter(x => x && (x.src || x.videoId));
@@ -828,13 +839,13 @@
 
     async function carregarTudoEstoque(silencioso = false) {
       try {
-        const res = await fetch(API_URL + "?action=init&t=" + Date.now());
+        const res = await fetch(API_URL + "?action=init&t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (data && data.ok) {
-          todosBundles = (data.bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
           configApp = Object.assign(configApp, data.config || {});
-          localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
-          setModoOffline(false); atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles(); return;
+          setModoOffline(false);
+          aplicarBundlesDoServidor(data.bundles || []);
+          return;
         }
       } catch (e) {}
       const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
@@ -852,13 +863,17 @@
     }
 
     async function sincronizarDoDrive() {
-      toast("Varrendo pastas no Google Drive...");
+      toast("Varrendo lote de pastas no Google Drive...");
       try {
         const res = await chamarAPI({ action: "syncDrive" });
         if (res && res.ok) {
-          todosBundles = (res.bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
-          atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles();
-          toast(`Sincronizado! Novas: ${res.result?.created || 0} | Atualizadas: ${res.result?.updated || 0}`);
+          setModoOffline(false);
+          aplicarBundlesDoServidor(res.bundles || []);
+          const rem = res.result?.remainingFolders || 0;
+          const remMsg = rem > 0 ? ` | Restam ${rem} pasta(s)` : ` | Ciclo concluído (órfãos removidos: ${res.result?.removedOrphans || 0})`;
+          toast(`Novas: ${res.result?.created || 0} | Atualizadas: ${res.result?.updated || 0}${remMsg}`);
+        } else {
+          toast("Erro: " + ((res && res.error) || "Falha na sincronização."));
         }
       } catch (err) { toast("Erro: " + err.message); }
     }
@@ -1089,14 +1104,14 @@
     async function confirmarLoteStatus() {
       const itens = obterItensLote(); const cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status");
       const res = await chamarAPI({ action: "batchStatus", ids: itens.map(b => b.ID), status: pendingLoteStatus, cliente: cli });
-      if (res && res.ok) { todosBundles = res.bundles || todosBundles; selecaoLoteKeys.clear(); renderizarVitrineMateriais(); filtrarBundles(); toast("✓ Concluído!"); }
+      if (res && res.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles || todosBundles); toast("✓ Concluído!"); }
     }
 
     let blocoAvgAtual = "";
     function abrirModalMedidaMedia(bloco) { blocoAvgAtual = bloco; document.getElementById("avg-bloco-nome").textContent = bloco; document.getElementById("modal-medida-media").style.display = "flex"; }
     async function aplicarMedidaMediaBloco() {
       const res = await chamarAPI({ action: "applyBlockAverage", bloco: blocoAvgAtual, comprimento: document.getElementById("avg-comp").value, altura: document.getElementById("avg-alt").value, overwriteAll: document.getElementById("avg-overwrite").checked });
-      if (res && res.ok) { todosBundles = res.bundles || todosBundles; fecharModal("modal-medida-media"); filtrarBundles(); toast("✓ Medida aplicada!"); }
+      if (res && res.ok) { fecharModal("modal-medida-media"); aplicarBundlesDoServidor(res.bundles || todosBundles); toast("✓ Medida aplicada!"); }
     }
 
     function montarNomeDownload(b) { return `${b.Material || "Material"} ${b.Espessura || ""} - Block ${b.Bloco || ""}`.replace(/[\\/:*?"<>|]/g, "").trim(); }
@@ -1149,7 +1164,7 @@
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
       e.preventDefault(); const cur = buscarPorChave(document.getElementById("b-id").value) || {};
       const item = Object.assign({}, cur, { ID: document.getElementById("b-id").value, Bundle: document.getElementById("b-bundle").value, Chapa: document.getElementById("b-chapa-num").value, Bloco: document.getElementById("b-bloco").value, Material: document.getElementById("b-material").value, Categoria: document.getElementById("b-categoria").value, Acabamento: document.getElementById("b-acabamento").value, Espessura: document.getElementById("b-espessura").value, Comprimento: document.getElementById("b-comprimento").value, Altura: document.getElementById("b-altura").value, Preco: document.getElementById("b-price-sqft").value, Status: document.getElementById("b-status").value, Cliente: document.getElementById("b-reserved-by").value });
-      const res = await chamarAPI({ action: "saveBundle", item }); if (res && res.ok) todosBundles = res.bundles || todosBundles; fecharFormBundle(); renderizarVitrineMateriais(); filtrarBundles();
+      const res = await chamarAPI({ action: "saveBundle", item }); if (res && res.ok) aplicarBundlesDoServidor(res.bundles || todosBundles); fecharFormBundle();
     });
 
     function baixarCSVEstoque() { const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,Status,Cliente"]; todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.Status,b.Cliente].join(","))); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click(); }
