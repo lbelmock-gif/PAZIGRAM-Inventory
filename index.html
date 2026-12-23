@@ -23,10 +23,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
       --danger-bg: #fee2e2;
       --danger-text: #991b1b;
       --wa: #16a34a;
@@ -45,15 +41,8 @@
       box-shadow: 0 25px 50px rgba(0,0,0,0.35); width: 100%; max-width: 410px;
       border-top: 5px solid var(--gold); text-align: center;
     }
-    .brand-mark {
-      display: inline-flex; align-items: center; gap: 10px; font-weight: 900;
-      letter-spacing: 0.08em; color: var(--navy); font-size: 1.25rem;
-    }
-    .brand-mark-badge {
-      background: var(--navy); color: var(--gold); width: 34px; height: 34px;
-      border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 1rem; border: 2px solid var(--gold);
-    }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.08em; color: var(--navy); font-size: 1.25rem; }
+    .brand-mark-badge { background: var(--navy); color: var(--gold); width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; border: 2px solid var(--gold); }
     .login-divider { height: 1px; background: linear-gradient(90deg, transparent, #cbd5e1, transparent); margin: 14px auto 16px; width: 80%; }
     .login-box h1 { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
     .login-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 22px; }
@@ -105,22 +94,14 @@
     .btn-nav.active { background: var(--gold); color: var(--navy-dark); border-color: var(--gold); font-weight: 700; }
 
     .user-info { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; flex-wrap: wrap; }
-    .live-pill {
-      display: inline-flex; align-items: center; gap: 6px; background: rgba(22, 163, 74, 0.2);
-      border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac; padding: 4px 9px;
-      border-radius: 20px; font-size: 0.73rem; font-weight: 700;
-    }
+    .live-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(22, 163, 74, 0.2); border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac; padding: 4px 9px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; }
     .live-pill.offline-mode { background: rgba(217, 119, 6, 0.25); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulseLive 1.8s infinite; }
     .live-pill.offline-mode .live-dot { background: #fbbf24; animation: none; }
     @keyframes pulseLive { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
     .badge-user { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #f8fafc; }
 
-    .offline-banner {
-      display: none; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;
-      padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.83rem;
-      font-weight: 600; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
+    .offline-banner { display: none; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.83rem; font-weight: 600; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     /* LAYOUT */
     .main-wrap { max-width: 1380px; margin: 18px auto; padding: 0 18px 90px; }
@@ -146,11 +127,7 @@
 
     /* VITRINE */
     .mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
-    .mat-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      display: flex; overflow: hidden; min-height: 132px;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
+    .mat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; display: flex; overflow: hidden; min-height: 132px; transition: transform 0.14s ease, box-shadow 0.14s ease; }
     .mat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.08); }
     .mat-thumb { width: 112px; min-width: 112px; background: #f1f5f9; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; border-right: 1px solid var(--border); overflow: hidden; }
     .mat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -175,30 +152,18 @@
     .block-group { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
     .block-group-head { background: #f8fafc; border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .visual-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; padding: 14px; }
-    .bundle-visual-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
+    .bundle-visual-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); display: flex; flex-direction: column; transition: transform 0.14s ease, box-shadow 0.14s ease; }
     .bundle-visual-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
     .bundle-visual-card.selected { outline: 2px solid var(--gold); }
-    .bundle-visual-photo {
-      width: 100%; height: 155px; background: #e2e8f0; position: relative;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
-    }
+    .bundle-visual-photo { width: 100%; height: 155px; background: #e2e8f0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
     .bundle-visual-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .bundle-visual-check {
-      position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,0.92);
-      border-radius: 6px; padding: 3px 7px; font-size: 0.74rem; font-weight: 700; color: var(--navy);
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
+    .bundle-visual-check { position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,0.92); border-radius: 6px; padding: 3px 7px; font-size: 0.74rem; font-weight: 700; color: var(--navy); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
     .bundle-visual-check input { width: auto; cursor: pointer; }
-    .status-pill-card {
-      position: absolute; top: 8px; right: 8px; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; color: #fff;
-    }
+    .status-pill-card { position: absolute; top: 8px; right: 8px; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; color: #fff; }
     .st-Available { background: #16a34a; }
     .st-Reserved { background: #d97706; }
     .st-Sold { background: #b91c1c; }
+    .video-pill-card { position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.88); color: var(--gold); border: 1px solid var(--gold); font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
     .bundle-visual-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
     .bundle-visual-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .bundle-visual-code { font-size: 0.9rem; font-weight: 800; color: var(--navy); }
@@ -208,15 +173,10 @@
     .bundle-visual-slabs { font-size: 0.75rem; color: var(--muted); }
     .bundle-visual-actions { display: flex; gap: 5px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
 
-    /* BARRA FLUTUANTE DE OPERAÇÕES EM LOTE */
-    .batch-bar {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: var(--navy); color: #fff; border: 2px solid var(--gold);
-      padding: 10px 14px; border-radius: 14px; display: none; flex-wrap: wrap; align-items: center; gap: 8px;
-      z-index: 95; box-shadow: 0 12px 30px rgba(0,0,0,0.35); max-width: 96vw;
-    }
+    /* BARRA LOTE */
+    .batch-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; border: 2px solid var(--gold); padding: 10px 14px; border-radius: 14px; display: none; flex-wrap: wrap; align-items: center; gap: 8px; z-index: 95; box-shadow: 0 12px 30px rgba(0,0,0,0.35); max-width: 96vw; }
 
-    /* EMAIL MASSA */
+    /* EMAIL / CLIENTES */
     .dest-box { border: 1px solid var(--border); border-radius: 10px; max-height: 260px; overflow-y: auto; background: #f8fafc; padding: 10px; margin-bottom: 12px; }
     .dest-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #e2e8f0; background: #fff; border-radius: 8px; margin-bottom: 5px; }
     .dest-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
@@ -232,10 +192,7 @@
     .preview-capa-box { width: 100%; height: 160px; border: 2px dashed #cbd5e1; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; margin-bottom: 12px; color: #94a3b8; font-size: 0.84rem; }
     .preview-capa-box img { width: 100%; height: 100%; object-fit: cover; }
 
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: #f8fafc;
-    }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: #f8fafc; }
     .switch-row label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; font-size: 0.86rem; color: var(--navy); }
     .switch-row input[type="checkbox"] { width: auto; }
 
@@ -243,54 +200,28 @@
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .item-title { font-weight: 700; font-size: 1rem; color: var(--navy); }
 
-    .media-modal-box { max-width: 780px; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 12px 0 16px; }
+    .media-modal-box { max-width: 860px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px; }
     .media-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .media-preview-box { width: 100%; height: 140px; border-radius: 8px; overflow: hidden; background: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .media-preview-box img, .media-preview-box video { width: 100%; height: 100%; object-fit: cover; }
+    .media-preview-box { width: 100%; height: 155px; border-radius: 8px; overflow: hidden; background: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .media-preview-box img, .media-preview-box iframe { width: 100%; height: 100%; object-fit: cover; border: 0; }
     .media-name { font-size: 0.78rem; font-weight: 700; color: var(--navy); word-break: break-word; }
 
     /* LIGHTBOX NAVEGÁVEL */
-    .lightbox-stage {
-      position: relative; flex: 1; width: 100%; min-height: 0;
-      display: flex; align-items: center; justify-content: center;
-      background: #0f172a; border-radius: 10px; overflow: hidden;
-    }
-    .lightbox-nav-btn {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
-      width: 46px; height: 46px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.85); color: var(--gold); border: 2px solid var(--gold);
-      font-size: 1.4rem; font-weight: 800; cursor: pointer;
-    }
+    .lightbox-stage { position: relative; flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; background: #0f172a; border-radius: 10px; overflow: hidden; }
+    .lightbox-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 46px; height: 46px; border-radius: 50%; background: rgba(15, 23, 42, 0.85); color: var(--gold); border: 2px solid var(--gold); font-size: 1.4rem; font-weight: 800; cursor: pointer; }
     .lightbox-nav-prev { left: 14px; }
     .lightbox-nav-next { right: 14px; }
-    .lightbox-caption {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85); color: #f8fafc; padding: 5px 14px;
-      border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
-    }
+    .lightbox-caption { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); color: #f8fafc; padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
 
     body:not(.logged-in) .floating-cart-btn { display: none !important; }
-    .floating-cart-btn {
-      position: fixed; bottom: 24px; right: 24px; z-index: 90;
-      background: var(--navy); color: var(--gold); border: 2px solid var(--gold);
-      width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer;
-    }
-    .cart-count-pill {
-      position: absolute; top: -5px; right: -5px; background: var(--gold); color: var(--navy-dark);
-      font-size: 0.72rem; font-weight: 800; min-width: 22px; height: 22px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid #fff;
-    }
+    .floating-cart-btn { position: fixed; bottom: 24px; right: 24px; z-index: 90; background: var(--navy); color: var(--gold); border: 2px solid var(--gold); width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; }
+    .cart-count-pill { position: absolute; top: -5px; right: -5px; background: var(--gold); color: var(--navy-dark); font-size: 0.72rem; font-weight: 800; min-width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid #fff; }
 
     body.client-public-view .staff-only { display: none !important; }
     .msg-erro { color: #dc2626; font-size: 0.84rem; margin-top: 10px; text-align: center; background: #fef2f2; padding: 8px; border-radius: 8px; display: none; }
     .loading { text-align: center; padding: 28px; color: var(--muted); }
-    .toast {
-      position: fixed; top: 72px; right: 16px; background: var(--navy-dark); color: #fff;
-      padding: 10px 14px; border-radius: 10px; z-index: 300; display: none; max-width: 340px; font-size: 0.85rem;
-      border-left: 4px solid var(--gold); box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-    }
+    .toast { position: fixed; top: 72px; right: 16px; background: var(--navy-dark); color: #fff; padding: 10px 14px; border-radius: 10px; z-index: 300; display: none; max-width: 340px; font-size: 0.85rem; border-left: 4px solid var(--gold); box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
@@ -317,7 +248,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.3</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.4</div>
     </div>
   </div>
 
@@ -353,18 +284,9 @@
       <!-- ABA 1: VITRINE DE MATERIAIS -->
       <div id="view-materiais">
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Materiais</div>
-            <div class="kpi-val" id="kpi-mat-count">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Chapas / Bundles Disponíveis</div>
-            <div class="kpi-val" id="kpi-mat-bundles">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Reservados</div>
-            <div class="kpi-val" id="kpi-mat-res">0</div>
-          </div>
+          <div class="kpi-card"><div class="kpi-label">Materiais</div><div class="kpi-val" id="kpi-mat-count">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Chapas / Bundles Disponíveis</div><div class="kpi-val" id="kpi-mat-bundles">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Reservados</div><div class="kpi-val" id="kpi-mat-res">0</div></div>
         </div>
 
         <div class="card">
@@ -388,9 +310,7 @@
             </div>
           </div>
 
-          <div id="vitrine-container">
-            <div class="loading">Carregando materiais...</div>
-          </div>
+          <div id="vitrine-container"><div class="loading">Carregando materiais...</div></div>
         </div>
       </div>
 
@@ -486,28 +406,21 @@
             </form>
           </div>
 
-          <div id="tabela-bundles-container">
-            <div class="loading">Carregando bundles...</div>
-          </div>
+          <div id="tabela-bundles-container"><div class="loading">Carregando bundles...</div></div>
         </div>
       </div>
 
-      <!-- ABA 3: E-MAIL EM MASSA -->
+      <!-- ABA 3: E-MAIL -->
       <div id="view-emails" class="split-layout" style="display:none;">
         <div class="card" style="height: fit-content;">
           <h2>Clientes (<span id="qtd-destinatarios">0</span>)</h2>
-          <div class="form-group">
-            <input type="text" id="busca-destinatario" placeholder="Filtrar cliente, contato ou e-mail..." onkeyup="renderizarDestinatariosEmail()">
-          </div>
+          <div class="form-group"><input type="text" id="busca-destinatario" placeholder="Filtrar cliente, contato ou e-mail..." onkeyup="renderizarDestinatariosEmail()"></div>
           <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
             <button type="button" class="btn-outline btn-sm" onclick="marcarTodosClientes(true)">Marcar Todos</button>
             <button type="button" class="btn-outline btn-sm" onclick="marcarTodosClientes(false)">Limpar</button>
           </div>
-          <div id="lista-destinatarios-email" class="dest-box">
-            <div class="loading">Carregando clientes...</div>
-          </div>
+          <div id="lista-destinatarios-email" class="dest-box"><div class="loading">Carregando clientes...</div></div>
         </div>
-
         <div class="card">
           <h2>Enviar Oferta em Massa</h2>
           <form id="form-email-massa">
@@ -519,18 +432,9 @@
                 <option value="lbelmok@gmail.com">lbelmok@gmail.com</option>
               </select>
             </div>
-            <div class="form-group">
-              <label>Assunto *</label>
-              <input type="text" id="email-assunto" placeholder="Ex: Pazigram Stones — Available Bundles" required>
-            </div>
-            <div class="form-group">
-              <label>Mensagem *</label>
-              <textarea id="email-corpo" rows="8" placeholder="Hello {contato},&#10;&#10;Latest available bundles for {empresa}..." required></textarea>
-            </div>
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-              <button type="submit" id="btn-enviar-massa" class="btn-gold">✉ Enviar Agora</button>
-              <span id="status-envio-massa" style="font-size:0.84rem; font-weight:600; color:var(--navy);"></span>
-            </div>
+            <div class="form-group"><label>Assunto *</label><input type="text" id="email-assunto" required></div>
+            <div class="form-group"><label>Mensagem *</label><textarea id="email-corpo" rows="8" required></textarea></div>
+            <button type="submit" id="btn-enviar-massa" class="btn-gold">✉ Enviar Agora</button>
           </form>
         </div>
       </div>
@@ -552,13 +456,9 @@
               <div class="form-group"><label>Materiais Pref.</label><input type="text" id="cli-category"></div>
             </div>
             <div class="form-group"><label>Cargo / Obs.</label><input type="text" id="cli-role"></div>
-            <div style="display:flex; gap:8px;">
-              <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar</button>
-              <button type="button" id="btn-cancelar-cli" class="btn-outline" style="display:none;" onclick="cancelarEdicaoCli()">Cancelar</button>
-            </div>
+            <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar</button>
           </form>
         </div>
-
         <div class="card">
           <div class="toolbar">
             <h2 style="border:none; margin:0; padding:0;">Clientes (<span id="total-clientes">0</span>)</h2>
@@ -578,23 +478,17 @@
             <div class="form-group"><label>Senha *</label><input type="text" id="user-senha" required></div>
             <div class="form-group">
               <label>Perfil *</label>
-              <select id="user-perfil">
-                <option value="assistente">Assistente</option>
-                <option value="admin">Admin</option>
-              </select>
+              <select id="user-perfil"><option value="assistente">Assistente</option><option value="admin">Admin</option></select>
             </div>
             <button type="submit" id="btn-salvar-user" class="btn-full">Criar Acesso</button>
           </form>
         </div>
-        <div class="card">
-          <h2>Usuários</h2>
-          <div id="lista-usuarios"><div class="loading">Carregando usuários...</div></div>
-        </div>
+        <div class="card"><h2>Usuários</h2><div id="lista-usuarios"><div class="loading">Carregando usuários...</div></div></div>
       </div>
     </div>
   </div>
 
-  <!-- BARRA FLUTUANTE DE OPERAÇÕES EM LOTE -->
+  <!-- BARRA LOTE -->
   <div class="batch-bar" id="batch-bar">
     <span><strong id="batch-count">0</strong> selecionado(s)</span>
     <button type="button" class="btn-gold btn-sm staff-only" onclick="abrirModalLoteStatus('Reserved')">🔒 Reservar</button>
@@ -611,16 +505,9 @@
     <div class="modal-box">
       <h3 id="share-title">Baixar / Enviar para WhatsApp</h3>
       <p id="share-subtitle"></p>
-      <div class="switch-row">
-        <label><input type="checkbox" id="opt-with-caption" checked> 📝 Incluir legenda pronta com os dados da chapa</label>
-      </div>
-      <div class="switch-row">
-        <label><input type="checkbox" id="opt-with-stamp"> 🏷️ Carimbar nome renomeado no rodapé da foto</label>
-      </div>
-      <div id="caption-preview-wrap" class="form-group">
-        <label>Prévia da legenda:</label>
-        <textarea id="caption-preview" rows="4"></textarea>
-      </div>
+      <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked> 📝 Incluir legenda pronta</label></div>
+      <div class="switch-row"><label><input type="checkbox" id="opt-with-stamp"> 🏷️ Carimbar nome no rodapé da foto</label></div>
+      <div id="caption-preview-wrap" class="form-group"><label>Prévia da legenda:</label><textarea id="caption-preview" rows="4"></textarea></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-share')">Cancelar</button>
         <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar Renomeado</button>
@@ -634,10 +521,7 @@
     <div class="modal-box">
       <h3 id="lote-status-titulo">Alterar Status em Lote</h3>
       <p id="lote-status-desc"></p>
-      <div class="form-group" id="lote-cliente-wrap">
-        <label>Cliente / Destino</label>
-        <input type="text" id="lote-cliente-nome" placeholder="Nome do cliente">
-      </div>
+      <div class="form-group" id="lote-cliente-wrap"><label>Cliente / Destino</label><input type="text" id="lote-cliente-nome" placeholder="Nome do cliente"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-lote-status')">Cancelar</button>
         <button type="button" class="btn-gold" onclick="confirmarLoteStatus()">Confirmar e Mover Pastas</button>
@@ -645,18 +529,15 @@
     </div>
   </div>
 
-  <!-- MODAL MEDIDA MÉDIA POR BLOCO -->
+  <!-- MODAL MEDIDA MÉDIA -->
   <div id="modal-medida-media" class="modal-backdrop">
     <div class="modal-box">
       <h3>📏 Medida Média — Bloco <span id="avg-bloco-nome"></span></h3>
-      <p>Replica automaticamente a medida informada para os itens deste bloco.</p>
       <div class="form-row">
         <div class="form-group"><label>Comprimento médio (cm)</label><input type="number" step="0.1" id="avg-comp"></div>
         <div class="form-group"><label>Altura média (cm)</label><input type="number" step="0.1" id="avg-alt"></div>
       </div>
-      <div class="switch-row">
-        <label><input type="checkbox" id="avg-overwrite"> Sobrescrever chapas que já têm medida preenchida</label>
-      </div>
+      <div class="switch-row"><label><input type="checkbox" id="avg-overwrite"> Sobrescrever chapas já preenchidas</label></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-medida-media')">Cancelar</button>
         <button type="button" class="btn-gold" onclick="aplicarMedidaMediaBloco()">Aplicar no Bloco</button>
@@ -664,51 +545,31 @@
     </div>
   </div>
 
-  <!-- MODAL CONFIGURAÇÃO -->
+  <!-- MODAL CONFIG -->
   <div id="modal-config" class="modal-backdrop">
     <div class="modal-box">
       <h3>⚙ Configuração</h3>
-      <p>Configure as 3 pastas de status no Google Drive e o padrão de nome no download.</p>
-      <div class="form-group">
-        <label>Pasta Google Drive — Disponíveis (Link ou ID)</label>
-        <input type="text" id="cfg-pasta-disp" placeholder="Cole o link ou ID">
-      </div>
-      <div class="form-group">
-        <label>Pasta Google Drive — Reservados (Link ou ID)</label>
-        <input type="text" id="cfg-pasta-res" placeholder="Cole o link ou ID">
-      </div>
-      <div class="form-group">
-        <label>Pasta Google Drive — Vendidos (Link ou ID)</label>
-        <input type="text" id="cfg-pasta-sold" placeholder="Cole o link ou ID">
-      </div>
-      <div class="form-group">
-        <label>Padrão de Nome no Download</label>
-        <input type="text" id="cfg-nome-padrao" placeholder="{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}">
-        <small style="color:var(--muted);">Variáveis: {material}, {espessura}, {bloco}, {bundle}, {chapa}, {tipo}</small>
-      </div>
-      <div class="switch-row">
-        <label><input type="checkbox" id="cfg-def-caption"> Padrão: ativar legenda ao baixar/enviar</label>
-      </div>
-      <div class="switch-row">
-        <label><input type="checkbox" id="cfg-def-stamp"> Padrão: carimbar nome no rodapé da foto</label>
-      </div>
+      <div class="form-group"><label>Pasta Disponíveis (Link ou ID)</label><input type="text" id="cfg-pasta-disp"></div>
+      <div class="form-group"><label>Pasta Reservados (Link ou ID)</label><input type="text" id="cfg-pasta-res"></div>
+      <div class="form-group"><label>Pasta Vendidos (Link ou ID)</label><input type="text" id="cfg-pasta-sold"></div>
+      <div class="form-group"><label>Padrão de Nome no Download</label><input type="text" id="cfg-nome-padrao"></div>
+      <div class="switch-row"><label><input type="checkbox" id="cfg-def-caption"> Padrão: ativar legenda</label></div>
+      <div class="switch-row"><label><input type="checkbox" id="cfg-def-stamp"> Padrão: carimbar foto</label></div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-config')">Fechar</button>
-        <button type="button" class="btn-gold" onclick="salvarConfigCompleta()">Salvar Configurações</button>
+        <button type="button" class="btn-gold" onclick="salvarConfigCompleta()">Salvar</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTÃO FLUTUANTE DO CARRINHO -->
-  <button type="button" id="btn-floating-cart" class="floating-cart-btn" title="Seleção personalizada" onclick="abrirModalCarrinhoOferta()">
-    🛒
-    <span class="cart-count-pill" id="cart-badge-count">0</span>
+  <!-- CARRINHO -->
+  <button type="button" id="btn-floating-cart" class="floating-cart-btn" onclick="abrirModalCarrinhoOferta()">
+    🛒 <span class="cart-count-pill" id="cart-badge-count">0</span>
   </button>
 
-  <!-- MODAL CARRINHO -->
   <div id="modal-carrinho-oferta" class="modal-backdrop">
     <div class="modal-box media-modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div style="display:flex; justify-content:space-between;">
         <h3>🛒 Seleção (<span id="carrinho-qtd-bundles">0</span>)</h3>
         <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-carrinho-oferta')">✕</button>
       </div>
@@ -716,7 +577,7 @@
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <button type="button" class="btn-outline btn-sm" onclick="limparCarrinhoOferta()">Limpar</button>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-outline staff-only" onclick="gerarLinkSelecaoPersonalizada()">🔗 Gerar Link desta Seleção</button>
+          <button type="button" class="btn-outline staff-only" onclick="gerarLinkSelecaoPersonalizada()">🔗 Gerar Link</button>
           <button type="button" class="btn-wa" onclick="abrirModalDownloadShare([...bundlesCarrinhoOferta.values()], 'whatsapp')">📲 WhatsApp</button>
           <button type="button" class="btn-gold" onclick="avancarParaSelecaoClientesOferta()">Continuar →</button>
         </div>
@@ -728,10 +589,7 @@
   <div id="modal-link" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="modal-link-titulo">Link</h3>
-      <p id="modal-link-desc">Copie o link abaixo para compartilhar.</p>
-      <div class="form-group">
-        <input type="text" id="input-link-gerado" readonly onclick="this.select()">
-      </div>
+      <div class="form-group"><input type="text" id="input-link-gerado" readonly onclick="this.select()"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-link')">Fechar</button>
         <button type="button" id="btn-copiar-link" class="btn-gold" onclick="copiarLinkGerado()">Copiar Link</button>
@@ -739,7 +597,7 @@
     </div>
   </div>
 
-  <!-- MODAL MÍDIAS -->
+  <!-- MODAL MÍDIAS (FOTOS + VÍDEOS) -->
   <div id="modal-midia" class="modal-backdrop">
     <div class="modal-box media-modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -758,12 +616,15 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX NAVEGÁVEL -->
+  <!-- LIGHTBOX NAVEGÁVEL (FOTOS + VÍDEOS) -->
   <div id="modal-lightbox" class="modal-backdrop" style="z-index:250;" onclick="fecharModal('modal-lightbox')">
     <div class="modal-box" onclick="event.stopPropagation();" style="width:94vw; max-width:1160px; height:88vh; display:flex; flex-direction:column;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px;">
         <h3 id="lightbox-titulo" style="margin:0;">Visualização</h3>
-        <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
+        <div style="display:flex; gap:8px;">
+          <a id="lightbox-drive-link" href="#" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Abrir no Drive</a>
+          <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
+        </div>
       </div>
       <div class="lightbox-stage">
         <button type="button" class="lightbox-nav-btn lightbox-nav-prev" onclick="navegarLightbox(-1)" title="Anterior (←)">‹</button>
@@ -801,14 +662,7 @@
     let capasMateriais = {};
     let todosClientes = [];
     let emailsSelecionados = new Set();
-    let configApp = {
-      AVAILABLE_FOLDER_ID: "",
-      RESERVED_FOLDER_ID: "",
-      SOLD_FOLDER_ID: "",
-      DOWNLOAD_NAME_PATTERN: "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}",
-      DEFAULT_WITH_CAPTION: "true",
-      DEFAULT_WITH_STAMP: "false"
-    };
+    let configApp = { AVAILABLE_FOLDER_ID: "", RESERVED_FOLDER_ID: "", SOLD_FOLDER_ID: "", DOWNLOAD_NAME_PATTERN: "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}", DEFAULT_WITH_CAPTION: "true", DEFAULT_WITH_STAMP: "false" };
     let materialSelecionadoFiltro = "";
     let statusVitrineAtual = "Available";
     let statusListaAtual = "Available";
@@ -823,60 +677,27 @@
 
     let vitrineFotosLista = [];
     let bundlesFotosLista = [];
+    let midiaGaleriaAtual = [];
     let lightboxLista = [];
     let lightboxIdx = -1;
 
-    (function registrarManifestPWA() {
-      const m = { name: "PAZIGRAM Live Inventory", short_name: "PAZIGRAM", start_url: location.href, display: "standalone", background_color: "#1b2856", theme_color: "#1b2856" };
-      const l = document.createElement("link");
-      l.rel = "manifest";
-      l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/json" }));
-      document.head.appendChild(l);
-    })();
-
     const IDB = {
-      open() {
-        return new Promise((res, rej) => {
-          const r = indexedDB.open("pazigram_media_v3", 1);
-          r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("imgs")) r.result.createObjectStore("imgs"); };
-          r.onsuccess = () => res(r.result);
-          r.onerror = () => rej(r.error);
-        });
-      },
-      async set(k, v) {
-        const db = await this.open();
-        return new Promise((res, rej) => { const tx = db.transaction("imgs", "readwrite"); tx.objectStore("imgs").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-      },
-      async getAll() {
-        const db = await this.open();
-        return new Promise((res, rej) => {
-          const tx = db.transaction("imgs", "readonly"); const out = {};
-          const c = tx.objectStore("imgs").openCursor();
-          c.onsuccess = e => { const cur = e.target.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); };
-          c.onerror = () => rej(c.error);
-        });
-      }
+      open() { return new Promise((res, rej) => { const r = indexedDB.open("pazigram_media_v3", 1); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("imgs")) r.result.createObjectStore("imgs"); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+      async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("imgs", "readwrite"); tx.objectStore("imgs").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); },
+      async getAll() { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("imgs", "readonly"); const out = {}; const c = tx.objectStore("imgs").openCursor(); c.onsuccess = e => { const cur = e.target.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); }; c.onerror = () => rej(c.error); }); }
     };
 
     window.onload = async () => {
       try { offlineImagesCache = await IDB.getAll(); } catch (e) {}
       const optCap = document.getElementById("opt-with-caption");
-      if (optCap) optCap.addEventListener("change", () => {
-        document.getElementById("caption-preview-wrap").style.display = optCap.checked ? "block" : "none";
-      });
+      if (optCap) optCap.addEventListener("change", () => { document.getElementById("caption-preview-wrap").style.display = optCap.checked ? "block" : "none"; });
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get("sel")) {
-        selecaoPersonalizadaIds = params.get("sel").split(",").map(s => s.trim()).filter(Boolean);
-      }
+      if (params.get("sel")) selecaoPersonalizadaIds = params.get("sel").split(",").map(s => s.trim()).filter(Boolean);
 
       const salvo = sessionStorage.getItem("pazigram_user");
-      if (params.get("view") === "client" || selecaoPersonalizadaIds) {
-        ativarModoClienteVisualizacao(params);
-      } else if (salvo) {
-        usuarioLogado = JSON.parse(salvo);
-        abrirPainel();
-      }
+      if (params.get("view") === "client" || selecaoPersonalizadaIds) ativarModoClienteVisualizacao(params);
+      else if (salvo) { usuarioLogado = JSON.parse(salvo); abrirPainel(); }
     };
 
     document.addEventListener("keydown", (e) => {
@@ -888,12 +709,28 @@
     });
 
     function abrirLightboxLista(lista, idx) {
-      lightboxLista = (lista || []).filter(x => x && x.src);
-      if (!lightboxLista.length) return toast("Nenhuma foto disponível para ampliar.");
+      lightboxLista = (lista || []).filter(x => x && (x.src || x.videoId));
+      if (!lightboxLista.length) return toast("Nenhuma mídia disponível.");
       lightboxIdx = Math.max(0, Math.min(idx || 0, lightboxLista.length - 1));
       const item = lightboxLista[lightboxIdx];
       document.getElementById("lightbox-titulo").textContent = `${item.titulo} (${lightboxIdx + 1}/${lightboxLista.length})`;
-      document.getElementById("lightbox-corpo").innerHTML = `<img src="${item.src}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
+
+      const driveLink = document.getElementById("lightbox-drive-link");
+      if (item.fileId) {
+        driveLink.href = `https://drive.google.com/file/d/${item.fileId}/view`;
+        driveLink.style.display = "inline-flex";
+      } else {
+        driveLink.style.display = "none";
+      }
+
+      if (item.tipo === "video" && item.videoId) {
+        document.getElementById("lightbox-corpo").innerHTML = `
+          <iframe src="https://drive.google.com/file/d/${item.videoId}/preview"
+            allow="autoplay; fullscreen" allowfullscreen
+            style="width:100%; height:100%; border:0; border-radius:8px; background:#000;"></iframe>`;
+      } else {
+        document.getElementById("lightbox-corpo").innerHTML = `<img src="${item.src}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
+      }
       document.getElementById("lightbox-legenda").textContent = `${item.subtitulo || ""} • ← Anterior / Próximo →`;
       document.getElementById("modal-lightbox").style.display = "flex";
     }
@@ -904,32 +741,24 @@
       abrirLightboxLista(lightboxLista, lightboxIdx);
     }
 
-    function abrirLightboxUnico(src, titulo) {
-      abrirLightboxLista([{ src, titulo: titulo || "Visualização", subtitulo: "" }], 0);
-    }
-
     function toast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = "none", 4200);
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 4200);
     }
-
-    function fecharModal(id) { document.getElementById(id).style.display = "none"; }
+    function fecharModal(id) {
+      if (id === "modal-lightbox") document.getElementById("lightbox-corpo").innerHTML = "";
+      document.getElementById(id).style.display = "none";
+    }
 
     async function chamarAPI(payload) {
       const res = await fetch(API_URL + "?t=" + Date.now(), {
-        method: "POST",
-        mode: "cors",
-        redirect: "follow",
-        cache: "no-store",
+        method: "POST", mode: "cors", redirect: "follow", cache: "no-store",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
       const txt = await res.text();
-      try { return JSON.parse(txt); }
-      catch (e) { throw new Error("Resposta inválida do servidor."); }
+      return JSON.parse(txt);
     }
 
     function ativarModoClienteVisualizacao(params) {
@@ -939,42 +768,21 @@
       document.getElementById("login-screen").style.display = "none";
       document.getElementById("app-screen").style.display = "block";
       document.getElementById("header-usuario").textContent = "Catálogo do Cliente";
-      if (selecaoPersonalizadaIds) {
-        abrirTodosBundles();
-      } else if (params.get("material")) {
-        materialSelecionadoFiltro = params.get("material");
-        mudarAba("estoque");
-        carregarTudoEstoque(false);
-      } else {
-        mudarAba("materiais");
-      }
+      if (selecaoPersonalizadaIds) abrirTodosBundles();
+      else if (params.get("material")) { materialSelecionadoFiltro = params.get("material"); mudarAba("estoque"); carregarTudoEstoque(false); }
+      else mudarAba("materiais");
     }
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("btn-login");
-      const erro = document.getElementById("login-erro");
-      erro.style.display = "none";
-      btn.disabled = true; btn.textContent = "Entrando...";
+      const btn = document.getElementById("btn-login"); const erro = document.getElementById("login-erro");
+      erro.style.display = "none"; btn.disabled = true; btn.textContent = "Entrando...";
       try {
-        const res = await chamarAPI({
-          action: "login",
-          email: document.getElementById("login-email").value.trim(),
-          password: document.getElementById("login-senha").value.trim()
-        });
-        if (res && res.ok && res.user) {
-          usuarioLogado = res.user;
-          sessionStorage.setItem("pazigram_user", JSON.stringify(usuarioLogado));
-          abrirPainel();
-        } else {
-          erro.textContent = (res && res.error) || "E-mail ou senha incorretos.";
-          erro.style.display = "block";
-        }
-      } catch (err) {
-        erro.textContent = err.message; erro.style.display = "block";
-      } finally {
-        btn.disabled = false; btn.textContent = "Entrar no Sistema";
-      }
+        const res = await chamarAPI({ action: "login", email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-senha").value.trim() });
+        if (res && res.ok && res.user) { usuarioLogado = res.user; sessionStorage.setItem("pazigram_user", JSON.stringify(usuarioLogado)); abrirPainel(); }
+        else { erro.textContent = (res && res.error) || "E-mail ou senha incorretos."; erro.style.display = "block"; }
+      } catch (err) { erro.textContent = err.message; erro.style.display = "block"; }
+      finally { btn.disabled = false; btn.textContent = "Entrar no Sistema"; }
     });
 
     function abrirPainel() {
@@ -986,63 +794,35 @@
       mudarAba("materiais");
     }
 
-    function sair() {
-      sessionStorage.removeItem("pazigram_user");
-      usuarioLogado = null;
-      document.body.classList.remove("logged-in");
-      document.getElementById("app-screen").style.display = "none";
-      document.getElementById("login-screen").style.display = "flex";
-    }
+    function sair() { sessionStorage.removeItem("pazigram_user"); usuarioLogado = null; document.body.classList.remove("logged-in"); document.getElementById("app-screen").style.display = "none"; document.getElementById("login-screen").style.display = "flex"; }
 
     function mudarAba(aba) {
       ["materiais", "estoque", "emails", "clientes", "usuarios"].forEach(a => {
-        const v = document.getElementById("view-" + a);
-        const t = document.getElementById("tab-" + a);
+        const v = document.getElementById("view-" + a); const t = document.getElementById("tab-" + a);
         if (v) v.style.display = a === aba ? ((a === "emails" || a === "clientes" || a === "usuarios") ? "grid" : "block") : "none";
         if (t) t.classList.toggle("active", a === aba);
       });
       if (aba === "materiais") carregarTudoEstoque(todosBundles.length > 0);
-      if (aba === "emails") prepararTelaEmails();
-      if (aba === "clientes") carregarClientes();
+      if (aba === "emails") renderizarDestinatariosEmail();
+      if (aba === "clientes") renderizarClientes(todosClientes);
       if (aba === "usuarios") carregarUsuarios();
     }
 
-    function abrirTodosBundles() {
-      materialSelecionadoFiltro = "";
-      statusListaAtual = statusVitrineAtual;
-      atualizarBotoesStatusLista();
-      mudarAba("estoque");
-      carregarTudoEstoque(todosBundles.length > 0);
-    }
-
-    function abrirEstoqueDoMaterial(mat) {
-      materialSelecionadoFiltro = mat;
-      statusListaAtual = statusVitrineAtual;
-      atualizarBotoesStatusLista();
-      mudarAba("estoque");
-      filtrarBundles();
-    }
+    function abrirTodosBundles() { materialSelecionadoFiltro = ""; statusListaAtual = statusVitrineAtual; atualizarBotoesStatusLista(); mudarAba("estoque"); carregarTudoEstoque(todosBundles.length > 0); }
+    function abrirEstoqueDoMaterial(mat) { materialSelecionadoFiltro = mat; statusListaAtual = statusVitrineAtual; atualizarBotoesStatusLista(); mudarAba("estoque"); filtrarBundles(); }
 
     function setFiltroStatusVitrine(st) {
       statusVitrineAtual = st;
       document.getElementById("vitrine-btn-avail").className = st === "Available" ? "btn-seg active-avail" : "btn-seg";
       document.getElementById("vitrine-btn-res").className = st === "Reserved" ? "btn-seg active-res" : "btn-seg";
-      const sb = document.getElementById("vitrine-btn-sold");
-      if (sb) sb.className = st === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
+      const sb = document.getElementById("vitrine-btn-sold"); if (sb) sb.className = st === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
       renderizarVitrineMateriais();
     }
-
-    function setFiltroStatusLista(st) {
-      statusListaAtual = st;
-      atualizarBotoesStatusLista();
-      filtrarBundles();
-    }
-
+    function setFiltroStatusLista(st) { statusListaAtual = st; atualizarBotoesStatusLista(); filtrarBundles(); }
     function atualizarBotoesStatusLista() {
       document.getElementById("lista-btn-avail").className = statusListaAtual === "Available" ? "btn-seg active-avail" : "btn-seg";
       document.getElementById("lista-btn-res").className = statusListaAtual === "Reserved" ? "btn-seg active-res" : "btn-seg";
-      const sb = document.getElementById("lista-btn-sold");
-      if (sb) sb.className = statusListaAtual === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
+      const sb = document.getElementById("lista-btn-sold"); if (sb) sb.className = statusListaAtual === "Sold" ? "btn-seg active-sold staff-only" : "btn-seg staff-only";
       document.getElementById("titulo-lista-bundles").textContent = materialSelecionadoFiltro ? `${materialSelecionadoFiltro} (${statusListaAtual})` : `Bundles (${statusListaAtual})`;
     }
 
@@ -1054,32 +834,18 @@
           todosBundles = (data.bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
           configApp = Object.assign(configApp, data.config || {});
           localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
-          setModoOffline(false);
-          atualizarFiltroCategoriasVitrine();
-          renderizarVitrineMateriais();
-          filtrarBundles();
-          return;
+          setModoOffline(false); atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles(); return;
         }
       } catch (e) {}
-
       const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
       if (raw) {
-        const snap = JSON.parse(raw);
-        todosBundles = snap.bundles || [];
-        capasMateriais = snap.capas || {};
-        configApp = Object.assign(configApp, snap.config || {});
-        setModoOffline(true);
-        atualizarFiltroCategoriasVitrine();
-        renderizarVitrineMateriais();
-        filtrarBundles();
-      } else if (!silencioso) {
-        toast("Não foi possível carregar os dados da planilha.");
-      }
+        const snap = JSON.parse(raw); todosBundles = snap.bundles || []; capasMateriais = snap.capas || {}; configApp = Object.assign(configApp, snap.config || {});
+        setModoOffline(true); atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles();
+      } else if (!silencioso) toast("Não foi possível carregar os dados.");
     }
 
     function setModoOffline(on) {
-      const pill = document.getElementById("live-status-pill");
-      const ban = document.getElementById("offline-banner");
+      const pill = document.getElementById("live-status-pill"); const ban = document.getElementById("offline-banner");
       pill.className = on ? "live-pill offline-mode" : "live-pill";
       pill.innerHTML = `<span class="live-dot"></span> ${on ? "Offline" : "Ao Vivo"}`;
       ban.style.display = on ? "flex" : "none";
@@ -1091,57 +857,44 @@
         const res = await chamarAPI({ action: "syncDrive" });
         if (res && res.ok) {
           todosBundles = (res.bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
-          atualizarFiltroCategoriasVitrine();
-          renderizarVitrineMateriais();
-          filtrarBundles();
+          atualizarFiltroCategoriasVitrine(); renderizarVitrineMateriais(); filtrarBundles();
           toast(`Sincronizado! Novas: ${res.result?.created || 0} | Atualizadas: ${res.result?.updated || 0}`);
-        } else {
-          toast((res && res.error) || "Verifique as pastas em ⚙ Configuração.");
         }
-      } catch (err) { toast("Erro ao sincronizar: " + err.message); }
+      } catch (err) { toast("Erro: " + err.message); }
     }
 
     async function sincronizarParaOffline() {
-      toast("Salvando dados e fotos para uso offline...");
+      toast("Salvando dados e capas offline...");
       localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
       const ids = [...new Set(todosBundles.map(b => b.FotoPrincipalId || "").filter(Boolean))];
-      let ok = 0;
       for (const fid of ids) {
         if (!offlineImagesCache[fid]) {
           try {
-            const res = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fid)}`)).json();
-            if (res && res.ok && res.base64) {
-              const url = `data:${res.mimeType || "image/jpeg"};base64,${res.base64}`;
-              offlineImagesCache[fid] = url;
-              await IDB.set(fid, url);
-            }
+            const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fid)}`)).json();
+            if (r && r.ok && r.base64) { const url = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`; offlineImagesCache[fid] = url; await IDB.set(fid, url); }
           } catch (e) {}
         }
-        ok++;
       }
-      toast(`✓ Offline pronto! ${ok} foto(s) verificada(s).`);
+      toast("✓ Offline pronto!");
     }
 
     function atualizarFiltroCategoriasVitrine() {
       const sel = document.getElementById("filtro-cat-vitrine");
-      const cats = [...new Set(todosBundles.map(b => String(b.Categoria || b.categoria || "").trim()).filter(Boolean))].sort();
+      const cats = [...new Set(todosBundles.map(b => String(b.Categoria || "").trim()).filter(Boolean))].sort();
       sel.innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
     function renderizarVitrineMateriais() {
       const busca = (document.getElementById("busca-material").value || "").toLowerCase();
       const catF = (document.getElementById("filtro-cat-vitrine").value || "").toLowerCase();
-      const mapa = {};
-      let totAv = 0, totRes = 0;
+      const mapa = {}; let totAv = 0, totRes = 0;
 
       todosBundles.forEach(b => {
-        const mat = String(b.Material || b.material || "A Classificar").trim() || "A Classificar";
-        const cat = String(b.Categoria || b.categoria || "Natural Stone").trim();
-        const st = String(b.Status || b.status || "Available");
+        const mat = String(b.Material || "A Classificar").trim() || "A Classificar";
+        const cat = String(b.Categoria || "Natural Stone").trim();
+        const st = String(b.Status || "Available");
         if (!mapa[mat]) mapa[mat] = { material: mat, categoria: cat, avail: 0, res: 0, sold: 0, fotoId: b.FotoPrincipalId || "" };
-        if (st === "Reserved") { mapa[mat].res++; totRes++; }
-        else if (st === "Sold") { mapa[mat].sold++; }
-        else { mapa[mat].avail++; totAv++; }
+        if (st === "Reserved") { mapa[mat].res++; totRes++; } else if (st === "Sold") { mapa[mat].sold++; } else { mapa[mat].avail++; totAv++; }
       });
 
       document.getElementById("kpi-mat-count").textContent = Object.keys(mapa).length;
@@ -1150,9 +903,7 @@
 
       const lista = Object.values(mapa).filter(m => {
         const tem = statusVitrineAtual === "Available" ? m.avail > 0 : (statusVitrineAtual === "Reserved" ? m.res > 0 : m.sold > 0);
-        const matchT = m.material.toLowerCase().includes(busca) || m.categoria.toLowerCase().includes(busca);
-        const matchC = !catF || m.categoria.toLowerCase() === catF;
-        return tem && matchT && matchC;
+        return tem && (m.material.toLowerCase().includes(busca) || m.categoria.toLowerCase().includes(busca)) && (!catF || m.categoria.toLowerCase() === catF);
       }).sort((a, b) => a.material.localeCompare(b.material));
 
       const box = document.getElementById("vitrine-container");
@@ -1162,10 +913,9 @@
       box.innerHTML = `<div class="mat-grid">` + lista.map(m => {
         const foto = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w1200`) : "");
         const qtd = statusVitrineAtual === "Available" ? m.avail : (statusVitrineAtual === "Reserved" ? m.res : m.sold);
-        const matEsc = m.material.replace(/'/g, "\\'");
-        const catEsc = m.categoria.replace(/'/g, "\\'");
+        const matEsc = m.material.replace(/'/g, "\\'"); const catEsc = m.categoria.replace(/'/g, "\\'");
         const fotoIdx = vitrineFotosLista.length;
-        vitrineFotosLista.push({ src: foto, titulo: m.material, subtitulo: m.categoria });
+        vitrineFotosLista.push({ tipo: "image", src: foto, fileId: m.fotoId || "", titulo: m.material, subtitulo: m.categoria });
 
         return `
           <div class="mat-card">
@@ -1190,12 +940,12 @@
       }).join("") + `</div>`;
     }
 
-    function chaveItem(b) { return String(b.ID || b.id || b.rowNumber || ""); }
+    function chaveItem(b) { return String(b.ID || b.rowNumber || ""); }
     function getFotoItem(b) {
       const fid = b.FotoPrincipalId || "";
       if (fid && offlineImagesCache[fid]) return offlineImagesCache[fid];
       if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`;
-      return capasMateriais[b.Material || b.material] || "";
+      return capasMateriais[b.Material] || "";
     }
 
     function filtrarBundles() {
@@ -1203,16 +953,12 @@
       const esp = (document.getElementById("filtro-espessura").value || "").toLowerCase();
       const lista = todosBundles.filter(b => {
         if (selecaoPersonalizadaIds && !selecaoPersonalizadaIds.includes(chaveItem(b))) return false;
-        const st = b.Status || b.status || "Available";
+        const st = b.Status || "Available";
         if (!selecaoPersonalizadaIds && st !== statusListaAtual) return false;
-        const mat = b.Material || b.material || "A Classificar";
+        const mat = b.Material || "A Classificar";
         if (materialSelecionadoFiltro && mat.toLowerCase() !== materialSelecionadoFiltro.toLowerCase()) return false;
-        const e = String(b.Espessura || b.espessura || "").toLowerCase();
-        if (esp && !e.includes(esp)) return false;
-        if (busca) {
-          const hay = `${mat} ${b.Bloco||""} ${b.Bundle||""} ${b.Chapa||""} ${b.Cliente||""}`.toLowerCase();
-          if (!hay.includes(busca)) return false;
-        }
+        if (esp && !String(b.Espessura || "").toLowerCase().includes(esp)) return false;
+        if (busca && !`${mat} ${b.Bloco||""} ${b.Bundle||""} ${b.Chapa||""} ${b.Cliente||""}`.toLowerCase().includes(busca)) return false;
         return true;
       });
       renderizarBundlesPorBloco(lista);
@@ -1224,16 +970,11 @@
       const usarMetros = document.getElementById("chk-converter-metros").checked;
 
       const porBloco = {};
-      lista.forEach(b => {
-        const bl = String(b.Bloco || b.bloco || "Sem Bloco").trim();
-        if (!porBloco[bl]) porBloco[bl] = [];
-        porBloco[bl].push(b);
-      });
+      lista.forEach(b => { const bl = String(b.Bloco || "Sem Bloco").trim(); (porBloco[bl] = porBloco[bl] || []).push(b); });
 
       bundlesFotosLista = [];
       box.innerHTML = Object.keys(porBloco).sort().map(bl => {
-        const itens = porBloco[bl];
-        const blEsc = bl.replace(/'/g, "\\'");
+        const itens = porBloco[bl]; const blEsc = bl.replace(/'/g, "\\'");
         return `
           <div class="block-group">
             <div class="block-group-head">
@@ -1242,31 +983,24 @@
             </div>
             <div class="visual-cards-grid">
               ${itens.map(b => {
-                const k = chaveItem(b);
-                const kEsc = k.replace(/'/g, "\\'");
+                const k = chaveItem(b); const kEsc = k.replace(/'/g, "\\'");
                 const checked = selecaoLoteKeys.has(k) ? "checked" : "";
-                const foto = getFotoItem(b);
-                const st = b.Status || b.status || "Available";
+                const foto = getFotoItem(b); const st = b.Status || "Available";
+                const vids = (b.VideoIds || "").split(",").map(s => s.trim()).filter(Boolean);
                 const c = parseFloat(String(b.Comprimento || "").replace(",", "."));
                 const a = parseFloat(String(b.Altura || "").replace(",", "."));
                 const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)} × ${(a/100).toFixed(2)} m` : `${c} × ${a} cm`) : "Medida sob consulta";
                 const price = b.Preco ? `US$ ${b.Preco}` : "Sob consulta";
                 const fIdx = bundlesFotosLista.length;
-                bundlesFotosLista.push({
-                  src: foto,
-                  titulo: `${b.Material || "Material"} — Block ${bl} ${b.Chapa ? "Slab " + b.Chapa : ""}`,
-                  subtitulo: `${b.Bundle ? "Bundle " + b.Bundle + " • " : ""}${med}`
-                });
+                bundlesFotosLista.push({ tipo: "image", src: foto, fileId: b.FotoPrincipalId || "", titulo: `${b.Material || "Material"} — Block ${bl} ${b.Chapa ? "Slab " + b.Chapa : ""}`, subtitulo: `${b.Bundle ? "Bundle " + b.Bundle + " • " : ""}${med}` });
 
                 return `
                   <div class="bundle-visual-card ${checked ? "selected" : ""}">
                     <div class="bundle-visual-photo" onclick="abrirLightboxLista(bundlesFotosLista, ${fIdx})">
                       ${foto ? `<img src="${foto}" alt="">` : `<div class="mat-placeholder"><span>📷</span><span>Sem foto</span></div>`}
-                      <label class="bundle-visual-check" onclick="event.stopPropagation();">
-                        <input type="checkbox" ${checked} onchange="toggleLote('${kEsc}', this.checked)">
-                        <span>Sel.</span>
-                      </label>
+                      <label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} onchange="toggleLote('${kEsc}', this.checked)"><span>Sel.</span></label>
                       <span class="status-pill-card st-${st}">${st}</span>
+                      ${vids.length ? `<span class="video-pill-card">▶ ${vids.length} vídeo(s)</span>` : ""}
                     </div>
                     <div class="bundle-visual-body">
                       <div class="bundle-visual-top">
@@ -1277,7 +1011,7 @@
                       <div class="bundle-visual-meta">${med}</div>
                       ${b.Cliente ? `<div class="bundle-visual-slabs">Cliente: ${b.Cliente}</div>` : ""}
                       <div class="bundle-visual-actions">
-                        <button class="btn-mat btn-sm" onclick="abrirModalMidia('${kEsc}')">📷 Mídia</button>
+                        <button class="btn-mat btn-sm" onclick="abrirModalMidia('${kEsc}')">📷 Mídia${vids.length ? " (▶)" : ""}</button>
                         <button class="btn-wa btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'whatsapp')">📲</button>
                         <button class="btn-outline btn-sm" onclick="abrirModalDownloadShare([buscarPorChave('${kEsc}')], 'download')">⬇</button>
                         <button class="btn-outline btn-sm" onclick="toggleCarrinho('${kEsc}')">${bundlesCarrinhoOferta.has(k) ? "✔" : "+🛒"}</button>
@@ -1289,8 +1023,54 @@
             </div>
           </div>`;
       }).join("");
-      atualizarBarraLote();
-      atualizarBadgeCarrinho();
+      atualizarBarraLote(); atualizarBadgeCarrinho();
+    }
+
+    function abrirModalMidia(chave) {
+      const b = buscarPorChave(chave); if (!b) return;
+      document.getElementById("midia-titulo").textContent = `${b.Material || "A Classificar"} — Block ${b.Bloco || "-"} ${b.Chapa ? "Slab " + b.Chapa : ""}`;
+      midiaGaleriaAtual = [];
+
+      const addFoto = (fid, label) => {
+        if (!fid) return;
+        const src = offlineImagesCache[fid] || `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`;
+        midiaGaleriaAtual.push({ tipo: "image", src, fileId: fid, titulo: `${b.Material || "Material"} — ${label}`, subtitulo: `Block ${b.Bloco || "-"}` });
+      };
+
+      addFoto(b.FotoPrincipalId, "Foto Principal");
+      (b.CloseIds || "").split(",").map(s => s.trim()).filter(Boolean).forEach((fid, i) => addFoto(fid, `Close ${i + 1}`));
+      (b.BacklightIds || "").split(",").map(s => s.trim()).filter(Boolean).forEach((fid, i) => addFoto(fid, `Backlight ${i + 1}`));
+      (b.VideoIds || "").split(",").map(s => s.trim()).filter(Boolean).forEach((fid, i) => {
+        midiaGaleriaAtual.push({ tipo: "video", videoId: fid, fileId: fid, titulo: `${b.Material || "Material"} — Vídeo ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
+      });
+
+      document.getElementById("midia-lista-container").innerHTML = midiaGaleriaAtual.length
+        ? `<div class="media-grid">` + midiaGaleriaAtual.map((g, i) => {
+            if (g.tipo === "video") {
+              return `
+                <div class="media-card">
+                  <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">
+                    <iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>
+                  </div>
+                  <div class="media-name">${g.titulo}</div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">▶ Tela cheia</button>
+                    <a href="https://drive.google.com/file/d/${g.videoId}/view" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>
+                  </div>
+                </div>`;
+            }
+            return `
+              <div class="media-card">
+                <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})"><img src="${g.src}"></div>
+                <div class="media-name">${g.titulo}</div>
+                <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">🔍 Ampliar</button>
+              </div>`;
+          }).join("") + `</div>`
+        : `<p class="loading">Sem mídia vinculada.</p>`;
+
+      document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "whatsapp"); };
+      document.getElementById("btn-midia-dl").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "download"); };
+      document.getElementById("modal-midia").style.display = "flex";
     }
 
     function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === k); }
@@ -1303,458 +1083,93 @@
     }
     function limparSelecaoLote() { selecaoLoteKeys.clear(); filtrarBundles(); }
     function obterItensLote() { return [...selecaoLoteKeys].map(buscarPorChave).filter(Boolean); }
-    function atualizarBarraLote() {
-      document.getElementById("batch-count").textContent = selecaoLoteKeys.size;
-      document.getElementById("batch-bar").style.display = selecaoLoteKeys.size > 0 ? "flex" : "none";
-    }
+    function atualizarBarraLote() { document.getElementById("batch-count").textContent = selecaoLoteKeys.size; document.getElementById("batch-bar").style.display = selecaoLoteKeys.size > 0 ? "flex" : "none"; }
 
-    function abrirModalLoteStatus(status) {
-      pendingLoteStatus = status;
-      document.getElementById("lote-status-titulo").textContent = status === "Reserved" ? "🔒 Reservar em Lote" : (status === "Sold" ? "✔ Marcar como Vendido em Lote" : "🔓 Liberar em Lote");
-      document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns) selecionado(s). Os arquivos no Drive serão movidos para ${status}.`;
-      document.getElementById("lote-cliente-wrap").style.display = status === "Available" ? "none" : "block";
-      document.getElementById("modal-lote-status").style.display = "flex";
-    }
-
+    function abrirModalLoteStatus(status) { pendingLoteStatus = status; document.getElementById("lote-status-titulo").textContent = status === "Reserved" ? "🔒 Reservar em Lote" : (status === "Sold" ? "✔ Marcar como Vendido em Lote" : "🔓 Liberar em Lote"); document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns) selecionado(s).`; document.getElementById("lote-cliente-wrap").style.display = status === "Available" ? "none" : "block"; document.getElementById("modal-lote-status").style.display = "flex"; }
     async function confirmarLoteStatus() {
-      const itens = obterItensLote();
-      const cli = document.getElementById("lote-cliente-nome").value.trim();
-      fecharModal("modal-lote-status");
-      toast("Atualizando status e movendo pastas no Drive...");
-      try {
-        const res = await chamarAPI({ action: "batchStatus", ids: itens.map(b => b.ID), status: pendingLoteStatus, cliente: cli });
-        if (res && res.ok) {
-          todosBundles = res.bundles || todosBundles;
-          selecaoLoteKeys.clear();
-          renderizarVitrineMateriais();
-          filtrarBundles();
-          toast("✓ Concluído! Pastas atualizadas.");
-        }
-      } catch (err) { toast("Erro: " + err.message); }
+      const itens = obterItensLote(); const cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status");
+      const res = await chamarAPI({ action: "batchStatus", ids: itens.map(b => b.ID), status: pendingLoteStatus, cliente: cli });
+      if (res && res.ok) { todosBundles = res.bundles || todosBundles; selecaoLoteKeys.clear(); renderizarVitrineMateriais(); filtrarBundles(); toast("✓ Concluído!"); }
     }
 
     let blocoAvgAtual = "";
-    function abrirModalMedidaMedia(bloco) {
-      blocoAvgAtual = bloco;
-      document.getElementById("avg-bloco-nome").textContent = bloco;
-      document.getElementById("avg-comp").value = "";
-      document.getElementById("avg-alt").value = "";
-      document.getElementById("avg-overwrite").checked = false;
-      document.getElementById("modal-medida-media").style.display = "flex";
-    }
+    function abrirModalMedidaMedia(bloco) { blocoAvgAtual = bloco; document.getElementById("avg-bloco-nome").textContent = bloco; document.getElementById("modal-medida-media").style.display = "flex"; }
     async function aplicarMedidaMediaBloco() {
-      try {
-        const res = await chamarAPI({
-          action: "applyBlockAverage",
-          bloco: blocoAvgAtual,
-          comprimento: document.getElementById("avg-comp").value,
-          altura: document.getElementById("avg-alt").value,
-          overwriteAll: document.getElementById("avg-overwrite").checked
-        });
-        if (res && res.ok) {
-          todosBundles = res.bundles || todosBundles;
-          fecharModal("modal-medida-media");
-          filtrarBundles();
-          toast("✓ Medida média aplicada ao bloco!");
-        }
-      } catch (err) { toast("Erro: " + err.message); }
+      const res = await chamarAPI({ action: "applyBlockAverage", bloco: blocoAvgAtual, comprimento: document.getElementById("avg-comp").value, altura: document.getElementById("avg-alt").value, overwriteAll: document.getElementById("avg-overwrite").checked });
+      if (res && res.ok) { todosBundles = res.bundles || todosBundles; fecharModal("modal-medida-media"); filtrarBundles(); toast("✓ Medida aplicada!"); }
     }
 
-    function montarNomeDownload(b) {
-      let tpl = configApp.DOWNLOAD_NAME_PATTERN || "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}";
-      const map = {
-        "{material}": b.Material && b.Material !== "A Classificar" ? b.Material : "",
-        "{espessura}": b.Espessura || "",
-        "{bloco}": b.Bloco || "",
-        "{bundle}": b.Bundle || "",
-        "{chapa}": b.Chapa || "",
-        "{tipo}": ""
-      };
-      Object.keys(map).forEach(k => {
-        if (!map[k]) tpl = tpl.replace(new RegExp(`\\s*[-|·]?\\s*(?:Block|Bloco|Bundle|Slab|Chapa)?\\s*${k.replace(/[{}]/g, "\\$&")}`, "gi"), "");
-        else tpl = tpl.replace(new RegExp(k.replace(/[{}]/g, "\\$&"), "gi"), map[k]);
-      });
-      return tpl.replace(/\s*-\s*-\s*/g, " - ").replace(/^[\s\-]+|[\s\-]+$/g, "").replace(/[\\/:*?"<>|]/g, "").trim() || ("PAZIGRAM_" + (b.Bloco || "Item"));
-    }
-
-    function montarLegenda(items) {
-      return items.map(b => [
-        `*${b.Material || "Material"}* ${b.Espessura || ""}`.trim(),
-        b.Bloco ? `Block: ${b.Bloco}` : "",
-        b.Bundle ? `Bundle: ${b.Bundle}` : "",
-        b.Chapa ? `Slab: ${b.Chapa}` : "",
-        (b.Comprimento && b.Altura) ? `Size: ${b.Comprimento} x ${b.Altura} cm` : ""
-      ].filter(Boolean).join(" | ")).join("\n");
-    }
+    function montarNomeDownload(b) { return `${b.Material || "Material"} ${b.Espessura || ""} - Block ${b.Bloco || ""}`.replace(/[\\/:*?"<>|]/g, "").trim(); }
+    function montarLegenda(items) { return items.map(b => `*${b.Material || "Material"}* ${b.Espessura || ""} | Block: ${b.Bloco || "-"} ${b.Chapa ? "| Slab: " + b.Chapa : ""}`).join("\n"); }
 
     function abrirModalDownloadShare(items, modo) {
-      shareItensAtuais = (items || []).filter(Boolean);
-      if (!shareItensAtuais.length) return;
+      shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return;
       document.getElementById("share-title").textContent = modo === "whatsapp" ? "📲 Enviar para WhatsApp" : "⬇ Baixar Renomeado";
-      document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns). Escolha com ou sem legenda e com ou sem carimbo:`;
-      const defCap = configApp.DEFAULT_WITH_CAPTION !== "false";
-      const defStamp = configApp.DEFAULT_WITH_STAMP === "true";
-      document.getElementById("opt-with-caption").checked = defCap;
-      document.getElementById("opt-with-stamp").checked = defStamp;
+      document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
       document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
-      document.getElementById("caption-preview-wrap").style.display = defCap ? "block" : "none";
       document.getElementById("modal-share").style.display = "flex";
     }
 
     async function executarDownloadOuShare(modo) {
-      const comLegenda = document.getElementById("opt-with-caption").checked;
-      const comCarimbo = document.getElementById("opt-with-stamp").checked;
-      const legenda = comLegenda ? document.getElementById("caption-preview").value.trim() : "";
+      const comLegenda = document.getElementById("opt-with-caption").checked; const legenda = comLegenda ? document.getElementById("caption-preview").value.trim() : "";
       fecharModal("modal-share");
-      toast("Preparando arquivo(s)...");
-
-      const files = [];
-      for (const b of shareItensAtuais) {
-        const fid = b.FotoPrincipalId || "";
-        const nomeLimpo = montarNomeDownload(b);
-        let dataUrl = offlineImagesCache[fid] || "";
-        if (!dataUrl && fid) {
-          try {
-            const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fid)}`)).json();
-            if (r && r.ok && r.base64) dataUrl = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`;
-          } catch (e) {}
+      if (comLegenda && legenda && navigator.clipboard) { try { await navigator.clipboard.writeText(legenda); } catch (e) {} }
+      if (modo === "whatsapp") window.open(comLegenda && legenda ? `https://wa.me/?text=${encodeURIComponent(legenda)}` : "https://web.whatsapp.com/", "_blank");
+      else {
+        for (const b of shareItensAtuais) {
+          const fid = b.FotoPrincipalId || ""; if (!fid) continue;
+          const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fid)}`)).json();
+          if (r && r.ok && r.base64) { const a = document.createElement("a"); a.href = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`; a.download = montarNomeDownload(b) + ".jpg"; a.click(); }
         }
-        if (!dataUrl) continue;
-        const blob = await aplicarCarimboSeNecessario(dataUrl, nomeLimpo, comCarimbo);
-        files.push(new File([blob], nomeLimpo + ".jpg", { type: "image/jpeg" }));
-      }
-
-      if (comLegenda && legenda && navigator.clipboard) {
-        try { await navigator.clipboard.writeText(legenda); } catch (e) {}
-      }
-
-      if (modo === "whatsapp" && files.length && navigator.canShare && navigator.canShare({ files })) {
-        try {
-          const payload = { files };
-          if (comLegenda && legenda) payload.text = legenda;
-          await navigator.share(payload);
-          return;
-        } catch (e) { if (e.name === "AbortError") return; }
-      }
-
-      files.forEach(f => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(f);
-        a.download = f.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      });
-
-      if (modo === "whatsapp") {
-        window.open(comLegenda && legenda ? `https://wa.me/?text=${encodeURIComponent(legenda)}` : "https://web.whatsapp.com/", "_blank");
-        toast(comLegenda ? "Baixado renomeado + legenda copiada!" : "Baixado renomeado sem legenda!");
-      } else {
-        toast(comLegenda ? "Download concluído + legenda copiada!" : "Download concluído (sem legenda)!");
       }
     }
 
-    async function aplicarCarimboSeNecessario(dataUrl, texto, aplicar) {
-      const blob = await (await fetch(dataUrl)).blob();
-      if (!aplicar) return blob;
-      return new Promise(res => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-          const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
-          const bh = Math.max(44, Math.round(img.height * 0.065));
-          ctx.fillStyle = "rgba(27,40,86,0.82)"; ctx.fillRect(0, img.height - bh, img.width, bh);
-          ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(18, Math.round(bh * 0.46))}px sans-serif`;
-          ctx.textBaseline = "middle"; ctx.fillText(texto, 16, img.height - bh / 2);
-          c.toBlob(b => res(b), "image/jpeg", 0.92);
-        };
-        img.src = dataUrl;
-      });
-    }
-
-    function abrirModalMidia(chave) {
-      const b = buscarPorChave(chave);
-      if (!b) return;
-      document.getElementById("midia-titulo").textContent = `${b.Material || "A Classificar"} — Block ${b.Bloco || "-"} ${b.Chapa ? "Slab " + b.Chapa : ""}`;
-      const galeria = [];
-      const foto = getFotoItem(b);
-      if (foto) galeria.push({ src: foto, titulo: `${b.Material || "Material"} — Principal`, subtitulo: `Block ${b.Bloco || "-"}` });
-      (b.CloseIds || "").split(",").filter(Boolean).forEach((fid, i) => {
-        galeria.push({ src: offlineImagesCache[fid] || `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, titulo: `Close ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
-      });
-      (b.BacklightIds || "").split(",").filter(Boolean).forEach((fid, i) => {
-        galeria.push({ src: offlineImagesCache[fid] || `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, titulo: `Backlight ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
-      });
-
-      document.getElementById("midia-lista-container").innerHTML = galeria.length
-        ? `<div class="media-grid">${galeria.map((g, i) => `<div class="media-card"><div class="media-preview-box" onclick='abrirLightboxLista(${JSON.stringify(galeria)}, ${i})'><img src="${g.src}"></div><div class="media-name">${g.titulo}</div></div>`).join("")}</div>`
-        : `<p class="loading">Sem mídia vinculada.</p>`;
-      document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "whatsapp"); };
-      document.getElementById("btn-midia-dl").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "download"); };
-      document.getElementById("modal-midia").style.display = "flex";
-    }
-
-    function toggleCarrinho(k) {
-      if (bundlesCarrinhoOferta.has(k)) bundlesCarrinhoOferta.delete(k);
-      else { const b = buscarPorChave(k); if (b) bundlesCarrinhoOferta.set(k, b); }
-      atualizarBadgeCarrinho();
-      filtrarBundles();
-    }
-    function adicionarLoteAoCarrinho() {
-      obterItensLote().forEach(b => bundlesCarrinhoOferta.set(chaveItem(b), b));
-      selecaoLoteKeys.clear();
-      atualizarBadgeCarrinho();
-      filtrarBundles();
-      toast("Itens adicionados ao carrinho!");
-    }
+    function toggleCarrinho(k) { if (bundlesCarrinhoOferta.has(k)) bundlesCarrinhoOferta.delete(k); else { const b = buscarPorChave(k); if (b) bundlesCarrinhoOferta.set(k, b); } atualizarBadgeCarrinho(); filtrarBundles(); }
+    function adicionarLoteAoCarrinho() { obterItensLote().forEach(b => bundlesCarrinhoOferta.set(chaveItem(b), b)); selecaoLoteKeys.clear(); atualizarBadgeCarrinho(); filtrarBundles(); toast("Adicionado ao carrinho!"); }
     function limparCarrinhoOferta() { bundlesCarrinhoOferta.clear(); atualizarBadgeCarrinho(); fecharModal("modal-carrinho-oferta"); filtrarBundles(); }
-    function atualizarBadgeCarrinho() {
-      document.getElementById("cart-badge-count").textContent = bundlesCarrinhoOferta.size;
-      document.getElementById("carrinho-qtd-bundles").textContent = bundlesCarrinhoOferta.size;
-    }
+    function atualizarBadgeCarrinho() { document.getElementById("cart-badge-count").textContent = bundlesCarrinhoOferta.size; document.getElementById("carrinho-qtd-bundles").textContent = bundlesCarrinhoOferta.size; }
     function abrirModalCarrinhoOferta() {
-      const box = document.getElementById("carrinho-bundles-lista");
-      box.innerHTML = bundlesCarrinhoOferta.size
-        ? [...bundlesCarrinhoOferta.entries()].map(([k, b]) => `<div class="dest-row"><span><strong>${b.Material || "Item"}</strong> • Block ${b.Bloco || "-"} ${b.Chapa ? "• Slab " + b.Chapa : ""}</span><button class="btn-danger btn-sm" onclick="toggleCarrinho('${k.replace(/'/g, "\\'")}');abrirModalCarrinhoOferta()">✕</button></div>`).join("")
+      document.getElementById("carrinho-bundles-lista").innerHTML = bundlesCarrinhoOferta.size
+        ? [...bundlesCarrinhoOferta.entries()].map(([k, b]) => `<div class="dest-row"><span><strong>${b.Material || "Item"}</strong> • Block ${b.Bloco || "-"}</span><button class="btn-danger btn-sm" onclick="toggleCarrinho('${k.replace(/'/g, "\\'")}');abrirModalCarrinhoOferta()">✕</button></div>`).join("")
         : '<div class="loading">Carrinho vazio.</div>';
       document.getElementById("modal-carrinho-oferta").style.display = "flex";
     }
-    function gerarLinkSelecaoPersonalizada() {
-      if (!bundlesCarrinhoOferta.size) return toast("Adicione itens ao carrinho primeiro.");
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.searchParams.set("view", "client");
-      url.searchParams.set("sel", [...bundlesCarrinhoOferta.keys()].join(","));
-      document.getElementById("modal-link-titulo").textContent = "🔗 Link de Seleção Personalizada";
-      document.getElementById("input-link-gerado").value = url.toString();
-      fecharModal("modal-carrinho-oferta");
-      document.getElementById("modal-link").style.display = "flex";
-    }
-    function gerarLinkPortal(mat, st) {
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.searchParams.set("view", "client");
-      if (mat) url.searchParams.set("material", mat);
-      if (st) url.searchParams.set("status", st);
-      document.getElementById("modal-link-titulo").textContent = "🔗 Link Público do Cliente";
-      document.getElementById("input-link-gerado").value = url.toString();
-      document.getElementById("modal-link").style.display = "flex";
-    }
-    async function copiarLinkGerado() {
-      const inp = document.getElementById("input-link-gerado"); inp.select();
-      try { await navigator.clipboard.writeText(inp.value); } catch (e) { document.execCommand("copy"); }
-      document.getElementById("btn-copiar-link").textContent = "✓ Copiado!";
-    }
-    async function avancarParaSelecaoClientesOferta() {
-      if (!bundlesCarrinhoOferta.size) return toast("Selecione ao menos um item.");
-      fecharModal("modal-carrinho-oferta");
-      if (modoClientePublico) {
-        const nome = prompt("Seu nome / empresa para solicitar reserva:");
-        if (nome) {
-          await chamarAPI({ action: "clientRequest", cliente: nome, contato: "", itens: [...bundlesCarrinhoOferta.values()].map(b => `${b.Material} Block ${b.Bloco} Slab ${b.Chapa}`), obs: "" });
-          toast("✓ Solicitação enviada!");
-        }
-        return;
-      }
-      mudarAba("emails");
-      document.getElementById("email-corpo").value = "Hello {contato},\n\n" + montarLegenda([...bundlesCarrinhoOferta.values()]);
-    }
+    function gerarLinkSelecaoPersonalizada() { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view", "client"); url.searchParams.set("sel", [...bundlesCarrinhoOferta.keys()].join(",")); document.getElementById("input-link-gerado").value = url.toString(); fecharModal("modal-carrinho-oferta"); document.getElementById("modal-link").style.display = "flex"; }
+    function gerarLinkPortal(mat, st) { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view", "client"); if (mat) url.searchParams.set("material", mat); if (st) url.searchParams.set("status", st); document.getElementById("input-link-gerado").value = url.toString(); document.getElementById("modal-link").style.display = "flex"; }
+    async function copiarLinkGerado() { const inp = document.getElementById("input-link-gerado"); inp.select(); try { await navigator.clipboard.writeText(inp.value); } catch (e) {} document.getElementById("btn-copiar-link").textContent = "✓ Copiado!"; }
+    async function avancarParaSelecaoClientesOferta() { fecharModal("modal-carrinho-oferta"); mudarAba("emails"); document.getElementById("email-corpo").value = "Hello {contato},\n\n" + montarLegenda([...bundlesCarrinhoOferta.values()]); }
 
-    function abrirModalConfig() {
-      document.getElementById("cfg-pasta-disp").value = configApp.AVAILABLE_FOLDER_ID || "";
-      document.getElementById("cfg-pasta-res").value = configApp.RESERVED_FOLDER_ID || "";
-      document.getElementById("cfg-pasta-sold").value = configApp.SOLD_FOLDER_ID || "";
-      document.getElementById("cfg-nome-padrao").value = configApp.DOWNLOAD_NAME_PATTERN || "";
-      document.getElementById("cfg-def-caption").checked = configApp.DEFAULT_WITH_CAPTION !== "false";
-      document.getElementById("cfg-def-stamp").checked = configApp.DEFAULT_WITH_STAMP === "true";
-      document.getElementById("modal-config").style.display = "flex";
-    }
-    async function salvarConfigCompleta() {
-      configApp.AVAILABLE_FOLDER_ID = document.getElementById("cfg-pasta-disp").value.trim();
-      configApp.RESERVED_FOLDER_ID = document.getElementById("cfg-pasta-res").value.trim();
-      configApp.SOLD_FOLDER_ID = document.getElementById("cfg-pasta-sold").value.trim();
-      configApp.DOWNLOAD_NAME_PATTERN = document.getElementById("cfg-nome-padrao").value.trim();
-      configApp.DEFAULT_WITH_CAPTION = String(document.getElementById("cfg-def-caption").checked);
-      configApp.DEFAULT_WITH_STAMP = String(document.getElementById("cfg-def-stamp").checked);
-      try {
-        const res = await chamarAPI({ action: "saveConfig", config: configApp });
-        if (res && res.ok) configApp = Object.assign(configApp, res.config || {});
-        fecharModal("modal-config");
-        toast("✓ Configurações salvas!");
-      } catch (e) { toast("Erro ao salvar config."); }
-    }
+    function abrirModalConfig() { document.getElementById("cfg-pasta-disp").value = configApp.AVAILABLE_FOLDER_ID || ""; document.getElementById("cfg-pasta-res").value = configApp.RESERVED_FOLDER_ID || ""; document.getElementById("cfg-pasta-sold").value = configApp.SOLD_FOLDER_ID || ""; document.getElementById("cfg-nome-padrao").value = configApp.DOWNLOAD_NAME_PATTERN || ""; document.getElementById("cfg-def-caption").checked = configApp.DEFAULT_WITH_CAPTION !== "false"; document.getElementById("cfg-def-stamp").checked = configApp.DEFAULT_WITH_STAMP === "true"; document.getElementById("modal-config").style.display = "flex"; }
+    async function salvarConfigCompleta() { configApp.AVAILABLE_FOLDER_ID = document.getElementById("cfg-pasta-disp").value.trim(); configApp.RESERVED_FOLDER_ID = document.getElementById("cfg-pasta-res").value.trim(); configApp.SOLD_FOLDER_ID = document.getElementById("cfg-pasta-sold").value.trim(); configApp.DOWNLOAD_NAME_PATTERN = document.getElementById("cfg-nome-padrao").value.trim(); configApp.DEFAULT_WITH_CAPTION = String(document.getElementById("cfg-def-caption").checked); configApp.DEFAULT_WITH_STAMP = String(document.getElementById("cfg-def-stamp").checked); await chamarAPI({ action: "saveConfig", config: configApp }); fecharModal("modal-config"); toast("✓ Salvo!"); }
 
-    function recalcularCamposAutomaticosForm() {
-      const c = parseFloat(document.getElementById("b-comprimento").value);
-      const a = parseFloat(document.getElementById("b-altura").value);
-      const p = parseFloat(document.getElementById("b-price-sqft").value);
-      if (!isNaN(p)) document.getElementById("b-price-m2").value = (p * 10.7639).toFixed(2);
-      if (!isNaN(c) && !isNaN(a)) document.getElementById("b-m2").value = ((c * a) / 10000).toFixed(2);
-    }
-    function abrirModalNovoBundle() {
-      mudarAba("estoque");
-      document.getElementById("form-bundle").reset();
-      document.getElementById("bundle-row").value = "";
-      document.getElementById("b-id").value = "";
-      document.getElementById("box-form-bundle").style.display = "block";
-    }
-    function editarBundle(b) {
-      document.getElementById("bundle-row").value = b.rowNumber || "";
-      document.getElementById("b-id").value = b.ID || "";
-      document.getElementById("b-bundle").value = b.Bundle || "";
-      document.getElementById("b-chapa-num").value = b.Chapa || "";
-      document.getElementById("b-bloco").value = b.Bloco || "";
-      document.getElementById("b-material").value = b.Material || "";
-      document.getElementById("b-categoria").value = b.Categoria || "";
-      document.getElementById("b-acabamento").value = b.Acabamento || "";
-      document.getElementById("b-espessura").value = b.Espessura || "";
-      document.getElementById("b-chapas").value = b.Chapas || "";
-      document.getElementById("b-comprimento").value = b.Comprimento || "";
-      document.getElementById("b-altura").value = b.Altura || "";
-      document.getElementById("b-price-sqft").value = b.Preco || "";
-      document.getElementById("b-status").value = b.Status || "Available";
-      document.getElementById("b-reserved-by").value = b.Cliente || "";
-      document.getElementById("box-form-bundle").style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    function recalcularCamposAutomaticosForm() { const c = parseFloat(document.getElementById("b-comprimento").value); const a = parseFloat(document.getElementById("b-altura").value); const p = parseFloat(document.getElementById("b-price-sqft").value); if (!isNaN(p)) document.getElementById("b-price-m2").value = (p * 10.7639).toFixed(2); if (!isNaN(c) && !isNaN(a)) document.getElementById("b-m2").value = ((c * a) / 10000).toFixed(2); }
+    function abrirModalNovoBundle() { mudarAba("estoque"); document.getElementById("form-bundle").reset(); document.getElementById("b-id").value = ""; document.getElementById("box-form-bundle").style.display = "block"; }
+    function editarBundle(b) { document.getElementById("b-id").value = b.ID || ""; document.getElementById("b-bundle").value = b.Bundle || ""; document.getElementById("b-chapa-num").value = b.Chapa || ""; document.getElementById("b-bloco").value = b.Bloco || ""; document.getElementById("b-material").value = b.Material || ""; document.getElementById("b-categoria").value = b.Categoria || ""; document.getElementById("b-acabamento").value = b.Acabamento || ""; document.getElementById("b-espessura").value = b.Espessura || ""; document.getElementById("b-comprimento").value = b.Comprimento || ""; document.getElementById("b-altura").value = b.Altura || ""; document.getElementById("b-price-sqft").value = b.Preco || ""; document.getElementById("b-status").value = b.Status || "Available"; document.getElementById("b-reserved-by").value = b.Cliente || ""; document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top: 0, behavior: "smooth" }); }
     function fecharFormBundle() { document.getElementById("box-form-bundle").style.display = "none"; }
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const cur = buscarPorChave(document.getElementById("b-id").value) || {};
-      const item = Object.assign({}, cur, {
-        ID: document.getElementById("b-id").value,
-        Bundle: document.getElementById("b-bundle").value,
-        Chapa: document.getElementById("b-chapa-num").value,
-        Bloco: document.getElementById("b-bloco").value,
-        Material: document.getElementById("b-material").value,
-        Categoria: document.getElementById("b-categoria").value,
-        Acabamento: document.getElementById("b-acabamento").value,
-        Espessura: document.getElementById("b-espessura").value,
-        Comprimento: document.getElementById("b-comprimento").value,
-        Altura: document.getElementById("b-altura").value,
-        Preco: document.getElementById("b-price-sqft").value,
-        Status: document.getElementById("b-status").value,
-        Cliente: document.getElementById("b-reserved-by").value
-      });
-      const res = await chamarAPI({ action: "saveBundle", item });
-      if (res && res.ok) todosBundles = res.bundles || todosBundles;
-      fecharFormBundle();
-      renderizarVitrineMateriais();
-      filtrarBundles();
+      e.preventDefault(); const cur = buscarPorChave(document.getElementById("b-id").value) || {};
+      const item = Object.assign({}, cur, { ID: document.getElementById("b-id").value, Bundle: document.getElementById("b-bundle").value, Chapa: document.getElementById("b-chapa-num").value, Bloco: document.getElementById("b-bloco").value, Material: document.getElementById("b-material").value, Categoria: document.getElementById("b-categoria").value, Acabamento: document.getElementById("b-acabamento").value, Espessura: document.getElementById("b-espessura").value, Comprimento: document.getElementById("b-comprimento").value, Altura: document.getElementById("b-altura").value, Preco: document.getElementById("b-price-sqft").value, Status: document.getElementById("b-status").value, Cliente: document.getElementById("b-reserved-by").value });
+      const res = await chamarAPI({ action: "saveBundle", item }); if (res && res.ok) todosBundles = res.bundles || todosBundles; fecharFormBundle(); renderizarVitrineMateriais(); filtrarBundles();
     });
 
-    function baixarCSVEstoque() {
-      const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,Status,Cliente"];
-      todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.Status,b.Cliente].join(",")));
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" }));
-      a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-    }
-    function baixarCatalogoOfflineHTML() {
-      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>PAZIGRAM Offline</title>
-      <style>body{font-family:sans-serif;padding:20px;background:#f1f5f9}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}img{width:100px;border-radius:6px}</style></head>
-      <body><h2>PAZIGRAM — Catálogo Offline</h2><table><thead><tr><th>Foto</th><th>Material</th><th>Bloco</th><th>Bundle</th><th>Chapa</th><th>Status</th></tr></thead><tbody>
-      ${todosBundles.map(b => `<tr><td><img src="${getFotoItem(b)}"/></td><td>${b.Material||""} ${b.Espessura||""}</td><td>${b.Bloco||""}</td><td>${b.Bundle||""}</td><td>${b.Chapa||""}</td><td>${b.Status||""}</td></tr>`).join("")}
-      </tbody></table></body></html>`;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8;" }));
-      a.download = `PAZIGRAM_Catalogo_Offline_${new Date().toISOString().slice(0,10)}.html`;
-      a.click();
-    }
+    function baixarCSVEstoque() { const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,Status,Cliente"]; todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.Status,b.Cliente].join(","))); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click(); }
+    function baixarCatalogoOfflineHTML() { const html = `<!DOCTYPE html><html><body><h2>PAZIGRAM Offline</h2><table border="1">${todosBundles.map(b => `<tr><td>${b.Material||""}</td><td>${b.Bloco||""}</td><td>${b.Chapa||""}</td><td>${b.Status||""}</td></tr>`).join("")}</table></body></html>`; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8;" })); a.download = `PAZIGRAM_Catalogo_Offline.html`; a.click(); }
 
-    function abrirModalCapa(mat, cat) {
-      document.getElementById("modal-capa-titulo").textContent = "Capa — " + mat;
-      document.getElementById("capa-material-nome").value = mat;
-      document.getElementById("capa-material-cat").value = cat;
-      document.getElementById("modal-capa").style.display = "flex";
-    }
-    function fecharModalCapa() { fecharModal("modal-capa"); }
-    function atualizarPreviewUrl() {
-      const u = document.getElementById("capa-url-input").value.trim();
-      capaBase64Temp = "";
-      document.getElementById("preview-capa-box").innerHTML = u ? `<img src="${u}">` : "<span>Sem foto</span>";
-    }
-    function processarFotoLocal(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => { capaBase64Temp = ev.target.result; document.getElementById("preview-capa-box").innerHTML = `<img src="${capaBase64Temp}">`; };
-      r.readAsDataURL(f);
-    }
-    async function salvarCapaMaterial() {
-      const mat = document.getElementById("capa-material-nome").value;
-      const url = capaBase64Temp || document.getElementById("capa-url-input").value.trim();
-      capasMateriais[mat] = url;
-      localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
-      fecharModalCapa();
-      renderizarVitrineMateriais();
-      toast("✓ Capa atualizada!");
-    }
+    function abrirModalCapa(mat, cat) { document.getElementById("modal-capa-titulo").textContent = "Capa — " + mat; document.getElementById("capa-material-nome").value = mat; document.getElementById("capa-material-cat").value = cat; document.getElementById("modal-capa").style.display = "flex"; }
+    function atualizarPreviewUrl() { const u = document.getElementById("capa-url-input").value.trim(); capaBase64Temp = ""; document.getElementById("preview-capa-box").innerHTML = u ? `<img src="${u}">` : "<span>Sem foto</span>"; }
+    function processarFotoLocal(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { capaBase64Temp = ev.target.result; document.getElementById("preview-capa-box").innerHTML = `<img src="${capaBase64Temp}">`; }; r.readAsDataURL(f); }
+    async function salvarCapaMaterial() { const mat = document.getElementById("capa-material-nome").value; capasMateriais[mat] = capaBase64Temp || document.getElementById("capa-url-input").value.trim(); localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp })); fecharModal("modal-capa"); renderizarVitrineMateriais(); toast("✓ Capa atualizada!"); }
 
-    async function prepararTelaEmails() { renderizarDestinatariosEmail(); }
-    function renderizarDestinatariosEmail() {
-      const box = document.getElementById("lista-destinatarios-email");
-      const q = (document.getElementById("busca-destinatario").value || "").toLowerCase();
-      const comEmail = todosClientes.filter(c => c.email && `${c.company} ${c.contactName} ${c.email}`.toLowerCase().includes(q));
-      box.innerHTML = comEmail.map(c => {
-        const em = String(c.email).trim();
-        return `<div class="dest-row"><label class="dest-left"><input type="checkbox" ${emailsSelecionados.has(em)?"checked":""} onchange="if(this.checked)emailsSelecionados.add('${em}');else emailsSelecionados.delete('${em}');document.getElementById('qtd-destinatarios').textContent=emailsSelecionados.size;"><span><strong>${c.company}</strong> • ${em}</span></label></div>`;
-      }).join("") || '<div class="loading">Nenhum cliente com e-mail.</div>';
-    }
-    function marcarTodosClientes(on) {
-      todosClientes.forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); });
-      document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size;
-      renderizarDestinatariosEmail();
-    }
-    document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      toast("Use o envio em lote/WhatsApp ou configure o disparo de e-mail no Apps Script.");
-    });
+    function renderizarDestinatariosEmail() { const box = document.getElementById("lista-destinatarios-email"); const q = (document.getElementById("busca-destinatario").value || "").toLowerCase(); const comEmail = todosClientes.filter(c => c.email && `${c.company} ${c.contactName} ${c.email}`.toLowerCase().includes(q)); box.innerHTML = comEmail.map(c => `<div class="dest-row"><label class="dest-left"><input type="checkbox" ${emailsSelecionados.has(c.email)?"checked":""} onchange="if(this.checked)emailsSelecionados.add('${c.email}');else emailsSelecionados.delete('${c.email}');document.getElementById('qtd-destinatarios').textContent=emailsSelecionados.size;"><span><strong>${c.company}</strong> • ${c.email}</span></label></div>`).join("") || '<div class="loading">Nenhum cliente com e-mail.</div>'; }
+    function marcarTodosClientes(on) { todosClientes.forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); }); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; renderizarDestinatariosEmail(); }
+    document.getElementById("form-email-massa").addEventListener("submit", (e) => { e.preventDefault(); toast("Use o envio em lote/WhatsApp ou configure o disparo no Apps Script."); });
 
-    async function carregarClientes() { renderizarClientes(todosClientes); }
-    function renderizarClientes(lista) {
-      document.getElementById("total-clientes").textContent = lista.length;
-      document.getElementById("lista-clientes").innerHTML = lista.map((c, idx) => `<div class="cliente-item"><div class="item-header"><div class="item-title">${c.company}</div><button class="btn-danger btn-sm" onclick="todosClientes.splice(${idx},1);renderizarClientes(todosClientes);">✕</button></div><div>${c.contactName||"-"} • ${c.email||"-"}</div></div>`).join("") || '<div class="loading">Nenhum cliente cadastrado.</div>';
-    }
-    function filtrarClientes() {
-      const q = (document.getElementById("busca-cli").value || "").toLowerCase();
-      renderizarClientes(todosClientes.filter(c => `${c.company} ${c.contactName}`.toLowerCase().includes(q)));
-    }
-    function cancelarEdicaoCli() { document.getElementById("form-cliente").reset(); document.getElementById("cli-row").value = ""; }
-    document.getElementById("form-cliente").addEventListener("submit", (e) => {
-      e.preventDefault();
-      todosClientes.push({
-        company: document.getElementById("cli-company").value,
-        contactName: document.getElementById("cli-contact").value,
-        region: document.getElementById("cli-region").value,
-        email: document.getElementById("cli-email").value,
-        thicknessPref: document.getElementById("cli-thickness").value,
-        categoryPref: document.getElementById("cli-category").value,
-        role: document.getElementById("cli-role").value
-      });
-      cancelarEdicaoCli(); renderizarClientes(todosClientes); toast("✓ Cliente salvo!");
-    });
+    function renderizarClientes(lista) { document.getElementById("total-clientes").textContent = lista.length; document.getElementById("lista-clientes").innerHTML = lista.map((c, idx) => `<div class="cliente-item"><div class="item-header"><div class="item-title">${c.company}</div><button class="btn-danger btn-sm" onclick="todosClientes.splice(${idx},1);renderizarClientes(todosClientes);">✕</button></div><div>${c.contactName||"-"} • ${c.email||"-"}</div></div>`).join("") || '<div class="loading">Nenhum cliente.</div>'; }
+    function filtrarClientes() { const q = (document.getElementById("busca-cli").value || "").toLowerCase(); renderizarClientes(todosClientes.filter(c => `${c.company} ${c.contactName}`.toLowerCase().includes(q))); }
+    document.getElementById("form-cliente").addEventListener("submit", (e) => { e.preventDefault(); todosClientes.push({ company: document.getElementById("cli-company").value, contactName: document.getElementById("cli-contact").value, region: document.getElementById("cli-region").value, email: document.getElementById("cli-email").value, thicknessPref: document.getElementById("cli-thickness").value, categoryPref: document.getElementById("cli-category").value, role: document.getElementById("cli-role").value }); document.getElementById("form-cliente").reset(); renderizarClientes(todosClientes); toast("✓ Cliente salvo!"); });
 
-    async function carregarUsuarios() {
-      try {
-        const postRes = await chamarAPI({ action: "getUsers" });
-        if (postRes && postRes.ok) {
-          document.getElementById("lista-usuarios").innerHTML = (postRes.users || []).map(u => `<div class="cliente-item"><strong>${u.nome}</strong> (${u.perfil}) — ${u.email}</div>`).join("");
-        }
-      } catch (e) {}
-    }
-    document.getElementById("form-usuario").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const res = await chamarAPI({
-        action: "saveUser",
-        user: {
-          nome: document.getElementById("user-nome").value,
-          email: document.getElementById("user-email").value,
-          senha: document.getElementById("user-senha").value,
-          perfil: document.getElementById("user-perfil").value
-        }
-      });
-      if (res && res.ok) { document.getElementById("form-usuario").reset(); await carregarUsuarios(); toast("✓ Usuário salvo!"); }
-    });
+    async function carregarUsuarios() { const postRes = await chamarAPI({ action: "getUsers" }); if (postRes && postRes.ok) document.getElementById("lista-usuarios").innerHTML = (postRes.users || []).map(u => `<div class="cliente-item"><strong>${u.nome}</strong> (${u.perfil}) — ${u.email}</div>`).join(""); }
+    document.getElementById("form-usuario").addEventListener("submit", async (e) => { e.preventDefault(); const res = await chamarAPI({ action: "saveUser", user: { nome: document.getElementById("user-nome").value, email: document.getElementById("user-email").value, senha: document.getElementById("user-senha").value, perfil: document.getElementById("user-perfil").value } }); if (res && res.ok) { document.getElementById("form-usuario").reset(); await carregarUsuarios(); toast("✓ Usuário salvo!"); } });
   </script>
 </body>
 </html>
