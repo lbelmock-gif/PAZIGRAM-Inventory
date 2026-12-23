@@ -140,6 +140,14 @@
     .bundle-chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; padding:4px 8px; border-radius:7px; font-size:0.77rem; font-weight:600; color:var(--navy); cursor:pointer; }
     .bundle-chip input { width:auto; }
 
+    .email-groups-box { border:1px solid var(--border); border-radius:10px; background:#f8fafc; padding:12px; margin-bottom:14px; max-height:360px; overflow-y:auto; }
+    .email-bundle-group { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+    .email-bundle-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }
+    .email-media-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .size-meter { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:#f8fafc; margin-bottom:12px; font-size:0.83rem; font-weight:700; }
+    .size-meter.over-limit { background:#fef2f2; border-color:#ef4444; color:#991b1b; }
+    .link-preview-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.8rem; word-break:break-all; }
+
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.65); display:none; align-items:center; justify-content:center; padding:20px; z-index:100; }
     .modal-box { background:#fff; border-radius:14px; padding:24px; width:100%; max-width:540px; box-shadow:0 20px 45px rgba(0,0,0,0.3); border-top:4px solid var(--gold); max-height:90vh; overflow-y:auto; }
     .modal-box h3 { font-size:1.12rem; color:var(--navy); margin-bottom:6px; }
@@ -194,7 +202,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.0</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.2</div>
     </div>
   </div>
 
@@ -360,7 +368,32 @@
           <div id="lista-destinatarios-email" class="dest-box"></div>
         </div>
         <div class="card">
-          <h2>Enviar Oferta em Massa (MailApp)</h2>
+          <h2>Enviar Oferta por E-mail</h2>
+
+          <div class="email-groups-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <strong style="font-size:0.88rem; color:var(--navy);">Itens selecionados por Bundle / Chapa</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-outline btn-sm" onclick="marcarApenasFotosEmail()">📷 Só fotos (sem vídeo)</button>
+                <button type="button" class="btn-outline btn-sm" onclick="calcularTamanhoAnexosEmail()">⚖ Calcular MB</button>
+              </div>
+            </div>
+            <div id="email-grupos-container"><div class="loading">Selecione chapas/bundles na aba Bundles para montar os grupos aqui.</div></div>
+          </div>
+
+          <div id="email-size-meter" class="size-meter">
+            <span id="email-size-text">Anexos: 0.00 / 20.00 MB</span>
+            <span id="email-size-status" style="color:#166534;">Dentro do limite</span>
+          </div>
+
+          <div class="link-preview-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <strong style="color:var(--navy);">Link automático da seleção (vai no final do e-mail):</strong>
+              <button type="button" class="btn-outline btn-sm" onclick="sincronizarLinkNoCorpoEmail(true)">🔗 Atualizar no final do e-mail</button>
+            </div>
+            <div id="email-offer-link-preview">Selecione itens para gerar o link.</div>
+          </div>
+
           <form id="form-email-massa">
             <div class="form-group"><label>Assunto *</label><input type="text" id="email-assunto" required></div>
             <div class="form-group"><label>Mensagem * (use {contato} e {empresa})</label><textarea id="email-corpo" rows="8" required></textarea></div>
@@ -421,6 +454,7 @@
     <button type="button" class="btn-gold btn-sm staff-only" onclick="abrirModalLoteStatus('Reserved')">🔒 Reservar</button>
     <button type="button" class="btn-danger btn-sm staff-only" onclick="abrirModalLoteStatus('Sold')">✔ Vendido</button>
     <button type="button" class="btn-emerald btn-sm staff-only" onclick="abrirModalLoteStatus('Available')">🔓 Liberar</button>
+    <button type="button" class="btn-outline btn-sm staff-only" onclick="enviarSelecaoParaEmail()">✉ E-mail</button>
     <button type="button" class="btn-wa btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')">📲 WhatsApp</button>
     <button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'download')">⬇ Baixar</button>
     <button type="button" class="btn-nav btn-sm" onclick="limparSelecaoLote()">✕</button>
@@ -577,13 +611,18 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_0";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_2";
+    const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
     let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}" };
     let materialSelecionadoFiltro = "", statusVitrineAtual = "Available", statusBlocosAtual = "Available", statusListaAtual = "Available";
     let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", blocoBulkAtual = "";
     let offlineImagesCache = {}, vitrineFotosLista = [], bundlesFotosLista = [], midiaGaleriaAtual = [], midiaSelecionadasIdx = new Set(), midiaBundleAtual = null, lightboxLista = [], lightboxIdx = -1;
+
+    let emailMediaSelection = new Map();
+    let emailFileCache = new Map();
+    let emailTotalBytes = 0;
 
     const escHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
@@ -614,7 +653,7 @@
 
     function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById("more-menu-dropdown").classList.toggle("open"); }
     function fecharMoreMenu() { const d = document.getElementById("more-menu-dropdown"); if (d) d.classList.remove("open"); }
-    async function limparCacheLocal() { localStorage.removeItem(OFFLINE_STORAGE_KEY); try { await IDB.clear(); } catch (e) {} offlineImagesCache = {}; toast("✓ Cache local limpo!"); carregarTudoEstoque(false); }
+    async function limparCacheLocal() { localStorage.removeItem(OFFLINE_STORAGE_KEY); try { await IDB.clear(); } catch (e) {} offlineImagesCache = {}; emailFileCache.clear(); toast("✓ Cache local limpo!"); carregarTudoEstoque(false); }
 
     async function chamarAPI(payload) {
       const enriched = Object.assign({ actorEmail: usuarioLogado?.email || "" }, payload);
@@ -626,6 +665,22 @@
       return JSON.parse(await res.text());
     }
 
+    async function buscarArquivoDriveBase64(fileId) {
+      if (!fileId) return null;
+      if (emailFileCache.has(fileId)) return emailFileCache.get(fileId);
+      try {
+        const res = await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fileId)}&t=${Date.now()}`, { cache: "no-store" });
+        const r = await res.json();
+        if (r && r.ok && r.base64) {
+          const sizeBytes = typeof r.sizeBytes === "number" ? r.sizeBytes : Math.floor((r.base64.length * 3) / 4);
+          const obj = { name: r.name || fileId, mimeType: r.mimeType || "application/octet-stream", base64: r.base64, sizeBytes };
+          emailFileCache.set(fileId, obj);
+          return obj;
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function aplicarBundlesDoServidor(bundles) {
       todosBundles = (bundles || []).map((b, i) => Object.assign({ rowNumber: i + 2 }, b));
       const idsAtivos = new Set(todosBundles.map(chaveItem));
@@ -635,6 +690,7 @@
       renderizarVitrineMateriais();
       renderizarTabelaBlocos();
       filtrarBundles();
+      renderizarGruposEmail();
     }
 
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 4200); }
@@ -679,7 +735,7 @@
         if (t) t.classList.toggle("active", a === aba);
       });
       if (aba === "materiais" || aba === "blocos") carregarTudoEstoque(todosBundles.length > 0);
-      if (aba === "emails") renderizarDestinatariosEmail();
+      if (aba === "emails") { renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); }
       if (aba === "clientes") renderizarClientes(todosClientes);
       if (aba === "usuarios") carregarUsuarios();
     }
@@ -714,7 +770,7 @@
       const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
       if (raw) {
         const snap = JSON.parse(raw); todosBundles = snap.bundles || []; capasMateriais = snap.capas || {}; configApp = Object.assign(configApp, snap.config || {});
-        setModoOffline(true); atualizarFiltrosDinamicos(); renderizarVitrineMateriais(); renderizarTabelaBlocos(); filtrarBundles();
+        setModoOffline(true); atualizarFiltrosDinamicos(); renderizarVitrineMateriais(); renderizarTabelaBlocos(); filtrarBundles(); renderizarGruposEmail();
       } else if (!silencioso) toast("Não foi possível carregar os dados.");
     }
 
@@ -735,7 +791,8 @@
       const ids = [...new Set(todosBundles.map(b => b.FotoPrincipalId || "").filter(Boolean))];
       for (const fid of ids) {
         if (!offlineImagesCache[fid]) {
-          try { const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(fid)}`)).json(); if (r?.ok && r.base64) { const url = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`; offlineImagesCache[fid] = url; await IDB.set(fid, url); } } catch (e) {}
+          const r = await buscarArquivoDriveBase64(fid);
+          if (r && r.base64) { const url = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`; offlineImagesCache[fid] = url; try { await IDB.set(fid, url); } catch (e) {} }
         }
       }
       toast("✓ Offline salvo!");
@@ -822,7 +879,7 @@
       const comCliente = itens.filter(i => i.Cliente).length;
       document.getElementById("bulk-bloco-nome").textContent = `Bloco ${bloco}`;
       document.getElementById("bulk-bloco-resumo").textContent = `${itens.length} chapa(s) neste bloco.`;
-      document.getElementById("bulk-impact-note").textContent = `⚠ Impacto: ${comPreco} chapa(s) já têm preço e ${comCliente} têm cliente preenchido. Se marcar "Sobrescrever", os campos preenchidos acima substituirão os atuais.`;
+      document.getElementById("bulk-impact-note").textContent = `⚠ Impacto: ${comPreco} chapa(s) já têm preço e ${comCliente} têm cliente preenchido.`;
       document.getElementById("bulk-material").value = first.Material === "A Classificar" ? "" : (first.Material || "");
       document.getElementById("bulk-espessura").value = first.Espessura || "";
       document.getElementById("bulk-bundle").value = first.Bundle || "";
@@ -897,7 +954,7 @@
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
             const fIdx = bundlesFotosLista.length;
             bundlesFotosLista.push({ tipo:"image", src:foto, fileId:b.FotoPrincipalId||"", titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
-            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" onclick="abrirLightboxLista(bundlesFotosLista,${fIdx})">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} onchange="toggleLote(${JSON.stringify(k)},this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button class="btn-mat btn-sm" onclick="abrirModalMidia(${JSON.stringify(k)})">📷 Mídia${vids.length?" (▶)":""}</button><button class="btn-wa btn-sm" onclick="abrirModalDownloadShare([buscarPorChave(${JSON.stringify(k)})],'whatsapp')">📲 WhatsApp</button><button class="btn-outline btn-sm" onclick="abrirModalDownloadShare([buscarPorChave(${JSON.stringify(k)})],'download')">⬇ Baixar</button><button class="btn-outline btn-sm staff-only" onclick="editarBundlePorChave(${JSON.stringify(k)})">✏️</button></div></div></div>`;
+            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" onclick="abrirLightboxLista(bundlesFotosLista,${fIdx})">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} onchange="toggleLote(${JSON.stringify(k)},this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" onclick="abrirModalMidia(${JSON.stringify(k)})">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" onclick="abrirModalDownloadShareChave(${JSON.stringify(k)},'whatsapp')">📲 WhatsApp</button><button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShareChave(${JSON.stringify(k)},'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" onclick="editarBundlePorChave(${JSON.stringify(k)})">✏️</button></div></div></div>`;
           }).join("") + `</div></div>`;
       }).join("");
       atualizarBarraLote();
@@ -920,15 +977,26 @@
     function navegarLightbox(delta) { if (!lightboxLista.length) return; lightboxIdx = (lightboxIdx + delta + lightboxLista.length) % lightboxLista.length; abrirLightboxLista(lightboxLista, lightboxIdx); }
 
     function abrirModalMidia(chave) {
-      const b = buscarPorChave(chave); if (!b) return;
+      const b = buscarPorChave(chave);
+      if (!b) return toast("Item não encontrado.");
       midiaBundleAtual = b;
       document.getElementById("midia-titulo").textContent = `${b.Material||"A Classificar"} — Block ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`;
       midiaGaleriaAtual = [];
-      const addFoto = (fid, label) => { if (!fid) return; midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, fileId:fid, titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` }); };
+      const seen = new Set();
+      const addFoto = (fid, label) => {
+        fid = String(fid || "").trim();
+        if (!fid || seen.has(fid)) return;
+        seen.add(fid);
+        midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, fileId:fid, titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
+      };
       addFoto(b.FotoPrincipalId, "Principal");
       (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Close ${i+1}`));
       (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Backlight ${i+1}`));
-      (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` }));
+      (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>{
+        if (seen.has(fid)) return;
+        seen.add(fid);
+        midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` });
+      });
       midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i));
       renderizarGridMidias();
       document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b],"whatsapp"); };
@@ -942,7 +1010,8 @@
       box.innerHTML = `<div class="media-grid">` + midiaGaleriaAtual.map((g,i) => {
         const ck = midiaSelecionadasIdx.has(i)?"checked":"";
         const prev = g.tipo==="video"?`<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`:`<img src="${g.src}">`;
-        return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} onchange="toggleMidiaSelecionada(${i},this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual,${i})">${prev}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual,${i})">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.tipo==="video"?`<a href="https://drive.google.com/file/d/${g.videoId}/view" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
+        const driveUrl = g.fileId ? `https://drive.google.com/file/d/${g.fileId}/view` : "#";
+        return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} onchange="toggleMidiaSelecionada(${i},this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual,${i})">${prev}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual,${i})">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.fileId?`<a href="${driveUrl}" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
       }).join("") + `</div>`;
     }
     function toggleMidiaSelecionada(idx, on) { if (on) midiaSelecionadasIdx.add(idx); else midiaSelecionadasIdx.delete(idx); renderizarGridMidias(); }
@@ -967,26 +1036,158 @@
       for (let i = 0; i < lista.length; i++) {
         const m = lista[i]; if (!m?.fileId) continue;
         if (btn) btn.textContent = `⬇ Baixando ${i+1}/${lista.length}...`;
-        try {
-          const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(m.fileId)}`)).json();
-          if (r?.ok && r.base64) { const a = document.createElement("a"); a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`; a.download = `${montarNomeDownload(b)} - ${i+1}.${(r.mimeType||"").startsWith("video/")?"mp4":"jpg"}`; a.click(); ok++; }
-        } catch (e) {}
+        const r = await buscarArquivoDriveBase64(m.fileId);
+        if (r && r.base64) {
+          const ext = (r.mimeType||"").startsWith("video/") ? "mp4" : "jpg";
+          const a = document.createElement("a");
+          a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`;
+          a.download = `${montarNomeDownload(b)} - ${i+1}.${ext}`;
+          document.body.appendChild(a); a.click(); a.remove();
+          ok++;
+        } else {
+          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
+        }
       }
       if (btn) btn.textContent = "⬇ Baixar selecionadas";
-      toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Falha ao baixar arquivos.");
+      toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Abriu download direto no Drive.");
     }
 
-    function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === k); }
-    function toggleLote(k, on) { if (on) selecaoLoteKeys.add(k); else selecaoLoteKeys.delete(k); filtrarBundles(); }
+    function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === String(k)); }
+    function toggleLote(k, on) { if (on) selecaoLoteKeys.add(k); else selecaoLoteKeys.delete(k); filtrarBundles(); sincronizarLinkNoCorpoEmail(false); }
     function marcarTodosVisiveisLote() {
       const vis = obterBundlesVisiveis();
       const all = vis.length > 0 && vis.every(b => selecaoLoteKeys.has(chaveItem(b)));
       vis.forEach(b => all ? selecaoLoteKeys.delete(chaveItem(b)) : selecaoLoteKeys.add(chaveItem(b)));
-      filtrarBundles();
+      filtrarBundles(); sincronizarLinkNoCorpoEmail(false);
     }
-    function limparSelecaoLote() { selecaoLoteKeys.clear(); filtrarBundles(); }
+    function limparSelecaoLote() { selecaoLoteKeys.clear(); filtrarBundles(); sincronizarLinkNoCorpoEmail(false); }
     function obterItensLote() { return [...selecaoLoteKeys].map(buscarPorChave).filter(Boolean); }
     function atualizarBarraLote() { document.getElementById("batch-count").textContent = selecaoLoteKeys.size; document.getElementById("batch-bar").style.display = selecaoLoteKeys.size>0?"flex":"none"; }
+
+    function enviarSelecaoParaEmail() {
+      const itens = obterItensLote();
+      if (!itens.length) return toast("Selecione ao menos um item.");
+      emailMediaSelection.clear();
+      itens.forEach(b => {
+        const k = chaveItem(b);
+        const set = new Set();
+        if (b.FotoPrincipalId) set.add(`${b.FotoPrincipalId}|image|Principal`);
+        (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Close ${i+1}`));
+        (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Backlight ${i+1}`));
+        emailMediaSelection.set(k, set);
+      });
+      mudarAba("emails");
+      sincronizarLinkNoCorpoEmail(true);
+      calcularTamanhoAnexosEmail();
+    }
+
+    function construirLinkSelecaoEmail() {
+      const chaves = [...selecaoLoteKeys];
+      if (!chaves.length) return "";
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("view", "client");
+      url.searchParams.set("sel", chaves.join(","));
+      return url.toString();
+    }
+
+    function montarResumoItensEmail(itens) {
+      return itens.map(b => {
+        const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
+        const med = (!isNaN(c) && !isNaN(a)) ? `${c}x${a} cm (${((c*a)/10000).toFixed(2)} m²)` : "Sob consulta";
+        return `• ${b.Material||"A Classificar"} ${b.Espessura||""} | Block ${b.Bloco||"-"} | Bundle ${b.Bundle||"-"} | Slab ${b.Chapa||"-"} | ${med} | ${b.Preco?`US$ ${b.Preco}`:"Sob consulta"}`;
+      }).join("\n");
+    }
+
+    function sincronizarLinkNoCorpoEmail(forceAppendIfEmpty) {
+      const itens = obterItensLote();
+      const link = construirLinkSelecaoEmail();
+      const prev = document.getElementById("email-offer-link-preview");
+      if (prev) prev.textContent = link || "Selecione itens na aba Bundles para gerar o link.";
+
+      const ta = document.getElementById("email-corpo");
+      if (!ta) return;
+      const markerStart = "--- OFFER & LIVE GALLERY ---";
+      const current = ta.value || "";
+      const idx = current.indexOf(markerStart);
+      const baseText = idx >= 0 ? current.slice(0, idx).trimEnd() : current.trim();
+
+      if (!itens.length || !link) {
+        if (idx >= 0) ta.value = baseText;
+        return;
+      }
+
+      const blocoFinal = `${markerStart}\nView selected slabs & banners:\n${link}\n\n${montarResumoItensEmail(itens)}`;
+      if (idx >= 0) ta.value = baseText ? `${baseText}\n\n${blocoFinal}` : blocoFinal;
+      else if (forceAppendIfEmpty || !baseText) ta.value = baseText ? `${baseText}\n\n${blocoFinal}` : `Hello {contato},\n\nPlease find our selection below:\n\n${blocoFinal}`;
+    }
+
+    function renderizarGruposEmail() {
+      const box = document.getElementById("email-grupos-container");
+      if (!box) return;
+      const itens = obterItensLote();
+      if (!itens.length) {
+        box.innerHTML = '<div class="loading">Nenhum item selecionado. Marque chapas/bundles em Bundles e clique em ✉ E-mail.</div>';
+        emailTotalBytes = 0; atualizarMedidor20MB(); return;
+      }
+      box.innerHTML = itens.map(b => {
+        const k = chaveItem(b);
+        if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
+        const sel = emailMediaSelection.get(k);
+        const entries = [];
+        if (b.FotoPrincipalId) entries.push({ fid:b.FotoPrincipalId, tipo:"image", label:"Principal" });
+        (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"image", label:`Close ${i+1}` }));
+        (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"image", label:`Backlight ${i+1}` }));
+        (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"video", label:`Vídeo ${i+1}` }));
+        const tituloGrupo = `Bundle ${b.Bundle || "-"} • Block ${b.Bloco || "-"} ${b.Chapa ? "• Slab " + b.Chapa : ""} — ${b.Material || "A Classificar"}`;
+        return `<div class="email-bundle-group"><div class="email-bundle-head"><strong>${escHtml(tituloGrupo)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" onclick="setGrupoEmailMidias(${JSON.stringify(k)},'all')">Tudo</button><button type="button" class="btn-outline btn-sm" onclick="setGrupoEmailMidias(${JSON.stringify(k)},'photos')">Só fotos</button><button type="button" class="btn-outline btn-sm" onclick="setGrupoEmailMidias(${JSON.stringify(k)},'none')">Limpar</button></div></div><div class="email-media-chips">` +
+          entries.map(e => {
+            const token = `${e.fid}|${e.tipo}|${e.label}`, ck = sel.has(token)?"checked":"", cached = emailFileCache.get(e.fid);
+            const mbTxt = cached ? ` (${(cached.sizeBytes/(1024*1024)).toFixed(1)}MB)` : "";
+            return `<label class="bundle-chip"><input type="checkbox" ${ck} onchange="toggleGrupoEmailMidia(${JSON.stringify(k)},${JSON.stringify(token)},this.checked)"><span>${escHtml(e.label)}${mbTxt}</span></label>`;
+          }).join("") + `</div></div>`;
+      }).join("");
+      sincronizarLinkNoCorpoEmail(false);
+    }
+
+    function setGrupoEmailMidias(k, modo) {
+      const b = buscarPorChave(k); if (!b) return;
+      const set = new Set();
+      if (modo !== "none") {
+        if (b.FotoPrincipalId) set.add(`${b.FotoPrincipalId}|image|Principal`);
+        (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Close ${i+1}`));
+        (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Backlight ${i+1}`));
+        if (modo === "all") (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|video|Vídeo ${i+1}`));
+      }
+      emailMediaSelection.set(k, set); renderizarGruposEmail(); calcularTamanhoAnexosEmail();
+    }
+    function toggleGrupoEmailMidia(k, token, on) { if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set()); const set = emailMediaSelection.get(k); if (on) set.add(token); else set.delete(token); calcularTamanhoAnexosEmail(); }
+    function marcarApenasFotosEmail() { obterItensLote().forEach(b => setGrupoEmailMidias(chaveItem(b), "photos")); }
+
+    async function calcularTamanhoAnexosEmail() {
+      const itens = obterItensLote(), tokens = [];
+      itens.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (set) set.forEach(t => tokens.push({ item:b, token:t })); });
+      let total = 0;
+      for (const entry of tokens) {
+        const [fid, tipo, label] = entry.token.split("|");
+        const c = await buscarArquivoDriveBase64(fid);
+        if (c) {
+          if (!c.name || c.name === fid) { const ext = tipo === "video" ? "mp4" : "jpg"; c.name = `${montarNomeDownload(entry.item)} - ${label}.${ext}`; }
+          total += c.sizeBytes;
+        }
+      }
+      emailTotalBytes = total; atualizarMedidor20MB(); renderizarGruposEmail();
+    }
+
+    function atualizarMedidor20MB() {
+      const meter = document.getElementById("email-size-meter"), txt = document.getElementById("email-size-text"), st = document.getElementById("email-size-status"), btn = document.getElementById("btn-enviar-massa");
+      if (!meter) return;
+      const mb = emailTotalBytes / (1024 * 1024), over = emailTotalBytes > MAX_EMAIL_BYTES;
+      meter.className = over ? "size-meter over-limit" : "size-meter";
+      txt.textContent = `Anexos: ${mb.toFixed(2)} / 20.00 MB`;
+      st.textContent = over ? "⚠ Passou de 20 MB — remova vídeos/fotos" : "Dentro do limite";
+      if (btn) btn.disabled = over;
+    }
 
     function abrirModalLoteStatus(status) { pendingLoteStatus = status; document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote"); document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`; document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block"; document.getElementById("modal-lote-status").style.display = "flex"; }
     async function confirmarLoteStatus() { const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status"); const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli }); if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); } }
@@ -996,8 +1197,13 @@
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
     async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Texto copiado!"); } catch (e) {} }
 
+    function abrirModalDownloadShareChave(chave, modo) {
+      const b = buscarPorChave(chave);
+      if (!b) return toast("Item não encontrado.");
+      abrirModalDownloadShare([b], modo);
+    }
     function abrirModalDownloadShare(items, modo) {
-      shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return;
+      shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return toast("Nenhum item selecionado.");
       document.getElementById("share-title").textContent = modo==="whatsapp"?"📲 Enviar para WhatsApp":"⬇ Baixar Renomeado";
       document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
       document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
@@ -1012,11 +1218,22 @@
         if (leg.length > 1800) toast("Texto longo — já copiado para a área de transferência caso o app corte.");
         window.open(comLeg && leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
       } else {
+        let ok = 0;
         for (const b of shareItensAtuais) {
-          if (!b.FotoPrincipalId) continue;
-          const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(b.FotoPrincipalId)}`)).json();
-          if (r?.ok && r.base64) { const a = document.createElement("a"); a.href = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`; a.download = montarNomeDownload(b) + ".jpg"; a.click(); }
+          const fid = String(b.FotoPrincipalId || "").trim();
+          if (!fid) continue;
+          const r = await buscarArquivoDriveBase64(fid);
+          if (r && r.base64) {
+            const a = document.createElement("a");
+            a.href = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`;
+            a.download = montarNomeDownload(b) + ".jpg";
+            document.body.appendChild(a); a.click(); a.remove();
+            ok++;
+          } else {
+            window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
+          }
         }
+        toast(ok ? `✓ ${ok} foto(s) baixada(s).` : "Abriu download direto no Drive.");
       }
     }
 
@@ -1058,12 +1275,32 @@
     }
     function toggleEmailSel(em, on) { if (on) emailsSelecionados.add(em); else emailsSelecionados.delete(em); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; }
     function marcarTodosClientes(on) { todosClientes.forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); }); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; renderizarDestinatariosEmail(); }
+
     document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
       e.preventDefault();
+      sincronizarLinkNoCorpoEmail(true);
+      await calcularTamanhoAnexosEmail();
+      if (emailTotalBytes > MAX_EMAIL_BYTES) return toast("⚠ Passou de 20 MB! Remova vídeos/fotos antes de enviar.");
       const recs = todosClientes.filter(c => emailsSelecionados.has(c.email));
       if (!recs.length) return toast("Selecione ao menos um cliente.");
-      const res = await chamarAPI({ action:"sendBulkEmail", recipients:recs, subject:document.getElementById("email-assunto").value, body:document.getElementById("email-corpo").value });
-      if (res?.ok) toast(`✓ ${res.sent} e-mail(s) enviado(s)!`); else toast(res?.error||"Erro no envio.");
+
+      const attachments = [], seenFids = new Set();
+      obterItensLote().forEach(b => {
+        const set = emailMediaSelection.get(chaveItem(b));
+        if (!set) return;
+        set.forEach(token => {
+          const [fid] = token.split("|");
+          if (!seenFids.has(fid) && emailFileCache.has(fid)) { seenFids.add(fid); const c = emailFileCache.get(fid); attachments.push({ name:c.name, mimeType:c.mimeType, base64:c.base64 }); }
+        });
+      });
+
+      const btn = document.getElementById("btn-enviar-massa");
+      btn.disabled = true; btn.textContent = "Enviando...";
+      try {
+        const res = await chamarAPI({ action:"sendBulkEmail", recipients:recs, subject:document.getElementById("email-assunto").value, body:document.getElementById("email-corpo").value, attachments });
+        if (res?.ok) toast(`✓ ${res.sent} e-mail(s) enviado(s)!`); else toast(res?.error||"Erro no envio.");
+      } catch (err) { toast("Erro: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "✉ Enviar Agora"; atualizarMedidor20MB(); }
     });
 
     function renderizarClientes(lista) {
