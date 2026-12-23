@@ -206,9 +206,16 @@
     .item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .item-title { font-weight: 700; font-size: 1rem; color: var(--navy); }
 
-    .media-modal-box { max-width: 880px; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 16px; }
+    .media-modal-box { max-width: 900px; }
+    .media-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 10px;
+    }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 16px; }
     .media-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .media-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(234,179,8,0.35); background: #fffbeb; }
+    .media-card-head { display: flex; align-items: center; gap: 6px; }
+    .media-card-head input[type="checkbox"] { width: auto; cursor: pointer; }
     .media-preview-box { width: 100%; height: 155px; border-radius: 8px; overflow: hidden; background: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
     .media-preview-box img, .media-preview-box iframe, .media-preview-box video { width: 100%; height: 100%; object-fit: cover; border: 0; }
     .media-name { font-size: 0.78rem; font-weight: 700; color: var(--navy); word-break: break-word; }
@@ -270,7 +277,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.7</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.0.8</div>
     </div>
   </div>
 
@@ -638,10 +645,21 @@
       <div class="audio-note" style="margin-bottom:10px;">
         🔇 Prévia no app sem som quando possível. O embed do Google Drive não permite mutar por código — ao abrir no Drive, o áudio original será reproduzido.
       </div>
+      <div class="media-toolbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" onclick="selecionarTodasMidias(true)">☑ Selecionar todas</button>
+          <button type="button" class="btn-outline btn-sm" onclick="selecionarTodasMidias(false)">Limpar</button>
+          <span style="font-size:0.8rem; font-weight:700; color:var(--navy);"><span id="midia-sel-count">0</span> selecionada(s)</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-wa btn-sm" onclick="enviarMidiasSelecionadasWhatsApp()">📲 Enviar selecionadas</button>
+          <button type="button" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar selecionadas</button>
+        </div>
+      </div>
       <div id="midia-lista-container"><div class="loading">Carregando mídias...</div></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn-wa" id="btn-midia-wa">📲 WhatsApp</button>
-        <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar</button>
+        <button type="button" class="btn-wa" id="btn-midia-wa">📲 WhatsApp (todas)</button>
+        <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar (todas)</button>
         <button type="button" class="btn-outline" onclick="fecharModal('modal-midia')">Fechar</button>
       </div>
     </div>
@@ -684,7 +702,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_0_7";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_0_8";
 
     let usuarioLogado = null;
     let todosBundles = [];
@@ -708,6 +726,8 @@
     let vitrineFotosLista = [];
     let bundlesFotosLista = [];
     let midiaGaleriaAtual = [];
+    let midiaSelecionadasIdx = new Set();
+    let midiaBundleAtual = null;
     let lightboxLista = [];
     let lightboxIdx = -1;
 
@@ -1215,6 +1235,7 @@
 
     function abrirModalMidia(chave) {
       const b = buscarPorChave(chave); if (!b) return;
+      midiaBundleAtual = b;
       document.getElementById("midia-titulo").textContent = `${b.Material || "A Classificar"} — Block ${b.Bloco || "-"} ${b.Chapa ? "Slab " + b.Chapa : ""}`;
       midiaGaleriaAtual = [];
 
@@ -1231,33 +1252,91 @@
         midiaGaleriaAtual.push({ tipo: "video", videoId: fid, fileId: fid, titulo: `${b.Material || "Material"} — Vídeo ${i + 1}`, subtitulo: `Block ${b.Bloco || "-"}` });
       });
 
-      document.getElementById("midia-lista-container").innerHTML = midiaGaleriaAtual.length
-        ? `<div class="media-grid">` + midiaGaleriaAtual.map((g, i) => {
-            if (g.tipo === "video") {
-              return `
-                <div class="media-card">
-                  <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">
-                    <iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>
-                  </div>
-                  <div class="media-name">${g.titulo}</div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">▶ Tela cheia</button>
-                    <a href="https://drive.google.com/file/d/${g.videoId}/view" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>
-                  </div>
-                </div>`;
-            }
-            return `
-              <div class="media-card">
-                <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})"><img src="${g.src}"></div>
-                <div class="media-name">${g.titulo}</div>
-                <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">🔍 Tela cheia</button>
-              </div>`;
-          }).join("") + `</div>`
-        : `<p class="loading">Sem mídia vinculada.</p>`;
+      midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_, i) => i));
+      renderizarGridMidias();
 
       document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "whatsapp"); };
-      document.getElementById("btn-midia-dl").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b], "download"); };
+      document.getElementById("btn-midia-dl").onclick = async () => {
+        fecharModal("modal-midia");
+        await baixarArquivosMidia(midiaGaleriaAtual, b);
+      };
       document.getElementById("modal-midia").style.display = "flex";
+    }
+
+    function renderizarGridMidias() {
+      document.getElementById("midia-sel-count").textContent = midiaSelecionadasIdx.size;
+      const box = document.getElementById("midia-lista-container");
+      if (!midiaGaleriaAtual.length) { box.innerHTML = '<p class="loading">Sem mídia vinculada.</p>'; return; }
+
+      box.innerHTML = `<div class="media-grid">` + midiaGaleriaAtual.map((g, i) => {
+        const checked = midiaSelecionadasIdx.has(i) ? "checked" : "";
+        const selCls = midiaSelecionadasIdx.has(i) ? "selected" : "";
+        const preview = g.tipo === "video"
+          ? `<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`
+          : `<img src="${g.src}">`;
+        const extraBtn = g.tipo === "video"
+          ? `<a href="https://drive.google.com/file/d/${g.videoId}/view" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`
+          : "";
+        return `
+          <div class="media-card ${selCls}">
+            <div class="media-card-head">
+              <input type="checkbox" ${checked} onchange="toggleMidiaSelecionada(${i}, this.checked)">
+              <span class="media-name">${g.titulo}</span>
+            </div>
+            <div class="media-preview-box" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">${preview}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-mat btn-sm" onclick="abrirLightboxLista(midiaGaleriaAtual, ${i})">${g.tipo === "video" ? "▶ Tela cheia" : "🔍 Tela cheia"}</button>
+              ${extraBtn}
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+    }
+
+    function toggleMidiaSelecionada(idx, on) {
+      if (on) midiaSelecionadasIdx.add(idx); else midiaSelecionadasIdx.delete(idx);
+      renderizarGridMidias();
+    }
+    function selecionarTodasMidias(on) {
+      midiaSelecionadasIdx = on ? new Set(midiaGaleriaAtual.map((_, i) => i)) : new Set();
+      renderizarGridMidias();
+    }
+    function obterMidiasSelecionadas() {
+      return [...midiaSelecionadasIdx].sort((a, b) => a - b).map(i => midiaGaleriaAtual[i]).filter(Boolean);
+    }
+    function enviarMidiasSelecionadasWhatsApp() {
+      const sel = obterMidiasSelecionadas();
+      if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      const b = midiaBundleAtual || {};
+      const links = sel.filter(m => m.fileId).map((m, idx) => `${idx + 1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`);
+      const header = `*${b.Material || "Material"}* ${b.Espessura || ""} | Block: ${b.Bloco || "-"} ${b.Chapa ? "| Slab: " + b.Chapa : ""}`;
+      const texto = [header, ...links].join("\n");
+      if (navigator.clipboard) { try { navigator.clipboard.writeText(texto); } catch (e) {} }
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
+    }
+    async function baixarMidiasSelecionadas() {
+      const sel = obterMidiasSelecionadas();
+      if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      await baixarArquivosMidia(sel, midiaBundleAtual || {});
+    }
+    async function baixarArquivosMidia(lista, b) {
+      let baixados = 0;
+      for (let i = 0; i < lista.length; i++) {
+        const m = lista[i];
+        if (!m || !m.fileId) continue;
+        try {
+          const r = await (await fetch(`${API_URL}?action=getFileBase64&fileId=${encodeURIComponent(m.fileId)}`)).json();
+          if (r && r.ok && r.base64) {
+            const ext = (r.mimeType || "").startsWith("video/") ? "mp4" : "jpg";
+            const nome = `${montarNomeDownload(b || {})} - ${i + 1}.${ext}`;
+            const a = document.createElement("a");
+            a.href = `data:${r.mimeType || "application/octet-stream"};base64,${r.base64}`;
+            a.download = nome;
+            a.click();
+            baixados++;
+          }
+        } catch (e) {}
+      }
+      toast(baixados ? `✓ ${baixados} arquivo(s) baixado(s).` : "Não foi possível baixar os arquivos.");
     }
 
     function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === k); }
