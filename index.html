@@ -140,10 +140,17 @@
     .bundle-chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; padding:4px 8px; border-radius:7px; font-size:0.77rem; font-weight:600; color:var(--navy); cursor:pointer; }
     .bundle-chip input { width:auto; }
 
-    .email-groups-box { border:1px solid var(--border); border-radius:10px; background:#f8fafc; padding:12px; margin-bottom:14px; max-height:360px; overflow-y:auto; }
+    /* E-MAIL THUMBNAIL CARDS & 20MB BAR */
+    .email-groups-box { border:1px solid var(--border); border-radius:10px; background:#f8fafc; padding:12px; margin-bottom:14px; max-height:440px; overflow-y:auto; }
     .email-bundle-group { background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
-    .email-bundle-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }
-    .email-media-chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .email-bundle-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }
+    .email-media-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:8px; }
+    .email-media-card { border:1px solid var(--border); border-radius:8px; padding:6px; background:#f8fafc; display:flex; flex-direction:column; gap:5px; }
+    .email-media-card.checked { border-color:var(--gold); background:#fffbeb; }
+    .email-media-thumb { width:100%; height:78px; border-radius:6px; overflow:hidden; background:#0f172a; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#eab308; font-size:0.78rem; font-weight:700; }
+    .email-media-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .email-media-label { display:flex; align-items:center; gap:5px; font-size:0.73rem; font-weight:700; color:var(--navy); cursor:pointer; }
+    .email-media-label input { width:auto; }
     .size-meter { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:#f8fafc; margin-bottom:12px; font-size:0.83rem; font-weight:700; }
     .size-meter.over-limit { background:#fef2f2; border-color:#ef4444; color:#991b1b; }
     .link-preview-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.8rem; word-break:break-all; }
@@ -202,7 +209,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.4</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.5</div>
     </div>
   </div>
 
@@ -576,9 +583,10 @@
     <div class="lightbox-fullscreen-stage" onclick="event.stopPropagation();">
       <div class="lightbox-top-bar">
         <span id="lightbox-titulo" class="lightbox-title-pill">Visualização</span>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="lightbox-select-btn" class="btn-gold btn-sm" onclick="alternarSelecaoLightbox()">☑ Selecionar</button>
           <a id="lightbox-drive-link" href="#" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Abrir no Drive</a>
-          <button type="button" class="btn-gold btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
+          <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-lightbox')">✕ Fechar</button>
         </div>
       </div>
       <button type="button" class="lightbox-nav-btn lightbox-nav-prev" onclick="navegarLightbox(-1)">‹</button>
@@ -607,14 +615,14 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_4";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_5";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
     let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}" };
     let materialSelecionadoFiltro = "", statusVitrineAtual = "Available", statusBlocosAtual = "Available", statusListaAtual = "Available";
     let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", blocoBulkAtual = "";
-    let offlineImagesCache = {}, vitrineFotosLista = [], bundlesFotosLista = [], midiaGaleriaAtual = [], midiaSelecionadasIdx = new Set(), midiaBundleAtual = null, lightboxLista = [], lightboxIdx = -1;
+    let offlineImagesCache = {}, vitrineFotosLista = [], bundlesFotosLista = [], emailFotosLista = [], midiaGaleriaAtual = [], midiaSelecionadasIdx = new Set(), midiaBundleAtual = null, lightboxLista = [], lightboxIdx = -1;
 
     let emailMediaSelection = new Map();
     let emailFileCache = new Map();
@@ -735,7 +743,7 @@
         if (t) t.classList.toggle("active", a === aba);
       });
       if (aba === "materiais" || aba === "blocos") carregarTudoEstoque(todosBundles.length > 0);
-      if (aba === "emails") { renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); }
+      if (aba === "emails") { renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); calcularTamanhoAnexosEmail(); }
       if (aba === "clientes") renderizarClientes(todosClientes);
       if (aba === "usuarios") carregarUsuarios();
     }
@@ -953,11 +961,33 @@
             const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
             const fIdx = bundlesFotosLista.length;
-            bundlesFotosLista.push({ tipo:"image", src:foto, fileId:b.FotoPrincipalId||"", titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
+            bundlesFotosLista.push({ tipo:"image", src:foto, fileId:b.FotoPrincipalId||"", itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
             return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')">📲 WhatsApp</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
           }).join("") + `</div></div>`;
       }).join("");
       atualizarBarraLote();
+    }
+
+    function atualizarBotaoSelecionarLightbox() {
+      const btn = document.getElementById("lightbox-select-btn");
+      const item = lightboxLista[lightboxIdx];
+      if (!btn || !item || !item.itemKey) {
+        if (btn) btn.style.display = "none";
+        return;
+      }
+      btn.style.display = "inline-flex";
+      const isSel = selecaoLoteKeys.has(item.itemKey);
+      btn.className = isSel ? "btn-emerald btn-sm" : "btn-gold btn-sm";
+      btn.textContent = isSel ? "✓ Selecionado" : "☑ Selecionar";
+    }
+
+    function alternarSelecaoLightbox() {
+      const item = lightboxLista[lightboxIdx];
+      if (!item || !item.itemKey) return;
+      const next = !selecaoLoteKeys.has(item.itemKey);
+      toggleLote(item.itemKey, next);
+      atualizarBotaoSelecionarLightbox();
+      toast(next ? "✓ Item selecionado!" : "Item removido da seleção.");
     }
 
     function abrirLightboxLista(lista, idx) {
@@ -966,6 +996,7 @@
       lightboxIdx = Math.max(0, Math.min(idx || 0, lightboxLista.length - 1));
       const item = lightboxLista[lightboxIdx];
       document.getElementById("lightbox-titulo").textContent = `${item.titulo} (${lightboxIdx+1}/${lightboxLista.length})`;
+      atualizarBotaoSelecionarLightbox();
       const dl = document.getElementById("lightbox-drive-link");
       if (item.fileId) { dl.href = `https://drive.google.com/file/d/${item.fileId}/view`; dl.style.display = "inline-flex"; } else dl.style.display = "none";
       document.getElementById("lightbox-corpo").innerHTML = (item.tipo === "video" && item.videoId)
@@ -987,7 +1018,7 @@
         fid = String(fid || "").trim();
         if (!fid || seen.has(fid)) return;
         seen.add(fid);
-        midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, fileId:fid, titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
+        midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
       };
       addFoto(b.FotoPrincipalId, "Principal");
       (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Close ${i+1}`));
@@ -995,7 +1026,7 @@
       (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>{
         if (seen.has(fid)) return;
         seen.add(fid);
-        midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` });
+        midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` });
       });
       midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i));
       renderizarGridMidias();
@@ -1123,6 +1154,24 @@
       else if (forceAppendIfEmpty || !baseText) ta.value = baseText ? `${baseText}\n\n${blocoFinal}` : `Hello {contato},\n\nPlease find our selection below:\n\n${blocoFinal}`;
     }
 
+    function somarBytesSelecionadosCache() {
+      const seen = new Set();
+      let total = 0;
+      obterItensLote().forEach(b => {
+        const set = emailMediaSelection.get(chaveItem(b));
+        if (!set) return;
+        set.forEach(token => {
+          const [fid] = token.split("|");
+          if (!fid || seen.has(fid)) return;
+          seen.add(fid);
+          const c = emailFileCache.get(fid);
+          if (c && typeof c.sizeBytes === "number") total += c.sizeBytes;
+        });
+      });
+      emailTotalBytes = total;
+      atualizarMedidor20MB();
+    }
+
     function renderizarGruposEmail() {
       const box = document.getElementById("email-grupos-container");
       if (!box) return;
@@ -1131,23 +1180,47 @@
         box.innerHTML = '<div class="loading">Nenhum item selecionado. Marque chapas/bundles em Bundles e clique em ✉ E-mail.</div>';
         emailTotalBytes = 0; atualizarMedidor20MB(); return;
       }
+      emailFotosLista = [];
       box.innerHTML = itens.map(b => {
         const k = chaveItem(b);
         if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
         const sel = emailMediaSelection.get(k);
         const entries = [];
-        if (b.FotoPrincipalId) entries.push({ fid:b.FotoPrincipalId, tipo:"image", label:"Principal" });
-        (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"image", label:`Close ${i+1}` }));
-        (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"image", label:`Backlight ${i+1}` }));
-        (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>entries.push({ fid, tipo:"video", label:`Vídeo ${i+1}` }));
+        const seenFid = new Set();
+        const pushEntry = (fid, tipo, label) => {
+          fid = String(fid || "").trim();
+          if (!fid || seenFid.has(fid)) return;
+          seenFid.add(fid);
+          entries.push({ fid, tipo, label });
+        };
+        pushEntry(b.FotoPrincipalId, "image", "Principal");
+        (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"image",`Close ${i+1}`));
+        (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"image",`Backlight ${i+1}`));
+        (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"video",`Vídeo ${i+1}`));
+
         const tituloGrupo = `Bundle ${b.Bundle || "-"} • Block ${b.Bloco || "-"} ${b.Chapa ? "• Slab " + b.Chapa : ""} — ${b.Material || "A Classificar"}`;
-        return `<div class="email-bundle-group"><div class="email-bundle-head"><strong>${escHtml(tituloGrupo)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'all')">Tudo</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'photos')">Só fotos</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'none')">Limpar</button></div></div><div class="email-media-chips">` +
+        return `<div class="email-bundle-group"><div class="email-bundle-head"><strong>${escHtml(tituloGrupo)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'all')">Tudo</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'photos')">Só fotos</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'none')">Limpar</button></div></div><div class="email-media-grid">` +
           entries.map(e => {
             const token = `${e.fid}|${e.tipo}|${e.label}`, ck = sel.has(token)?"checked":"", cached = emailFileCache.get(e.fid);
             const mbTxt = cached ? ` (${(cached.sizeBytes/(1024*1024)).toFixed(1)}MB)` : "";
-            return `<label class="bundle-chip"><input type="checkbox" ${ck} data-key="${escHtml(k)}" data-token="${escHtml(token)}" onchange="toggleGrupoEmailMidia(this.dataset.key,this.dataset.token,this.checked)"><span>${escHtml(e.label)}${mbTxt}</span></label>`;
+            const thumbSrc = offlineImagesCache[e.fid] || `https://drive.google.com/thumbnail?id=${e.fid}&sz=w600`;
+            const fIdx = emailFotosLista.length;
+            emailFotosLista.push({
+              tipo: e.tipo,
+              src: e.tipo === "image" ? (offlineImagesCache[e.fid] || `https://drive.google.com/thumbnail?id=${e.fid}&sz=w1200`) : "",
+              videoId: e.tipo === "video" ? e.fid : "",
+              fileId: e.fid,
+              itemKey: k,
+              titulo: `${b.Material||"Material"} — ${e.label}`,
+              subtitulo: `Block ${b.Bloco||"-"}`
+            });
+            const thumbHtml = e.tipo === "video"
+              ? `<span>▶ ${escHtml(e.label)}</span>`
+              : `<img src="${thumbSrc}" alt="${escHtml(e.label)}">`;
+            return `<div class="email-media-card ${ck?"checked":""}"><div class="email-media-thumb" data-idx="${fIdx}" onclick="abrirLightboxLista(emailFotosLista, Number(this.dataset.idx))">${thumbHtml}</div><label class="email-media-label"><input type="checkbox" ${ck} data-key="${escHtml(k)}" data-token="${escHtml(token)}" onchange="toggleGrupoEmailMidia(this.dataset.key,this.dataset.token,this.checked)"><span>${escHtml(e.label)}${mbTxt}</span></label></div>`;
           }).join("") + `</div></div>`;
       }).join("");
+      somarBytesSelecionadosCache();
       sincronizarLinkNoCorpoEmail(false);
     }
 
@@ -1162,12 +1235,14 @@
       }
       emailMediaSelection.set(k, set); renderizarGruposEmail(); calcularTamanhoAnexosEmail();
     }
-    function toggleGrupoEmailMidia(k, token, on) { if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set()); const set = emailMediaSelection.get(k); if (on) set.add(token); else set.delete(token); calcularTamanhoAnexosEmail(); }
+    function toggleGrupoEmailMidia(k, token, on) { if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set()); const set = emailMediaSelection.get(k); if (on) set.add(token); else set.delete(token); somarBytesSelecionadosCache(); renderizarGruposEmail(); calcularTamanhoAnexosEmail(); }
     function marcarApenasFotosEmail() { obterItensLote().forEach(b => setGrupoEmailMidias(chaveItem(b), "photos")); }
 
     async function calcularTamanhoAnexosEmail() {
       const itens = obterItensLote(), tokens = [];
       itens.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (set) set.forEach(t => tokens.push({ item:b, token:t })); });
+      const btn = document.querySelector('#view-emails button[onclick="calcularTamanhoAnexosEmail()"]');
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Calculando..."; }
       let total = 0;
       for (const entry of tokens) {
         const [fid, tipo, label] = entry.token.split("|");
@@ -1177,6 +1252,7 @@
           total += c.sizeBytes;
         }
       }
+      if (btn) { btn.disabled = false; btn.textContent = "⚖ Calcular MB"; }
       emailTotalBytes = total; atualizarMedidor20MB(); renderizarGruposEmail();
     }
 
