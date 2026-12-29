@@ -229,7 +229,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.0</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.1</div>
     </div>
   </div>
 
@@ -379,7 +379,7 @@
                 <div class="form-group"><label>Cliente</label><input type="text" id="b-reserved-by"></div>
                 <div class="form-group"><label>Reserva válida até</label><input type="date" id="b-reserva-ate"></div>
               </div>
-              <div class="form-group"><label>Observações (aparece no rodapé e na legenda)</label><input type="text" id="b-obs" placeholder="Ex.: Honed, Leathered, resinado, pronto para embarque..."></div>
+              <div class="form-group"><label>Observações (aparece na legenda)</label><input type="text" id="b-obs" placeholder="Ex.: Honed, Leathered, resinado, pronto para embarque..."></div>
               <div style="display:flex; gap:8px;">
                 <button type="submit">Salvar na Planilha</button>
                 <button type="button" class="btn-outline" onclick="fecharFormBundle()">Cancelar</button>
@@ -569,14 +569,14 @@
     </div>
   </div>
 
-  <!-- MODAL SHARE / WHATSAPP / RODAPÉ -->
+  <!-- MODAL SHARE / WHATSAPP / RODAPÉ FINO -->
   <div id="modal-share" class="modal-backdrop">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div><h3 id="share-title">Baixar / Enviar para WhatsApp</h3><p id="share-subtitle"></p></div>
         <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-share')">✕</button>
       </div>
-      <div class="switch-row"><label><input type="checkbox" id="opt-with-footer" checked onchange="atualizarPreviaRodapeModal()"> 🖼 Com rodapé na chapa (medidas, preço e obs.)</label></div>
+      <div class="switch-row"><label><input type="checkbox" id="opt-with-footer" checked onchange="atualizarPreviaRodapeModal()"> 🖼 Com rodapé fino na chapa (material, espessura, bloco e bundle/chapa)</label></div>
       <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked onchange="toggleCaptionWrap()"> 📝 Incluir legenda pronta</label></div>
       <div id="footer-preview-box" class="footer-preview-box">
         <img id="footer-preview-img" alt="Prévia da chapa com rodapé">
@@ -696,7 +696,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_0";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_1";
     const HOLD_STORAGE_KEY = "pazigram_hold_dates_v1";
     const OFFER_HISTORY_KEY = "pazigram_offer_history_v1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
@@ -1205,17 +1205,57 @@
       renderizarGridMidias();
       document.getElementById("modal-midia").style.display = "flex";
     }
+
     function renderizarGridMidias() {
       document.getElementById("midia-sel-count").textContent = midiaSelecionadasIdx.size;
       const box = document.getElementById("midia-lista-container");
       if (!midiaGaleriaAtual.length) { box.innerHTML = '<p class="loading">Sem mídia vinculada.</p>'; return; }
+      const mainFid = String(midiaBundleAtual?.FotoPrincipalId || "").trim();
       box.innerHTML = `<div class="media-grid">` + midiaGaleriaAtual.map((g,i) => {
         const ck = midiaSelecionadasIdx.has(i)?"checked":"";
         const prev = g.tipo==="video"?`<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`:`<img src="${g.thumb || g.src}">`;
         const driveUrl = g.fileId ? `https://drive.google.com/file/d/${g.fileId}/view` : "#";
-        return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} data-idx="${i}" onchange="toggleMidiaSelecionada(Number(this.dataset.idx),this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${prev}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-mat btn-sm" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.fileId?`<a href="${driveUrl}" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
+        const isMain = g.tipo === "image" && g.fileId && g.fileId === mainFid;
+        const btnPrincipal = g.tipo === "image" && g.fileId
+          ? (isMain
+              ? `<button type="button" class="btn-emerald btn-sm staff-only" disabled>✓ Principal</button>`
+              : `<button type="button" class="btn-gold btn-sm staff-only" data-fid="${escHtml(g.fileId)}" onclick="definirFotoPrincipalManual(this.dataset.fid)">⭐ Principal</button>`)
+          : "";
+        return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} data-idx="${i}" onchange="toggleMidiaSelecionada(Number(this.dataset.idx),this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${prev}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${btnPrincipal}<button type="button" class="btn-mat btn-sm" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.fileId?`<a href="${driveUrl}" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
       }).join("") + `</div>`;
     }
+
+    async function definirFotoPrincipalManual(novoFid) {
+      const b = midiaBundleAtual;
+      if (!b || !novoFid) return;
+      const oldFid = String(b.FotoPrincipalId || "").trim();
+      if (oldFid === novoFid) return;
+
+      let closes = (b.CloseIds || "").split(",").map(s => s.trim()).filter(Boolean).filter(id => id !== novoFid);
+      let backlights = (b.BacklightIds || "").split(",").map(s => s.trim()).filter(Boolean).filter(id => id !== novoFid);
+      if (oldFid && !closes.includes(oldFid) && !backlights.includes(oldFid)) closes.unshift(oldFid);
+
+      const item = Object.assign({}, b, {
+        FotoPrincipalId: novoFid,
+        CloseIds: closes.join(", "),
+        BacklightIds: backlights.join(", ")
+      });
+
+      toast("Atualizando foto principal...");
+      try {
+        const res = await chamarAPI({ action: "saveBundle", item });
+        if (res && res.ok) {
+          aplicarBundlesDoServidor(res.bundles || todosBundles);
+          abrirModalMidia(chaveItem(item));
+          toast("✓ Foto principal atualizada!");
+        } else {
+          toast("Erro: " + (res?.error || "Não foi possível salvar a foto principal."));
+        }
+      } catch (err) {
+        toast("Erro: " + err.message);
+      }
+    }
+
     function toggleMidiaSelecionada(idx, on) { if (on) midiaSelecionadasIdx.add(idx); else midiaSelecionadasIdx.delete(idx); renderizarGridMidias(); }
     function selecionarTodasMidias(on) { midiaSelecionadasIdx = on ? new Set(midiaGaleriaAtual.map((_,i)=>i)) : new Set(); renderizarGridMidias(); }
     function obterMidiasSelecionadas() { return [...midiaSelecionadasIdx].sort((a,b)=>a-b).map(i=>midiaGaleriaAtual[i]).filter(Boolean); }
@@ -1262,7 +1302,7 @@
       if (!win) toast("Pop-up bloqueado — texto copiado.");
     }
 
-    // ==================== RODAPÉ NA CHAPA (CANVAS) ====================
+    // ==================== RODAPÉ FINO NA CHAPA (CANVAS) ====================
     async function renderizarImagemComRodape(item) {
       const fid = String(item?.FotoPrincipalId || "").trim();
       if (!fid) return null;
@@ -1279,7 +1319,7 @@
 
       const w = img.naturalWidth || img.width || 1200;
       const h = img.naturalHeight || img.height || 800;
-      const footerH = Math.max(130, Math.round(h * 0.14));
+      const footerH = Math.max(46, Math.round(h * 0.055));
 
       const canvas = document.createElement("canvas");
       canvas.width = w;
@@ -1291,38 +1331,32 @@
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(0, h, w, footerH);
       ctx.fillStyle = "#eab308";
-      ctx.fillRect(0, h, w, Math.max(6, Math.round(footerH * 0.05)));
+      ctx.fillRect(0, h, w, Math.max(3, Math.round(footerH * 0.07)));
 
-      const pad = Math.round(w * 0.025);
-      const titleSize = Math.max(22, Math.round(footerH * 0.24));
-      const metaSize = Math.max(16, Math.round(footerH * 0.16));
+      const bundleTxt = String(item.Bundle || "").trim();
+      const chapaTxt = String(item.Chapa || "").trim();
+      const ident = (bundleTxt && bundleTxt !== "-")
+        ? `Bundle ${bundleTxt}`
+        : (chapaTxt ? `Slab ${chapaTxt}` : "");
 
-      ctx.fillStyle = "#eab308";
-      ctx.font = `800 ${titleSize}px Arial, sans-serif`;
-      const titulo = `PAZIGRAM • ${item.Material || "A Classificar"} ${item.Espessura || ""}`.trim();
-      ctx.fillText(titulo, pad, h + Math.round(footerH * 0.36));
+      const partes = [
+        `${item.Material || "Material"} ${item.Espessura || ""}`.trim(),
+        item.Bloco ? `Block ${item.Bloco}` : "",
+        ident
+      ].filter(Boolean);
 
-      const c = parseFloat(String(item.Comprimento || "").replace(",", "."));
-      const a = parseFloat(String(item.Altura || "").replace(",", "."));
-      const m2 = (!isNaN(c) && !isNaN(a)) ? ((c * a) / 10000) : 0;
-      const medTxt = (!isNaN(c) && !isNaN(a)) ? `${c}×${a} cm (${m2.toFixed(2)} m² / ${(m2 * 10.7639).toFixed(1)} sq ft)` : "Sob consulta";
-      const linha1 = `Block ${item.Bloco || "-"}  |  Bundle ${item.Bundle || "-"}  |  Slab ${item.Chapa || "-"}  |  ${medTxt}`;
-      const linha2 = [
-        item.Preco ? `Price: US$ ${item.Preco}` : "Price: On request",
-        item.Obs ? `Obs: ${item.Obs}` : ""
-      ].filter(Boolean).join("   •   ");
+      const textoBarra = partes.join("  •  ");
+      const fontSize = Math.max(16, Math.round(footerH * 0.46));
 
       ctx.fillStyle = "#f8fafc";
-      ctx.font = `600 ${metaSize}px Arial, sans-serif`;
-      ctx.fillText(linha1.slice(0, 110), pad, h + Math.round(footerH * 0.63));
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = `500 ${metaSize}px Arial, sans-serif`;
-      ctx.fillText(linha2.slice(0, 120), pad, h + Math.round(footerH * 0.87));
+      ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillText(textoBarra, w / 2, h + Math.round(footerH * 0.54), w - Math.round(w * 0.04));
 
       const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
       const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-      return { blob, dataUrl, fileName: `${montarNomeDownload(item)}_footer.jpg` };
+      return { blob, dataUrl, fileName: `${montarNomeDownload(item)}.jpg` };
     }
 
     async function atualizarPreviaRodapeModal() {
@@ -1729,7 +1763,9 @@
         localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
       }
       const item = Object.assign({}, cur, { ID:idVal, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:st, Cliente:document.getElementById("b-reserved-by").value, ReservaAte:resAte, Obs:document.getElementById("b-obs").value });
-      const res = await chamarAPI({ action:"saveBundle", item }); if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Salvo!"); } fecharFormBundle();
+      const res = await chamarAPI({ action:"saveBundle", item });
+      if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Salvo!"); fecharFormBundle(); }
+      else toast("Erro ao salvar: " + (res?.error || "falha no servidor"));
     });
 
     function baixarCSVEstoque() {
