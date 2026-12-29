@@ -111,7 +111,6 @@
     .hold-exp { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }
     .group-badge { display:inline-block; background:#e0e7ff; color:#1e3a8a; font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:99px; margin-left:6px; }
     .group-VIP { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }
-    .folder-rule-note { font-size:0.78rem; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 12px; border-radius:9px; margin-bottom:12px; }
 
     .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
     .filters { display:flex; gap:8px; flex-wrap:wrap; flex:1; align-items:center; }
@@ -231,7 +230,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.3</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.4.0</div>
     </div>
   </div>
 
@@ -284,9 +283,6 @@
           </div>
         </div>
         <div class="card">
-          <div class="folder-rule-note staff-only">
-            📁 <strong>Regra de pastas ativa:</strong> o <em>Sync Drive</em> lê apenas arquivos soltos na pasta do bloco (ignorando subpastas como antigas/levigadas/closes). Subpastas só migram quando o bloco inteiro muda de status (sem sobrar itens <em>Available</em>).
-          </div>
           <div class="toolbar">
             <div class="filters">
               <div class="status-toggle-group">
@@ -599,12 +595,11 @@
     </div>
   </div>
 
-  <!-- MODAL LOTE STATUS + PRAZO DE RESERVA + REGRA DE SUBPASTAS -->
+  <!-- MODAL LOTE STATUS + PRAZO DE RESERVA -->
   <div id="modal-lote-status" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="lote-status-titulo">Alterar Status em Lote</h3>
       <p id="lote-status-desc"></p>
-      <div id="lote-subfolder-rule-info" class="folder-rule-note"></div>
       <div class="form-group" id="lote-cliente-wrap"><label>Cliente / Destino</label><input type="text" id="lote-cliente-nome"></div>
       <div class="form-group" id="lote-reserva-wrap"><label>Reserva válida até (Hold Timer)</label><input type="date" id="lote-reserva-ate"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -618,9 +613,6 @@
   <div id="modal-config" class="modal-backdrop">
     <div class="modal-box">
       <h3>⚙ Configuração</h3>
-      <div class="folder-rule-note">
-        📁 <strong>Pastas &amp; Subpastas:</strong> o <em>Sync Drive</em> ignora subpastas na leitura dos blocos. Quando o status muda, as subpastas só acompanham o bloco se não restar nenhum bundle/slab <em>Available</em> daquele bloco.
-      </div>
       <div class="form-group"><label>Pasta Disponíveis (Link ou ID)</label><input type="text" id="cfg-pasta-disp"></div>
       <div class="form-group"><label>Pasta Reservados (Link ou ID)</label><input type="text" id="cfg-pasta-res"></div>
       <div class="form-group"><label>Pasta Vendidos (Link ou ID)</label><input type="text" id="cfg-pasta-sold"></div>
@@ -705,7 +697,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_3";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_4_0";
     const HOLD_STORAGE_KEY = "pazigram_hold_dates_v1";
     const OFFER_HISTORY_KEY = "pazigram_offer_history_v1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
@@ -715,7 +707,7 @@
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
     let holdDatesLocal = {}, historicoOfertas = [];
-    let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}", IGNORE_SUBFOLDERS_ON_SYNC:true, MOVE_SUBFOLDERS_ONLY_WHEN_BLOCK_EMPTIES:true };
+    let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}" };
     let materialSelecionadoFiltro = "", statusVitrineAtual = "Available", statusBlocosAtual = "Available", statusListaAtual = "Available";
     let abaAtual = "materiais", ultimaCargaMs = 0, ultimaAssinaturaBundles = "";
     let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", pendingBlockStatusContext = [], blocoBulkAtual = "";
@@ -740,7 +732,6 @@
       async clear() { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("imgs", "readwrite"); tx.objectStore("imgs").clear(); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
     };
 
-    // ==================== CARREGAMENTO RESILIENTE DE IMAGENS ====================
     function urlFotoDrive(fid, size = 800, stage = 0) {
       fid = String(fid || "").trim();
       if (!fid) return "";
@@ -748,19 +739,16 @@
       if (stage === 1) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fid)}&sz=w${size}`;
       return "";
     }
-
     function obterSrcInicialFoto(fid, size = 800) {
       fid = String(fid || "").trim();
       if (!fid) return "";
       if (size < 1600 && offlineImagesCache[fid]) return offlineImagesCache[fid];
       return urlFotoDrive(fid, size, 0);
     }
-
     function criarImgTag(src, fid, size = 800, step = 0, extraStyle = "") {
       const stAttr = extraStyle ? ` style="${extraStyle}"` : "";
       return `<img src="${escHtml(src)}" data-fid="${escHtml(fid)}" data-sz="${size}" data-step="${step}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="aoCarregarImagem(this)" onerror="tratarErroImagem(this)"${stAttr}>`;
     }
-
     function criarMiniaturaLeveDataUrl(rawDataUrl, maxW = 700) {
       return new Promise((resolve) => {
         const im = new Image();
@@ -780,19 +768,15 @@
         im.src = rawDataUrl;
       });
     }
-
     function aoCarregarImagem(img) {
       if (!img) return;
-      img.style.visibility = "visible";
-      img.style.display = "block";
+      img.style.visibility = "visible"; img.style.display = "block";
       const parent = img.parentElement;
       if (parent) parent.querySelectorAll(".img-proxy-badge, .img-err-ph").forEach(el => el.remove());
     }
-
     function mostrarPlaceholderErroImg(img) {
       if (!img) return;
-      img.onerror = null;
-      img.style.display = "none";
+      img.onerror = null; img.style.display = "none";
       const parent = img.parentElement;
       if (parent) {
         parent.querySelectorAll(".img-proxy-badge").forEach(el => el.remove());
@@ -804,43 +788,24 @@
         }
       }
     }
-
     function enfileirarFallbackBase64(fid, img) {
       if (fallbackFailedSet.has(fid)) { mostrarPlaceholderErroImg(img); return; }
-      if (offlineImagesCache[fid]) {
-        img.dataset.step = "3";
-        img.style.visibility = "visible";
-        img.src = offlineImagesCache[fid];
-        return;
-      }
+      if (offlineImagesCache[fid]) { img.dataset.step = "3"; img.style.visibility = "visible"; img.src = offlineImagesCache[fid]; return; }
       img.style.visibility = "hidden";
       const parent = img.parentElement;
       if (parent && !parent.querySelector(".img-proxy-badge")) {
-        const b = document.createElement("div");
-        b.className = "img-proxy-badge";
-        b.textContent = "Carregando...";
-        parent.appendChild(b);
+        const b = document.createElement("div"); b.className = "img-proxy-badge"; b.textContent = "Carregando..."; parent.appendChild(b);
       }
-      if (!fallbackAvisouUsuario) {
-        fallbackAvisouUsuario = true;
-        toast("Links diretos do Drive falharam — carregando fotos pelo servidor alternativo...");
-      }
-      if (!fallbackInQueue.has(fid)) {
-        fallbackInQueue.add(fid);
-        fallbackQueue.push(fid);
-        processarFilaFallback();
-      }
+      if (!fallbackAvisouUsuario) { fallbackAvisouUsuario = true; toast("Carregando fotos pelo servidor alternativo..."); }
+      if (!fallbackInQueue.has(fid)) { fallbackInQueue.add(fid); fallbackQueue.push(fid); processarFilaFallback(); }
     }
-
     async function processarFilaFallback() {
       while (fallbackWorkers < FALLBACK_CONCURRENCY && fallbackQueue.length > 0) {
-        const fid = fallbackQueue.shift();
-        fallbackInQueue.delete(fid);
+        const fid = fallbackQueue.shift(); fallbackInQueue.delete(fid);
         if (fallbackFailedSet.has(fid)) continue;
         fallbackWorkers++;
         try {
-          let fullUrl = "";
-          let thumbUrl = offlineImagesCache[fid] || "";
+          let fullUrl = "", thumbUrl = offlineImagesCache[fid] || "";
           if (!thumbUrl) {
             const r = await buscarArquivoDriveBase64(fid);
             if (r && r.base64) {
@@ -848,46 +813,28 @@
               thumbUrl = await criarMiniaturaLeveDataUrl(fullUrl, 700);
               offlineImagesCache[fid] = thumbUrl;
               try { await IDB.set(fid, thumbUrl); } catch (e) {}
-            } else {
-              fallbackFailedSet.add(fid);
-            }
+            } else fallbackFailedSet.add(fid);
           }
           const els = Array.from(document.querySelectorAll("img[data-fid]")).filter(el => el.dataset.fid === fid);
           if (thumbUrl || fullUrl) {
             els.forEach(el => {
               const target = (Number(el.dataset.sz || 800) >= 1600 && fullUrl) ? fullUrl : (thumbUrl || fullUrl);
-              el.dataset.step = "3";
-              el.style.visibility = "visible";
-              el.src = target;
+              el.dataset.step = "3"; el.style.visibility = "visible"; el.src = target;
             });
-          } else {
-            els.forEach(mostrarPlaceholderErroImg);
-          }
+          } else els.forEach(mostrarPlaceholderErroImg);
         } catch (e) {
           fallbackFailedSet.add(fid);
           Array.from(document.querySelectorAll("img[data-fid]")).filter(el => el.dataset.fid === fid).forEach(mostrarPlaceholderErroImg);
-        } finally {
-          fallbackWorkers--;
-        }
+        } finally { fallbackWorkers--; }
       }
     }
-
     function tratarErroImagem(img) {
       if (!img) return;
       const fid = String(img.dataset.fid || "").trim();
       if (!fid) { mostrarPlaceholderErroImg(img); return; }
-      const size = Number(img.dataset.sz || 800);
-      const step = Number(img.dataset.step || 0);
-      if (step === 0) {
-        img.dataset.step = "1";
-        img.src = urlFotoDrive(fid, size, 1);
-        return;
-      }
-      if (step === 1) {
-        img.dataset.step = "2";
-        enfileirarFallbackBase64(fid, img);
-        return;
-      }
+      const size = Number(img.dataset.sz || 800), step = Number(img.dataset.step || 0);
+      if (step === 0) { img.dataset.step = "1"; img.src = urlFotoDrive(fid, size, 1); return; }
+      if (step === 1) { img.dataset.step = "2"; enfileirarFallbackBase64(fid, img); return; }
       mostrarPlaceholderErroImg(img);
     }
 
@@ -897,10 +844,7 @@
       try { historicoOfertas = JSON.parse(localStorage.getItem(OFFER_HISTORY_KEY) || "[]"); } catch (e) {}
       try {
         const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
-        if (raw) {
-          const snap = JSON.parse(raw);
-          if (snap && snap.capas && typeof snap.capas === "object") capasMateriais = snap.capas;
-        }
+        if (raw) { const snap = JSON.parse(raw); if (snap?.capas && typeof snap.capas === "object") capasMateriais = snap.capas; }
       } catch (e) {}
       document.addEventListener("click", () => fecharMoreMenu());
       const params = new URLSearchParams(window.location.search);
@@ -931,16 +875,9 @@
     async function limparCacheLocal() {
       localStorage.removeItem(OFFLINE_STORAGE_KEY);
       try { await IDB.clear(); } catch (e) {}
-      capasMateriais = {};
-      offlineImagesCache = {};
-      emailFileCache.clear();
-      fallbackQueue = [];
-      fallbackInQueue.clear();
-      fallbackFailedSet.clear();
-      fallbackAvisouUsuario = false;
-      ultimaAssinaturaBundles = "";
-      toast("✓ Cache local limpo!");
-      carregarTudoEstoque(false);
+      capasMateriais = {}; offlineImagesCache = {}; emailFileCache.clear();
+      fallbackQueue = []; fallbackInQueue.clear(); fallbackFailedSet.clear(); fallbackAvisouUsuario = false; ultimaAssinaturaBundles = "";
+      toast("✓ Cache local limpo!"); carregarTudoEstoque(false);
     }
 
     async function chamarAPI(payload) {
@@ -977,36 +914,24 @@
         mats.add(String(b.Material || "A Classificar").trim() || "A Classificar");
         if (b.Bloco) blocosSet.add(String(b.Bloco).trim());
         const st = String(b.Status || "Available");
-        if (st === "Reserved") {
-          totRes++;
-          const hs = calcularStatusHold(b);
-          if (hs && hs.urgent) totHoldExp++;
-        } else if (st !== "Sold") totAv++;
+        if (st === "Reserved") { totRes++; const hs = calcularStatusHold(b); if (hs && hs.urgent) totHoldExp++; }
+        else if (st !== "Sold") totAv++;
       });
       document.getElementById("kpi-mat-count").textContent = mats.size;
       document.getElementById("kpi-blocks-count").textContent = blocosSet.size;
       document.getElementById("kpi-mat-bundles").textContent = totAv;
       document.getElementById("kpi-mat-res").textContent = totRes;
       const holdCard = document.getElementById("kpi-hold-card");
-      if (holdCard) {
-        holdCard.style.display = totHoldExp > 0 ? "block" : "none";
-        document.getElementById("kpi-hold-exp").textContent = totHoldExp;
-      }
+      if (holdCard) { holdCard.style.display = totHoldExp > 0 ? "block" : "none"; document.getElementById("kpi-hold-exp").textContent = totHoldExp; }
     }
 
     function renderizarAbaAtual() {
       if (abaAtual === "materiais") renderizarVitrineMateriais();
       else if (abaAtual === "blocos") renderizarTabelaBlocos();
       else if (abaAtual === "estoque") filtrarBundles();
-      else if (abaAtual === "emails") {
-        atualizarFiltrosClientes();
-        renderizarDestinatariosEmail();
-        renderizarGruposEmail();
-        sincronizarLinkNoCorpoEmail(false);
-      } else if (abaAtual === "clientes") {
-        atualizarFiltrosClientes();
-        filtrarClientes();
-      } else if (abaAtual === "historico") renderizarHistoricoOfertas();
+      else if (abaAtual === "emails") { atualizarFiltrosClientes(); renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); }
+      else if (abaAtual === "clientes") { atualizarFiltrosClientes(); filtrarClientes(); }
+      else if (abaAtual === "historico") renderizarHistoricoOfertas();
       else if (abaAtual === "usuarios") carregarUsuarios();
     }
 
@@ -1015,60 +940,37 @@
       const idsAtivos = new Set(todosBundles.map(chaveItem));
       selecaoLoteKeys.forEach(k => { if (!idsAtivos.has(k)) selecaoLoteKeys.delete(k); });
       localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
-      atualizarFiltrosDinamicos();
-      atualizarKPIs();
-      atualizarBarraLote();
+      atualizarFiltrosDinamicos(); atualizarKPIs(); atualizarBarraLote();
       const sig = JSON.stringify(todosBundles.map(b => [b.ID, b.Material, b.Bloco, b.Bundle, b.Chapa, b.Status, b.FotoPrincipalId, b.CloseIds, b.BacklightIds, b.VideoIds, b.Preco, b.Cliente, b.Comprimento, b.Altura, b.ReservaAte, b.Obs]));
-      if (forceRender || sig !== ultimaAssinaturaBundles) {
-        ultimaAssinaturaBundles = sig;
-        renderizarAbaAtual();
-      }
+      if (forceRender || sig !== ultimaAssinaturaBundles) { ultimaAssinaturaBundles = sig; renderizarAbaAtual(); }
     }
 
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 4200); }
     function fecharModal(id) { if (id === "modal-lightbox") document.getElementById("lightbox-corpo").innerHTML = ""; document.getElementById(id).style.display = "none"; }
 
-    // ==================== HOLD TIMER (PRAZO DE RESERVA) ====================
-    function obterDataReservaItem(b) {
-      return b?.ReservaAte || holdDatesLocal[chaveItem(b)] || "";
-    }
+    function obterDataReservaItem(b) { return b?.ReservaAte || holdDatesLocal[chaveItem(b)] || ""; }
     function calcularStatusHold(b) {
       if ((b?.Status || "Available") !== "Reserved") return null;
-      const dtStr = obterDataReservaItem(b);
-      if (!dtStr) return null;
+      const dtStr = obterDataReservaItem(b); if (!dtStr) return null;
       const hoje = new Date(); hoje.setHours(0,0,0,0);
-      const alvo = new Date(dtStr + "T00:00:00");
-      if (isNaN(alvo.getTime())) return null;
+      const alvo = new Date(dtStr + "T00:00:00"); if (isNaN(alvo.getTime())) return null;
       const diffDias = Math.ceil((alvo - hoje) / (1000 * 60 * 60 * 24));
       if (diffDias < 0) return { expired: true, urgent: true, label: `⚠ Vencida há ${Math.abs(diffDias)}d` };
       if (diffDias === 0) return { expired: false, urgent: true, label: "⏳ Vence hoje" };
       if (diffDias <= 2) return { expired: false, urgent: true, label: `⏳ Vence em ${diffDias}d` };
       return { expired: false, urgent: false, label: `⏳ Até ${dtStr.split("-").reverse().join("/")}` };
     }
-    function dataDaquiNDias(n) {
-      const d = new Date(); d.setDate(d.getDate() + n);
-      return d.toISOString().slice(0, 10);
-    }
+    function dataDaquiNDias(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 
-    // ==================== HISTÓRICO DE OFERTAS ====================
     function registrarOfertaHistorico(canal, destinatarios, itens, obsExtra) {
-      const reg = {
-        id: "OF-" + Date.now(),
-        data: new Date().toLocaleString("pt-BR"),
-        canal,
-        destinatarios: destinatarios || "WhatsApp / Direto",
-        itens: (itens || []).map(b => `${b.Material||"A Classificar"} Blk ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`.trim()),
-        obs: obsExtra || ""
-      };
+      const reg = { id: "OF-" + Date.now(), data: new Date().toLocaleString("pt-BR"), canal, destinatarios: destinatarios || "WhatsApp / Direto", itens: (itens || []).map(b => `${b.Material||"A Classificar"} Blk ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`.trim()), obs: obsExtra || "" };
       historicoOfertas.unshift(reg);
       if (historicoOfertas.length > 300) historicoOfertas = historicoOfertas.slice(0, 300);
       localStorage.setItem(OFFER_HISTORY_KEY, JSON.stringify(historicoOfertas));
       renderizarHistoricoOfertas();
     }
     function renderizarHistoricoOfertas() {
-      const box = document.getElementById("lista-historico");
-      const tot = document.getElementById("total-historico");
-      if (!box) return;
+      const box = document.getElementById("lista-historico"), tot = document.getElementById("total-historico"); if (!box) return;
       const q = (document.getElementById("busca-historico")?.value || "").toLowerCase();
       const filt = historicoOfertas.filter(h => !q || `${h.destinatarios} ${h.canal} ${h.itens.join(" ")} ${h.obs}`.toLowerCase().includes(q));
       if (tot) tot.textContent = filt.length;
@@ -1082,16 +984,13 @@
     }
     function limparHistoricoOfertas() {
       if (!confirm("Limpar todo o histórico local de ofertas?")) return;
-      historicoOfertas = [];
-      localStorage.removeItem(OFFER_HISTORY_KEY);
-      renderizarHistoricoOfertas();
+      historicoOfertas = []; localStorage.removeItem(OFFER_HISTORY_KEY); renderizarHistoricoOfertas();
     }
 
     function ativarModoClienteVisualizacao(params) {
       usuarioLogado = { nome: "Cliente", email: "", perfil: "cliente" };
       document.body.classList.add("logged-in", "client-public-view");
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("app-screen").style.display = "block";
+      document.getElementById("login-screen").style.display = "none"; document.getElementById("app-screen").style.display = "block";
       document.getElementById("header-usuario").textContent = "Catálogo do Cliente";
       const st = params.get("status");
       if (st === "Available" || st === "Reserved") { statusVitrineAtual = st; statusListaAtual = st; }
@@ -1113,8 +1012,7 @@
     });
 
     function abrirPainel() {
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("app-screen").style.display = "block";
+      document.getElementById("login-screen").style.display = "none"; document.getElementById("app-screen").style.display = "block";
       document.getElementById("header-usuario").textContent = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
       document.getElementById("tab-usuarios").style.display = usuarioLogado.perfil === "admin" ? "inline-block" : "none";
       mudarAba("materiais");
@@ -1129,9 +1027,7 @@
         if (t) t.classList.toggle("active", a === aba);
       });
       renderizarAbaAtual();
-      if ((aba === "materiais" || aba === "blocos" || aba === "estoque") && (todosBundles.length === 0 || Date.now() - ultimaCargaMs > RELOAD_COOLDOWN_MS)) {
-        carregarTudoEstoque(todosBundles.length > 0);
-      }
+      if ((aba === "materiais" || aba === "blocos" || aba === "estoque") && (todosBundles.length === 0 || Date.now() - ultimaCargaMs > RELOAD_COOLDOWN_MS)) carregarTudoEstoque(todosBundles.length > 0);
       if (aba === "emails" && obterItensLote().length > 0) calcularTamanhoAnexosEmail();
     }
 
@@ -1154,14 +1050,11 @@
         const res = await fetch(API_URL + "?action=init&t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (data && data.ok) {
-          ultimaCargaMs = Date.now();
-          if (!silencioso) fallbackFailedSet.clear();
+          ultimaCargaMs = Date.now(); if (!silencioso) fallbackFailedSet.clear();
           configApp = Object.assign(configApp, data.config || {});
           if (Array.isArray(data.clients)) todosClientes = data.clients;
-          setModoOffline(false);
-          aplicarBundlesDoServidor(data.bundles || [], !silencioso && ultimaAssinaturaBundles === "");
-          atualizarFiltrosClientes();
-          if (abaAtual === "clientes") filtrarClientes();
+          setModoOffline(false); aplicarBundlesDoServidor(data.bundles || [], !silencioso && ultimaAssinaturaBundles === "");
+          atualizarFiltrosClientes(); if (abaAtual === "clientes") filtrarClientes();
           return;
         }
       } catch (e) {}
@@ -1175,32 +1068,27 @@
     function setModoOffline(on) { const pill = document.getElementById("live-status-pill"); pill.className = on?"live-pill offline-mode":"live-pill"; pill.innerHTML = `<span class="live-dot"></span> ${on?"Offline":"Ao Vivo"}`; document.getElementById("offline-banner").style.display = on?"flex":"none"; }
 
     async function sincronizarDoDrive() {
-      toast("Sincronizando arquivos soltos das pastas (ignorando subpastas)...");
+      toast("Sincronizando Drive...");
       try {
         const res = await chamarAPI({ action: "syncDrive", syncOptions: { rootFilesOnly: true, ignoreSubfolders: true } });
         if (res && res.ok) {
-          fallbackFailedSet.clear();
-          ultimaCargaMs = Date.now();
-          setModoOffline(false);
-          aplicarBundlesDoServidor(res.bundles || [], true);
+          fallbackFailedSet.clear(); ultimaCargaMs = Date.now(); setModoOffline(false); aplicarBundlesDoServidor(res.bundles || [], true);
           const rem = res.result?.remainingFolders || 0;
-          toast(`Novas: ${res.result?.created||0} | Atualizadas: ${res.result?.updated||0}${rem>0?` | Restam ${rem}`:" | Ciclo concluído"}`);
+          toast(`Novas: ${res.result?.created||0} | Atualizadas: ${res.result?.updated||0}${rem>0?` | Restam ${rem}`:" | Concluído"}`);
         } else toast("Erro: " + (res?.error || "Falha na sincronização."));
       } catch (err) { toast("Erro: " + err.message); }
     }
 
     async function sincronizarParaOffline() {
-      toast("Salvando dados e capas offline...");
+      toast("Salvando cópia offline...");
       localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles: todosBundles, capas: capasMateriais, config: configApp }));
       const ids = [...new Set(todosBundles.map(b => b.FotoPrincipalId || "").filter(Boolean))];
       for (const fid of ids) {
         if (!offlineImagesCache[fid]) {
           const r = await buscarArquivoDriveBase64(fid);
           if (r && r.base64) {
-            const rawUrl = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`;
-            const thumbUrl = await criarMiniaturaLeveDataUrl(rawUrl, 700);
-            offlineImagesCache[fid] = thumbUrl;
-            try { await IDB.set(fid, thumbUrl); } catch (e) {}
+            const thumbUrl = await criarMiniaturaLeveDataUrl(`data:${r.mimeType||"image/jpeg"};base64,${r.base64}`, 700);
+            offlineImagesCache[fid] = thumbUrl; try { await IDB.set(fid, thumbUrl); } catch (e) {}
           }
         }
       }
@@ -1232,31 +1120,21 @@
       const catF = (document.getElementById("filtro-cat-vitrine").value || "").toLowerCase();
       const mapa = {};
       todosBundles.forEach(b => {
-        const mat = String(b.Material || "A Classificar").trim() || "A Classificar";
-        const cat = String(b.Categoria || "Natural Stone").trim();
-        const st = String(b.Status || "Available");
+        const mat = String(b.Material || "A Classificar").trim() || "A Classificar", cat = String(b.Categoria || "Natural Stone").trim(), st = String(b.Status || "Available");
         if (!mapa[mat]) mapa[mat] = { material: mat, categoria: cat, avail:0, res:0, sold:0, fotoId:"", fotoStatusId:"" };
-        if (b.FotoPrincipalId) {
-          if (!mapa[mat].fotoId) mapa[mat].fotoId = b.FotoPrincipalId;
-          if (!mapa[mat].fotoStatusId && st === statusVitrineAtual) mapa[mat].fotoStatusId = b.FotoPrincipalId;
-        }
-        if (st === "Reserved") mapa[mat].res++;
-        else if (st === "Sold") mapa[mat].sold++;
-        else mapa[mat].avail++;
+        if (b.FotoPrincipalId) { if (!mapa[mat].fotoId) mapa[mat].fotoId = b.FotoPrincipalId; if (!mapa[mat].fotoStatusId && st === statusVitrineAtual) mapa[mat].fotoStatusId = b.FotoPrincipalId; }
+        if (st === "Reserved") mapa[mat].res++; else if (st === "Sold") mapa[mat].sold++; else mapa[mat].avail++;
       });
       atualizarKPIs();
-
       const lista = Object.values(mapa).filter(m => {
         const tem = statusVitrineAtual==="Available"?m.avail>0:(statusVitrineAtual==="Reserved"?m.res>0:m.sold>0);
         return tem && (m.material.toLowerCase().includes(busca) || m.categoria.toLowerCase().includes(busca)) && (!catF || m.categoria.toLowerCase() === catF);
       }).sort((a,b) => a.material.localeCompare(b.material));
-
       const box = document.getElementById("vitrine-container");
       if (!lista.length) { box.innerHTML = '<div class="loading">Nenhum material neste status.</div>'; return; }
       vitrineFotosLista = [];
       box.innerHTML = `<div class="mat-grid">` + lista.map(m => {
-        const bestFid = m.fotoStatusId || m.fotoId || "";
-        const hasCustomCapa = Boolean(capasMateriais[m.material]);
+        const bestFid = m.fotoStatusId || m.fotoId || "", hasCustomCapa = Boolean(capasMateriais[m.material]);
         const foto = hasCustomCapa ? capasMateriais[m.material] : obterSrcInicialFoto(bestFid, 800);
         const fotoFull = hasCustomCapa ? capasMateriais[m.material] : obterSrcInicialFoto(bestFid, 2000);
         const fotoFid = hasCustomCapa ? "" : bestFid;
@@ -1269,27 +1147,18 @@
     }
 
     function renderizarTabelaBlocos() {
-      const q = (document.getElementById("filtro-bloco-busca").value || "").toLowerCase();
-      const matF = document.getElementById("filtro-bloco-material").value || "";
-      const mapa = {};
+      const q = (document.getElementById("filtro-bloco-busca").value || "").toLowerCase(), matF = document.getElementById("filtro-bloco-material").value || "", mapa = {};
       todosBundles.forEach(b => {
         if ((b.Status || "Available") !== statusBlocosAtual) return;
         const bl = String(b.Bloco || "Sem Bloco").trim();
         if (!mapa[bl]) mapa[bl] = { bloco:bl, itens:[], materiais:new Set(), espessuras:new Set(), bundles:new Set(), videos:0, preco:"", totalM2:0, pend:0 };
-        const g = mapa[bl];
-        g.itens.push(b); g.materiais.add(String(b.Material || "A Classificar").trim());
-        if (b.Espessura) g.espessuras.add(b.Espessura);
-        if (b.Bundle) g.bundles.add(b.Bundle);
-        if (b.Preco && !g.preco) g.preco = b.Preco;
-        const m2 = parseFloat(String(b.M2 || "").replace(",","."));
-        if (!isNaN(m2)) g.totalM2 += m2;
+        const g = mapa[bl]; g.itens.push(b); g.materiais.add(String(b.Material || "A Classificar").trim());
+        if (b.Espessura) g.espessuras.add(b.Espessura); if (b.Bundle) g.bundles.add(b.Bundle); if (b.Preco && !g.preco) g.preco = b.Preco;
+        const m2 = parseFloat(String(b.M2 || "").replace(",",".")); if (!isNaN(m2)) g.totalM2 += m2;
         if (!b.Material || b.Material==="A Classificar" || !b.Comprimento || !b.FotoPrincipalId) g.pend++;
         g.videos += (b.VideoIds || "").split(",").map(s=>s.trim()).filter(Boolean).length;
       });
-      const linhas = Object.values(mapa).filter(g => {
-        const mats = [...g.materiais];
-        return (!matF || mats.includes(matF)) && (!q || `${g.bloco} ${mats.join(" ")} ${[...g.bundles].join(" ")}`.toLowerCase().includes(q));
-      }).sort((a,b) => a.bloco.localeCompare(b.bloco, undefined, { numeric:true }));
+      const linhas = Object.values(mapa).filter(g => { const mats = [...g.materiais]; return (!matF || mats.includes(matF)) && (!q || `${g.bloco} ${mats.join(" ")} ${[...g.bundles].join(" ")}`.toLowerCase().includes(q)); }).sort((a,b) => a.bloco.localeCompare(b.bloco, undefined, { numeric:true }));
       const box = document.getElementById("tabela-blocos-container");
       if (!linhas.length) { box.innerHTML = '<div class="loading">Nenhum bloco encontrado.</div>'; return; }
       box.innerHTML = `<div class="blocks-table-wrap"><table class="blocks-table"><thead><tr><th>Bloco</th><th>Material</th><th>Esp.</th><th>Qtd</th><th>Área Total</th><th>Vídeos</th><th>Preço</th><th>Pendências</th><th>Ações</th></tr></thead><tbody>` +
@@ -1298,41 +1167,25 @@
 
     function abrirModalEditarBloco(bloco) {
       blocoBulkAtual = bloco;
-      const itens = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco);
-      const first = itens[0] || {};
-      const comPreco = itens.filter(i => i.Preco).length;
-      const comCliente = itens.filter(i => i.Cliente).length;
+      const itens = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco), first = itens[0] || {};
+      const comPreco = itens.filter(i => i.Preco).length, comCliente = itens.filter(i => i.Cliente).length;
       document.getElementById("bulk-bloco-nome").textContent = `Bloco ${bloco}`;
       document.getElementById("bulk-bloco-resumo").textContent = `${itens.length} chapa(s) neste bloco.`;
       document.getElementById("bulk-impact-note").textContent = `⚠ Impacto: ${comPreco} chapa(s) já têm preço e ${comCliente} têm cliente preenchido.`;
       document.getElementById("bulk-material").value = first.Material === "A Classificar" ? "" : (first.Material || "");
-      document.getElementById("bulk-espessura").value = first.Espessura || "";
-      document.getElementById("bulk-bundle").value = first.Bundle || "";
-      document.getElementById("bulk-comp").value = first.Comprimento || "";
-      document.getElementById("bulk-alt").value = first.Altura || "";
-      document.getElementById("bulk-preco").value = first.Preco || "";
-      document.getElementById("bulk-status").value = "";
-      document.getElementById("bulk-cliente").value = first.Cliente || "";
-      document.getElementById("bulk-overwrite").checked = false;
+      document.getElementById("bulk-espessura").value = first.Espessura || ""; document.getElementById("bulk-bundle").value = first.Bundle || "";
+      document.getElementById("bulk-comp").value = first.Comprimento || ""; document.getElementById("bulk-alt").value = first.Altura || "";
+      document.getElementById("bulk-preco").value = first.Preco || ""; document.getElementById("bulk-status").value = "";
+      document.getElementById("bulk-cliente").value = first.Cliente || ""; document.getElementById("bulk-overwrite").checked = false;
       document.getElementById("modal-editar-bloco").style.display = "flex";
     }
 
     async function salvarBlocoInteiro() {
       const overwriteAll = document.getElementById("bulk-overwrite").checked;
       if (overwriteAll && !confirm(`Confirmar sobrescrita de campos já preenchidos em todo o Bloco ${blocoBulkAtual}?`)) return;
-      const btn = document.getElementById("btn-salvar-bloco-bulk");
-      btn.disabled = true; btn.textContent = "Salvando...";
+      const btn = document.getElementById("btn-salvar-bloco-bulk"); btn.disabled = true; btn.textContent = "Salvando...";
       try {
-        const fields = {
-          Material: document.getElementById("bulk-material").value.trim(),
-          Espessura: document.getElementById("bulk-espessura").value.trim(),
-          Bundle: document.getElementById("bulk-bundle").value.trim(),
-          Comprimento: document.getElementById("bulk-comp").value.trim(),
-          Altura: document.getElementById("bulk-alt").value.trim(),
-          Preco: document.getElementById("bulk-preco").value.trim(),
-          Status: document.getElementById("bulk-status").value.trim(),
-          Cliente: document.getElementById("bulk-cliente").value.trim()
-        };
+        const fields = { Material: document.getElementById("bulk-material").value.trim(), Espessura: document.getElementById("bulk-espessura").value.trim(), Bundle: document.getElementById("bulk-bundle").value.trim(), Comprimento: document.getElementById("bulk-comp").value.trim(), Altura: document.getElementById("bulk-alt").value.trim(), Preco: document.getElementById("bulk-preco").value.trim(), Status: document.getElementById("bulk-status").value.trim(), Cliente: document.getElementById("bulk-cliente").value.trim() };
         const res = await chamarAPI({ action: "updateBlockBulk", bloco: blocoBulkAtual, fields, overwriteAll });
         if (res && res.ok) { fecharModal("modal-editar-bloco"); aplicarBundlesDoServidor(res.bundles || todosBundles, true); toast(`✓ Bloco ${blocoBulkAtual} atualizado (${res.updated||0} chapa(s)).`); }
         else toast("Erro: " + (res?.error || "Falha ao atualizar bloco."));
@@ -1341,11 +1194,8 @@
     }
 
     function chaveItem(b) { return String(b.ID || b.rowNumber || ""); }
-
     function obterBundlesVisiveis() {
-      const busca = (document.getElementById("filtro-busca").value || "").toLowerCase();
-      const blkF = document.getElementById("filtro-bloco-lista").value || "";
-      const esp = (document.getElementById("filtro-espessura").value || "").toLowerCase();
+      const busca = (document.getElementById("filtro-busca").value || "").toLowerCase(), blkF = document.getElementById("filtro-bloco-lista").value || "", esp = (document.getElementById("filtro-espessura").value || "").toLowerCase();
       return todosBundles.filter(b => {
         if (selecaoPersonalizadaIds && !selecaoPersonalizadaIds.includes(chaveItem(b))) return false;
         if (!selecaoPersonalizadaIds && (b.Status || "Available") !== statusListaAtual) return false;
@@ -1357,32 +1207,26 @@
         return true;
       });
     }
-
     function filtrarBundles() { renderizarBundlesPorBloco(obterBundlesVisiveis()); }
 
     function renderizarBundlesPorBloco(lista) {
       const box = document.getElementById("tabela-bundles-container");
       if (!lista.length) { box.innerHTML = '<div class="loading">Nenhum item encontrado.</div>'; atualizarBarraLote(); return; }
-      const usarMetros = document.getElementById("chk-converter-metros").checked;
-      const porBloco = {};
+      const usarMetros = document.getElementById("chk-converter-metros").checked, porBloco = {};
       lista.forEach(b => { const bl = String(b.Bloco || "Sem Bloco").trim(); (porBloco[bl] = porBloco[bl] || []).push(b); });
-
       bundlesFotosLista = [];
       box.innerHTML = Object.keys(porBloco).sort((a,b) => a.localeCompare(b, undefined, { numeric:true })).map(bl => {
         const itens = porBloco[bl];
         return `<div class="block-group"><div class="block-group-head"><div><strong>Bloco ${escHtml(bl)}</strong> <span style="color:var(--muted);font-size:0.82rem;">(${itens.length})</span></div><button type="button" class="btn-gold btn-sm staff-only" data-bloco="${escHtml(bl)}" onclick="abrirModalEditarBloco(this.dataset.bloco)">✏️ Editar Bloco Inteiro</button></div><div class="visual-cards-grid">` +
           itens.map(b => {
-            const k = chaveItem(b), checked = selecaoLoteKeys.has(k) ? "checked" : "", st = b.Status || "Available";
-            const fid = String(b.FotoPrincipalId || "").trim();
+            const k = chaveItem(b), checked = selecaoLoteKeys.has(k) ? "checked" : "", st = b.Status || "Available", fid = String(b.FotoPrincipalId || "").trim();
             const hasCapaFallback = !fid && Boolean(capasMateriais[b.Material]);
-            const foto = fid ? obterSrcInicialFoto(fid, 800) : (capasMateriais[b.Material] || "");
-            const fotoFull = fid ? obterSrcInicialFoto(fid, 2000) : (capasMateriais[b.Material] || "");
+            const foto = fid ? obterSrcInicialFoto(fid, 800) : (capasMateriais[b.Material] || ""), fotoFull = fid ? obterSrcInicialFoto(fid, 2000) : (capasMateriais[b.Material] || "");
             const fotoStep = (hasCapaFallback || (fid && offlineImagesCache[fid])) ? 3 : 0;
             const vids = (b.VideoIds || "").split(",").map(s=>s.trim()).filter(Boolean);
             const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
-            const hs = calcularStatusHold(b);
-            const holdHtml = hs ? `<div><span class="hold-badge ${hs.expired?"hold-exp":"hold-ok"}">${escHtml(hs.label)}</span></div>` : "";
+            const hs = calcularStatusHold(b), holdHtml = hs ? `<div><span class="hold-badge ${hs.expired?"hold-exp":"hold-ok"}">${escHtml(hs.label)}</span></div>` : "";
             const fIdx = bundlesFotosLista.length;
             bundlesFotosLista.push({ tipo:"image", src:fotoFull, fileId:fid, itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
             return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?criarImgTag(foto, fid, 800, fotoStep):`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}${holdHtml}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
@@ -1392,406 +1236,198 @@
     }
 
     function atualizarBotaoSelecionarLightbox() {
-      const btn = document.getElementById("lightbox-select-btn");
-      const item = lightboxLista[lightboxIdx];
+      const btn = document.getElementById("lightbox-select-btn"), item = lightboxLista[lightboxIdx];
       if (!btn || !item || !item.itemKey) { if (btn) btn.style.display = "none"; return; }
-      btn.style.display = "inline-flex";
-      const isSel = selecaoLoteKeys.has(item.itemKey);
-      btn.className = isSel ? "btn-emerald btn-sm" : "btn-gold btn-sm";
-      btn.textContent = isSel ? "✓ Selecionado" : "☑ Selecionar";
+      btn.style.display = "inline-flex"; const isSel = selecaoLoteKeys.has(item.itemKey);
+      btn.className = isSel ? "btn-emerald btn-sm" : "btn-gold btn-sm"; btn.textContent = isSel ? "✓ Selecionado" : "☑ Selecionar";
     }
     function alternarSelecaoLightbox() {
-      const item = lightboxLista[lightboxIdx];
-      if (!item || !item.itemKey) return;
-      const next = !selecaoLoteKeys.has(item.itemKey);
-      toggleLote(item.itemKey, next);
-      atualizarBotaoSelecionarLightbox();
+      const item = lightboxLista[lightboxIdx]; if (!item || !item.itemKey) return;
+      const next = !selecaoLoteKeys.has(item.itemKey); toggleLote(item.itemKey, next); atualizarBotaoSelecionarLightbox();
       toast(next ? "✓ Item selecionado!" : "Item removido da seleção.");
     }
     function abrirLightboxLista(lista, idx) {
-      lightboxLista = (lista || []).filter(x => x && (x.src || x.videoId));
-      if (!lightboxLista.length) return toast("Nenhuma mídia disponível.");
-      lightboxIdx = Math.max(0, Math.min(idx || 0, lightboxLista.length - 1));
-      const item = lightboxLista[lightboxIdx];
-      document.getElementById("lightbox-titulo").textContent = `${item.titulo} (${lightboxIdx+1}/${lightboxLista.length})`;
-      atualizarBotaoSelecionarLightbox();
+      lightboxLista = (lista || []).filter(x => x && (x.src || x.videoId)); if (!lightboxLista.length) return toast("Nenhuma mídia disponível.");
+      lightboxIdx = Math.max(0, Math.min(idx || 0, lightboxLista.length - 1)); const item = lightboxLista[lightboxIdx];
+      document.getElementById("lightbox-titulo").textContent = `${item.titulo} (${lightboxIdx+1}/${lightboxLista.length})`; atualizarBotaoSelecionarLightbox();
       const dl = document.getElementById("lightbox-drive-link");
       if (item.fileId) { dl.href = `https://drive.google.com/file/d/${item.fileId}/view`; dl.style.display = "inline-flex"; } else dl.style.display = "none";
       const isDataUrl = String(item.src || "").startsWith("data:");
       document.getElementById("lightbox-corpo").innerHTML = (item.tipo === "video" && item.videoId)
         ? `<iframe src="https://drive.google.com/file/d/${item.videoId}/preview" allow="autoplay; fullscreen" allowfullscreen style="width:100vw;height:100vh;border:0;background:#000;"></iframe>`
         : criarImgTag(item.src, isDataUrl ? "" : (item.fileId || ""), 2000, isDataUrl ? 3 : 0, "width:100vw;height:100vh;object-fit:contain;background:#000;");
-      document.getElementById("lightbox-legenda").textContent = `${item.subtitulo||""} • ← Anterior / Próximo →`;
-      document.getElementById("modal-lightbox").style.display = "flex";
+      document.getElementById("lightbox-legenda").textContent = `${item.subtitulo||""} • ← Anterior / Próximo →`; document.getElementById("modal-lightbox").style.display = "flex";
     }
     function navegarLightbox(delta) { if (!lightboxLista.length) return; lightboxIdx = (lightboxIdx + delta + lightboxLista.length) % lightboxLista.length; abrirLightboxLista(lightboxLista, lightboxIdx); }
 
     function abrirModalMidia(chave) {
-      const b = buscarPorChave(chave);
-      if (!b) return toast("Item não encontrado.");
-      midiaBundleAtual = b;
-      document.getElementById("midia-titulo").textContent = `${b.Material||"A Classificar"} — Block ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`;
-      midiaGaleriaAtual = [];
-      const seen = new Set();
-      const addFoto = (fid, label) => {
-        fid = String(fid || "").trim();
-        if (!fid || seen.has(fid)) return;
-        seen.add(fid);
-        midiaGaleriaAtual.push({ tipo:"image", src:obterSrcInicialFoto(fid, 2000), thumb:obterSrcInicialFoto(fid, 800), fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
-      };
+      const b = buscarPorChave(chave); if (!b) return toast("Item não encontrado.");
+      midiaBundleAtual = b; document.getElementById("midia-titulo").textContent = `${b.Material||"A Classificar"} — Block ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`;
+      midiaGaleriaAtual = []; const seen = new Set();
+      const addFoto = (fid, label) => { fid = String(fid || "").trim(); if (!fid || seen.has(fid)) return; seen.add(fid); midiaGaleriaAtual.push({ tipo:"image", src:obterSrcInicialFoto(fid, 2000), thumb:obterSrcInicialFoto(fid, 800), fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` }); };
       addFoto(b.FotoPrincipalId, "Principal");
       (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Close ${i+1}`));
       (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Backlight ${i+1}`));
-      (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>{
-        if (seen.has(fid)) return;
-        seen.add(fid);
-        midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` });
-      });
-      midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i));
-      renderizarGridMidias();
-      document.getElementById("modal-midia").style.display = "flex";
+      (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>{ if (seen.has(fid)) return; seen.add(fid); midiaGaleriaAtual.push({ tipo:"video", videoId:fid, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — Vídeo ${i+1}`, subtitulo:`Block ${b.Bloco||"-"}` }); });
+      midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i)); renderizarGridMidias(); document.getElementById("modal-midia").style.display = "flex";
     }
 
     function renderizarGridMidias() {
-      document.getElementById("midia-sel-count").textContent = midiaSelecionadasIdx.size;
-      const box = document.getElementById("midia-lista-container");
+      document.getElementById("midia-sel-count").textContent = midiaSelecionadasIdx.size; const box = document.getElementById("midia-lista-container");
       if (!midiaGaleriaAtual.length) { box.innerHTML = '<p class="loading">Sem mídia vinculada.</p>'; return; }
       const mainFid = String(midiaBundleAtual?.FotoPrincipalId || "").trim();
       box.innerHTML = `<div class="media-grid">` + midiaGaleriaAtual.map((g,i) => {
-        const ck = midiaSelecionadasIdx.has(i)?"checked":"";
-        const gStep = (g.fileId && offlineImagesCache[g.fileId]) ? 3 : 0;
+        const ck = midiaSelecionadasIdx.has(i)?"checked":"", gStep = (g.fileId && offlineImagesCache[g.fileId]) ? 3 : 0;
         const prev = g.tipo==="video"?`<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`:criarImgTag(g.thumb || g.src, g.fileId || "", 800, gStep);
         const driveUrl = g.fileId ? `https://drive.google.com/file/d/${g.fileId}/view` : "#";
         const isMain = g.tipo === "image" && g.fileId && g.fileId === mainFid;
-        const btnPrincipal = g.tipo === "image" && g.fileId
-          ? (isMain
-              ? `<button type="button" class="btn-emerald btn-sm staff-only" disabled>✓ Principal</button>`
-              : `<button type="button" class="btn-gold btn-sm staff-only" data-fid="${escHtml(g.fileId)}" onclick="definirFotoPrincipalManual(this.dataset.fid)">⭐ Principal</button>`)
-          : "";
+        const btnPrincipal = g.tipo === "image" && g.fileId ? (isMain ? `<button type="button" class="btn-emerald btn-sm staff-only" disabled>✓ Principal</button>` : `<button type="button" class="btn-gold btn-sm staff-only" data-fid="${escHtml(g.fileId)}" onclick="definirFotoPrincipalManual(this.dataset.fid)">⭐ Principal</button>`) : "";
         return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} data-idx="${i}" onchange="toggleMidiaSelecionada(Number(this.dataset.idx),this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${prev}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${btnPrincipal}<button type="button" class="btn-mat btn-sm" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.fileId?`<a href="${driveUrl}" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
       }).join("") + `</div>`;
     }
 
     async function definirFotoPrincipalManual(novoFid) {
-      const b = midiaBundleAtual;
-      if (!b || !novoFid) return;
-      const oldFid = String(b.FotoPrincipalId || "").trim();
-      if (oldFid === novoFid) return;
-
+      const b = midiaBundleAtual; if (!b || !novoFid) return;
+      const oldFid = String(b.FotoPrincipalId || "").trim(); if (oldFid === novoFid) return;
       let closes = (b.CloseIds || "").split(",").map(s => s.trim()).filter(Boolean).filter(id => id !== novoFid);
       let backlights = (b.BacklightIds || "").split(",").map(s => s.trim()).filter(Boolean).filter(id => id !== novoFid);
       if (oldFid && !closes.includes(oldFid) && !backlights.includes(oldFid)) closes.unshift(oldFid);
-
-      const item = Object.assign({}, b, {
-        FotoPrincipalId: novoFid,
-        CloseIds: closes.join(", "),
-        BacklightIds: backlights.join(", ")
-      });
-
+      const item = Object.assign({}, b, { FotoPrincipalId: novoFid, CloseIds: closes.join(", "), BacklightIds: backlights.join(", ") });
       toast("Atualizando foto principal...");
       try {
         const res = await chamarAPI({ action: "saveBundle", item });
-        if (res && res.ok) {
-          aplicarBundlesDoServidor(res.bundles || todosBundles, true);
-          abrirModalMidia(chaveItem(item));
-          toast("✓ Foto principal atualizada!");
-        } else {
-          toast("Erro: " + (res?.error || "Não foi possível salvar a foto principal."));
-        }
-      } catch (err) {
-        toast("Erro: " + err.message);
-      }
+        if (res && res.ok) { aplicarBundlesDoServidor(res.bundles || todosBundles, true); abrirModalMidia(chaveItem(item)); toast("✓ Foto principal atualizada!"); }
+        else toast("Erro: " + (res?.error || "Não foi possível salvar a foto principal."));
+      } catch (err) { toast("Erro: " + err.message); }
     }
 
     function toggleMidiaSelecionada(idx, on) { if (on) midiaSelecionadasIdx.add(idx); else midiaSelecionadasIdx.delete(idx); renderizarGridMidias(); }
     function selecionarTodasMidias(on) { midiaSelecionadasIdx = on ? new Set(midiaGaleriaAtual.map((_,i)=>i)) : new Set(); renderizarGridMidias(); }
     function obterMidiasSelecionadas() { return [...midiaSelecionadasIdx].sort((a,b)=>a-b).map(i=>midiaGaleriaAtual[i]).filter(Boolean); }
-    async function copiarLinksMidiasSelecionadas() {
-      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      const txt = sel.filter(m=>m.fileId).map(m=>`${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
-      try { await navigator.clipboard.writeText(txt); toast("✓ Links copiados!"); } catch (e) { toast("Não foi possível copiar."); }
-    }
-
+    async function copiarLinksMidiasSelecionadas() { const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia."); const txt = sel.filter(m=>m.fileId).map(m=>`${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n"); try { await navigator.clipboard.writeText(txt); toast("✓ Links copiados!"); } catch (e) { toast("Não foi possível copiar."); } }
     async function baixarMidiasSelecionadas() {
-      const sel = obterMidiasSelecionadas();
-      if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      const btn = document.getElementById("btn-dl-sel-midia");
-      let ok = 0;
+      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      const btn = document.getElementById("btn-dl-sel-midia"); let ok = 0;
       for (let i = 0; i < sel.length; i++) {
-        const m = sel[i]; if (!m?.fileId) continue;
-        if (btn) btn.textContent = `⬇ ${i+1}/${sel.length}...`;
+        const m = sel[i]; if (!m?.fileId) continue; if (btn) btn.textContent = `⬇ ${i+1}/${sel.length}...`;
         const r = await buscarArquivoDriveBase64(m.fileId);
-        if (r && r.base64) {
-          const ext = (r.mimeType||"").startsWith("video/") ? "mp4" : "jpg";
-          const a = document.createElement("a");
-          a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`;
-          a.download = `${montarNomeDownload(midiaBundleAtual||{})} - ${i+1}.${ext}`;
-          document.body.appendChild(a); a.click(); a.remove();
-          ok++;
-        } else {
-          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
-        }
+        if (r && r.base64) { const ext = (r.mimeType||"").startsWith("video/") ? "mp4" : "jpg"; const a = document.createElement("a"); a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`; a.download = `${montarNomeDownload(midiaBundleAtual||{})} - ${i+1}.${ext}`; document.body.appendChild(a); a.click(); a.remove(); ok++; }
+        else window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
       }
-      if (btn) btn.textContent = "⬇ Baixar selecionadas";
-      toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Download aberto no Drive.");
+      if (btn) btn.textContent = "⬇ Baixar selecionadas"; toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Download aberto no Drive.");
     }
-
     function enviarMidiasSelecionadasWhatsApp() {
-      const sel = obterMidiasSelecionadas();
-      if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      const b = midiaBundleAtual || {};
-      const legBase = montarLegenda([b]);
-      const links = sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
-      const texto = [legBase, links].filter(Boolean).join("\n\n");
+      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      const b = midiaBundleAtual || {}, texto = [montarLegenda([b]), sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n")].filter(Boolean).join("\n\n");
       registrarOfertaHistorico("WhatsApp", b.Cliente || "Envio direto", [b], `${sel.length} mídia(s)`);
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).catch(() => {});
       const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
       if (!win) toast("Pop-up bloqueado — texto copiado.");
     }
 
-    // ==================== RODAPÉ FINO NA CHAPA (CANVAS) ====================
     async function renderizarImagemComRodape(item) {
-      const fid = String(item?.FotoPrincipalId || "").trim();
-      if (!fid) return null;
-      const r = await buscarArquivoDriveBase64(fid);
-      if (!r || !r.base64) return null;
-
-      const srcUrl = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`;
-      const img = await new Promise((resolve, reject) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = reject;
-        im.src = srcUrl;
-      });
-
-      const w = img.naturalWidth || img.width || 1200;
-      const h = img.naturalHeight || img.height || 800;
-      const footerH = Math.max(46, Math.round(h * 0.055));
-
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h + footerH;
-      const ctx = canvas.getContext("2d");
-
-      ctx.drawImage(img, 0, 0, w, h);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, h, w, footerH);
-      ctx.fillStyle = "#eab308";
-      ctx.fillRect(0, h, w, Math.max(3, Math.round(footerH * 0.07)));
-
-      const bundleTxt = String(item.Bundle || "").trim();
-      const chapaTxt = String(item.Chapa || "").trim();
-      const ident = (bundleTxt && bundleTxt !== "-")
-        ? `Bundle ${bundleTxt}`
-        : (chapaTxt ? `Slab ${chapaTxt}` : "");
-
-      const partes = [
-        `${item.Material || "Material"} ${item.Espessura || ""}`.trim(),
-        item.Bloco ? `Block ${item.Bloco}` : "",
-        ident
-      ].filter(Boolean);
-
-      const textoBarra = partes.join("  •  ");
-      const fontSize = Math.max(16, Math.round(footerH * 0.46));
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = `700 ${fontSize}px Arial, sans-serif`;
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "center";
+      const fid = String(item?.FotoPrincipalId || "").trim(); if (!fid) return null;
+      const r = await buscarArquivoDriveBase64(fid); if (!r || !r.base64) return null;
+      const img = await new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`; });
+      const w = img.naturalWidth || img.width || 1200, h = img.naturalHeight || img.height || 800, footerH = Math.max(46, Math.round(h * 0.055));
+      const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h + footerH; const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h); ctx.fillStyle = "#0f172a"; ctx.fillRect(0, h, w, footerH); ctx.fillStyle = "#eab308"; ctx.fillRect(0, h, w, Math.max(3, Math.round(footerH * 0.07)));
+      const bundleTxt = String(item.Bundle || "").trim(), chapaTxt = String(item.Chapa || "").trim();
+      const ident = (bundleTxt && bundleTxt !== "-") ? `Bundle ${bundleTxt}` : (chapaTxt ? `Slab ${chapaTxt}` : "");
+      const textoBarra = [`${item.Material || "Material"} ${item.Espessura || ""}`.trim(), item.Bloco ? `Block ${item.Bloco}` : "", ident].filter(Boolean).join("  •  ");
+      ctx.fillStyle = "#f8fafc"; ctx.font = `700 ${Math.max(16, Math.round(footerH * 0.46))}px Arial, sans-serif`; ctx.textBaseline = "middle"; ctx.textAlign = "center";
       ctx.fillText(textoBarra, w / 2, h + Math.round(footerH * 0.54), w - Math.round(w * 0.04));
-
-      const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
-      return { blob, dataUrl, fileName: `${montarNomeDownload(item)}.jpg` };
+      return { blob: await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92)), dataUrl: canvas.toDataURL("image/jpeg", 0.92), fileName: `${montarNomeDownload(item)}.jpg` };
     }
-
     async function atualizarPreviaRodapeModal() {
-      const box = document.getElementById("footer-preview-box");
-      const img = document.getElementById("footer-preview-img");
-      const checked = document.getElementById("opt-with-footer")?.checked;
+      const box = document.getElementById("footer-preview-box"), img = document.getElementById("footer-preview-img"), checked = document.getElementById("opt-with-footer")?.checked;
       if (!checked || !shareItensAtuais.length) { box.style.display = "none"; return; }
       const res = await renderizarImagemComRodape(shareItensAtuais[0]);
-      if (res?.dataUrl) { img.src = res.dataUrl; box.style.display = "block"; }
-      else box.style.display = "none";
+      if (res?.dataUrl) { img.src = res.dataUrl; box.style.display = "block"; } else box.style.display = "none";
     }
-
-    function toggleCaptionWrap() {
-      const on = document.getElementById("opt-with-caption")?.checked ?? true;
-      document.getElementById("caption-preview-wrap").style.display = on ? "block" : "none";
-    }
+    function toggleCaptionWrap() { document.getElementById("caption-preview-wrap").style.display = (document.getElementById("opt-with-caption")?.checked ?? true) ? "block" : "none"; }
 
     function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === String(k)); }
     function toggleLote(k, on) { if (on) selecaoLoteKeys.add(k); else selecaoLoteKeys.delete(k); if (abaAtual === "estoque") filtrarBundles(); else atualizarBarraLote(); sincronizarLinkNoCorpoEmail(false); }
-    function marcarTodosVisiveisLote() {
-      const vis = obterBundlesVisiveis();
-      const all = vis.length > 0 && vis.every(b => selecaoLoteKeys.has(chaveItem(b)));
-      vis.forEach(b => all ? selecaoLoteKeys.delete(chaveItem(b)) : selecaoLoteKeys.add(chaveItem(b)));
-      filtrarBundles(); sincronizarLinkNoCorpoEmail(false);
-    }
+    function marcarTodosVisiveisLote() { const vis = obterBundlesVisiveis(), all = vis.length > 0 && vis.every(b => selecaoLoteKeys.has(chaveItem(b))); vis.forEach(b => all ? selecaoLoteKeys.delete(chaveItem(b)) : selecaoLoteKeys.add(chaveItem(b))); filtrarBundles(); sincronizarLinkNoCorpoEmail(false); }
     function limparSelecaoLote() { selecaoLoteKeys.clear(); if (abaAtual === "estoque") filtrarBundles(); else atualizarBarraLote(); sincronizarLinkNoCorpoEmail(false); }
     function obterItensLote() { return [...selecaoLoteKeys].map(buscarPorChave).filter(Boolean); }
 
-    // ==================== SIMULADOR DE CONTÊINER ====================
     function atualizarBarraLote() {
       const itens = obterItensLote();
-      document.getElementById("batch-count").textContent = itens.length;
-      document.getElementById("batch-bar").style.display = itens.length > 0 ? "flex" : "none";
-      const sim = document.getElementById("container-sim");
-      if (!sim || !itens.length) return;
+      document.getElementById("batch-count").textContent = itens.length; document.getElementById("batch-bar").style.display = itens.length > 0 ? "flex" : "none";
+      const sim = document.getElementById("container-sim"); if (!sim || !itens.length) return;
       let totalM2 = 0, totalKg = 0;
       itens.forEach(b => {
         let m2 = parseFloat(String(b.M2 || "").replace(",", "."));
-        if (isNaN(m2) || m2 <= 0) {
-          const c = parseFloat(String(b.Comprimento || "").replace(",", "."));
-          const a = parseFloat(String(b.Altura || "").replace(",", "."));
-          if (!isNaN(c) && !isNaN(a)) m2 = (c * a) / 10000;
-        }
-        if (!isNaN(m2) && m2 > 0) {
-          totalM2 += m2;
-          const is3cm = String(b.Espessura || "").toLowerCase().includes("3");
-          totalKg += m2 * (is3cm ? 82 : 55);
-        }
+        if (isNaN(m2) || m2 <= 0) { const c = parseFloat(String(b.Comprimento || "").replace(",", ".")), a = parseFloat(String(b.Altura || "").replace(",", ".")); if (!isNaN(c) && !isNaN(a)) m2 = (c * a) / 10000; }
+        if (!isNaN(m2) && m2 > 0) { totalM2 += m2; totalKg += m2 * (String(b.Espessura || "").toLowerCase().includes("3") ? 82 : 55); }
       });
-      const sqft = totalM2 * 10.7639;
-      const pct = (totalKg / CONTAINER_MAX_KG) * 100;
-      sim.className = pct > 100 ? "container-sim over" : "container-sim";
-      sim.innerHTML = totalM2 > 0
-        ? `<span>📦 Contêiner: <strong>${totalM2.toFixed(1)} m²</strong> (${sqft.toFixed(0)} sq ft)</span><span>⚖ ~<strong>${(totalKg/1000).toFixed(2)} t</strong> (${pct.toFixed(0)}% de 25t)</span>`
-        : `<span>📦 Contêiner: preencha medidas para simular área e peso</span>`;
+      const pct = (totalKg / CONTAINER_MAX_KG) * 100; sim.className = pct > 100 ? "container-sim over" : "container-sim";
+      sim.innerHTML = totalM2 > 0 ? `<span>📦 Contêiner: <strong>${totalM2.toFixed(1)} m²</strong> (${(totalM2 * 10.7639).toFixed(0)} sq ft)</span><span>⚖ ~<strong>${(totalKg/1000).toFixed(2)} t</strong> (${pct.toFixed(0)}% de 25t)</span>` : `<span>📦 Contêiner: preencha medidas para simular área e peso</span>`;
     }
 
     function enviarSelecaoParaEmail() {
-      const itens = obterItensLote();
-      if (!itens.length) return toast("Selecione ao menos um item.");
+      const itens = obterItensLote(); if (!itens.length) return toast("Selecione ao menos um item.");
       emailMediaSelection.clear();
       itens.forEach(b => {
-        const k = chaveItem(b);
         const set = new Set();
         if (b.FotoPrincipalId) set.add(`${b.FotoPrincipalId}|image|Principal`);
         (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Close ${i+1}`));
         (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Backlight ${i+1}`));
-        emailMediaSelection.set(k, set);
+        emailMediaSelection.set(chaveItem(b), set);
       });
-      mudarAba("emails");
-      sincronizarLinkNoCorpoEmail(true);
+      mudarAba("emails"); sincronizarLinkNoCorpoEmail(true);
     }
 
-    function construirLinkSelecaoEmail() {
-      const chaves = [...selecaoLoteKeys];
-      if (!chaves.length) return "";
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.searchParams.set("view", "client");
-      url.searchParams.set("sel", chaves.join(","));
-      return url.toString();
-    }
-
-    function montarResumoItensEmail(itens) {
-      return itens.map(b => {
-        const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
-        const med = (!isNaN(c) && !isNaN(a)) ? `${c}x${a} cm (${((c*a)/10000).toFixed(2)} m²)` : "Sob consulta";
-        return `• ${b.Material||"A Classificar"} ${b.Espessura||""} | Block ${b.Bloco||"-"} | Bundle ${b.Bundle||"-"} | Slab ${b.Chapa||"-"} | ${med} | ${b.Preco?`US$ ${b.Preco}`:"Sob consulta"}`;
-      }).join("\n");
-    }
+    function construirLinkSelecaoEmail() { const chaves = [...selecaoLoteKeys]; if (!chaves.length) return ""; const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view", "client"); url.searchParams.set("sel", chaves.join(",")); return url.toString(); }
+    function montarResumoItensEmail(itens) { return itens.map(b => { const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",",".")); const med = (!isNaN(c) && !isNaN(a)) ? `${c}x${a} cm (${((c*a)/10000).toFixed(2)} m²)` : "Sob consulta"; return `• ${b.Material||"A Classificar"} ${b.Espessura||""} | Block ${b.Bloco||"-"} | Bundle ${b.Bundle||"-"} | Slab ${b.Chapa||"-"} | ${med} | ${b.Preco?`US$ ${b.Preco}`:"Sob consulta"}`; }).join("\n"); }
 
     function sincronizarLinkNoCorpoEmail(forceAppendIfEmpty) {
-      const itens = obterItensLote();
-      const link = construirLinkSelecaoEmail();
-      const prev = document.getElementById("email-offer-link-preview");
+      const itens = obterItensLote(), link = construirLinkSelecaoEmail(), prev = document.getElementById("email-offer-link-preview");
       if (prev) prev.textContent = link || "Selecione itens na aba Bundles para gerar o link.";
-
-      const ta = document.getElementById("email-corpo");
-      if (!ta) return;
-      const markerStart = "--- OFFER & LIVE GALLERY ---";
-      const current = ta.value || "";
-      const idx = current.indexOf(markerStart);
-      const baseText = idx >= 0 ? current.slice(0, idx).trimEnd() : current.trim();
-
-      if (!itens.length || !link) {
-        if (idx >= 0) ta.value = baseText;
-        return;
-      }
-
+      const ta = document.getElementById("email-corpo"); if (!ta) return;
+      const markerStart = "--- OFFER & LIVE GALLERY ---", current = ta.value || "", idx = current.indexOf(markerStart), baseText = idx >= 0 ? current.slice(0, idx).trimEnd() : current.trim();
+      if (!itens.length || !link) { if (idx >= 0) ta.value = baseText; return; }
       const blocoFinal = `${markerStart}\nView selected slabs & banners:\n${link}\n\n${montarResumoItensEmail(itens)}`;
       if (idx >= 0) ta.value = baseText ? `${baseText}\n\n${blocoFinal}` : blocoFinal;
       else if (forceAppendIfEmpty || !baseText) ta.value = baseText ? `${baseText}\n\n${blocoFinal}` : `Hello {contato},\n\nPlease find our selection below:\n\n${blocoFinal}`;
     }
 
     function somarBytesSelecionadosCache() {
-      const seen = new Set();
-      let total = 0;
-      obterItensLote().forEach(b => {
-        const set = emailMediaSelection.get(chaveItem(b));
-        if (!set) return;
-        set.forEach(token => {
-          const [fid] = token.split("|");
-          if (!fid || seen.has(fid)) return;
-          seen.add(fid);
-          const c = emailFileCache.get(fid);
-          if (c && typeof c.sizeBytes === "number") total += c.sizeBytes;
-        });
-      });
-      emailTotalBytes = total;
-      atualizarMedidor20MB();
+      const seen = new Set(); let total = 0;
+      obterItensLote().forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (!set) return; set.forEach(token => { const [fid] = token.split("|"); if (!fid || seen.has(fid)) return; seen.add(fid); const c = emailFileCache.get(fid); if (c && typeof c.sizeBytes === "number") total += c.sizeBytes; }); });
+      emailTotalBytes = total; atualizarMedidor20MB();
     }
 
     function renderizarGruposEmail() {
-      const box = document.getElementById("email-grupos-container");
-      if (!box) return;
+      const box = document.getElementById("email-grupos-container"); if (!box) return;
       const itens = obterItensLote();
-      if (!itens.length) {
-        box.innerHTML = '<div class="loading">Nenhum item selecionado. Marque chapas/bundles em Bundles e clique em ✉ E-mail.</div>';
-        emailTotalBytes = 0; atualizarMedidor20MB(); return;
-      }
+      if (!itens.length) { box.innerHTML = '<div class="loading">Nenhum item selecionado. Marque chapas/bundles em Bundles e clique em ✉ E-mail.</div>'; emailTotalBytes = 0; atualizarMedidor20MB(); return; }
       emailFotosLista = [];
       box.innerHTML = itens.map(b => {
-        const k = chaveItem(b);
-        if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
-        const sel = emailMediaSelection.get(k);
-        const entries = [];
-        const seenFid = new Set();
-        const pushEntry = (fid, tipo, label) => {
-          fid = String(fid || "").trim();
-          if (!fid || seenFid.has(fid)) return;
-          seenFid.add(fid);
-          entries.push({ fid, tipo, label });
-        };
+        const k = chaveItem(b); if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
+        const sel = emailMediaSelection.get(k), entries = [], seenFid = new Set();
+        const pushEntry = (fid, tipo, label) => { fid = String(fid || "").trim(); if (!fid || seenFid.has(fid)) return; seenFid.add(fid); entries.push({ fid, tipo, label }); };
         pushEntry(b.FotoPrincipalId, "image", "Principal");
         (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"image",`Close ${i+1}`));
         (b.BacklightIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"image",`Backlight ${i+1}`));
         (b.VideoIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>pushEntry(fid,"video",`Vídeo ${i+1}`));
-
         const tituloGrupo = `Bundle ${b.Bundle || "-"} • Block ${b.Bloco || "-"} ${b.Chapa ? "• Slab " + b.Chapa : ""} — ${b.Material || "A Classificar"}`;
         return `<div class="email-bundle-group"><div class="email-bundle-head"><strong>${escHtml(tituloGrupo)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'all')">Tudo</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'photos')">Só fotos</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="setGrupoEmailMidias(this.dataset.key,'none')">Limpar</button></div></div><div class="email-media-grid">` +
           entries.map(e => {
-            const token = `${e.fid}|${e.tipo}|${e.label}`, ck = sel.has(token)?"checked":"", cached = emailFileCache.get(e.fid);
-            const mbTxt = cached ? ` (${(cached.sizeBytes/(1024*1024)).toFixed(1)}MB)` : "";
-            const thumbSrc = obterSrcInicialFoto(e.fid, 600);
-            const thumbStep = offlineImagesCache[e.fid] ? 3 : 0;
+            const token = `${e.fid}|${e.tipo}|${e.label}`, ck = sel.has(token)?"checked":"", cached = emailFileCache.get(e.fid), mbTxt = cached ? ` (${(cached.sizeBytes/(1024*1024)).toFixed(1)}MB)` : "";
             const fIdx = emailFotosLista.length;
-            emailFotosLista.push({
-              tipo: e.tipo,
-              src: e.tipo === "image" ? obterSrcInicialFoto(e.fid, 2000) : "",
-              videoId: e.tipo === "video" ? e.fid : "",
-              fileId: e.fid,
-              itemKey: k,
-              titulo: `${b.Material||"Material"} — ${e.label}`,
-              subtitulo: `Block ${b.Bloco||"-"}`
-            });
-            const thumbHtml = e.tipo === "video"
-              ? `<span>▶ ${escHtml(e.label)}</span>`
-              : criarImgTag(thumbSrc, e.fid, 600, thumbStep);
+            emailFotosLista.push({ tipo: e.tipo, src: e.tipo === "image" ? obterSrcInicialFoto(e.fid, 2000) : "", videoId: e.tipo === "video" ? e.fid : "", fileId: e.fid, itemKey: k, titulo: `${b.Material||"Material"} — ${e.label}`, subtitulo: `Block ${b.Bloco||"-"}` });
+            const thumbHtml = e.tipo === "video" ? `<span>▶ ${escHtml(e.label)}</span>` : criarImgTag(obterSrcInicialFoto(e.fid, 600), e.fid, 600, offlineImagesCache[e.fid] ? 3 : 0);
             return `<div class="email-media-card ${ck?"checked":""}"><div class="email-media-thumb" data-idx="${fIdx}" onclick="abrirLightboxLista(emailFotosLista, Number(this.dataset.idx))">${thumbHtml}</div><label class="email-media-label"><input type="checkbox" ${ck} data-key="${escHtml(k)}" data-token="${escHtml(token)}" onchange="toggleGrupoEmailMidia(this.dataset.key,this.dataset.token,this.checked)"><span>${escHtml(e.label)}${mbTxt}</span></label></div>`;
           }).join("") + `</div></div>`;
       }).join("");
-      somarBytesSelecionadosCache();
-      sincronizarLinkNoCorpoEmail(false);
+      somarBytesSelecionadosCache(); sincronizarLinkNoCorpoEmail(false);
     }
 
     function setGrupoEmailMidias(k, modo) {
-      const b = buscarPorChave(k); if (!b) return;
-      const set = new Set();
+      const b = buscarPorChave(k); if (!b) return; const set = new Set();
       if (modo !== "none") {
         if (b.FotoPrincipalId) set.add(`${b.FotoPrincipalId}|image|Principal`);
         (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>set.add(`${fid}|image|Close ${i+1}`));
@@ -1802,226 +1438,110 @@
     }
     async function toggleGrupoEmailMidia(k, token, on) {
       if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
-      const set = emailMediaSelection.get(k);
-      if (on) set.add(token); else set.delete(token);
-      somarBytesSelecionadosCache();
-      renderizarGruposEmail();
-      if (on) {
-        const [fid] = token.split("|");
-        if (fid && !emailFileCache.has(fid)) {
-          await buscarArquivoDriveBase64(fid);
-          somarBytesSelecionadosCache();
-          renderizarGruposEmail();
-        }
-      }
+      const set = emailMediaSelection.get(k); if (on) set.add(token); else set.delete(token);
+      somarBytesSelecionadosCache(); renderizarGruposEmail();
+      if (on) { const [fid] = token.split("|"); if (fid && !emailFileCache.has(fid)) { await buscarArquivoDriveBase64(fid); somarBytesSelecionadosCache(); renderizarGruposEmail(); } }
     }
     function marcarApenasFotosEmail() { obterItensLote().forEach(b => setGrupoEmailMidias(chaveItem(b), "photos")); }
 
     async function calcularTamanhoAnexosEmail() {
       const itens = obterItensLote(), tokens = [];
       itens.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (set) set.forEach(t => tokens.push({ item:b, token:t })); });
-      const btn = document.getElementById("btn-calc-mb-email");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Calculando..."; }
+      const btn = document.getElementById("btn-calc-mb-email"); if (btn) { btn.disabled = true; btn.textContent = "⏳ Calculando..."; }
       for (const entry of tokens) {
-        const [fid, tipo, label] = entry.token.split("|");
-        const c = await buscarArquivoDriveBase64(fid);
-        if (c && (!c.name || c.name === fid)) {
-          const ext = tipo === "video" ? "mp4" : "jpg";
-          c.name = `${montarNomeDownload(entry.item)} - ${label}.${ext}`;
-        }
+        const [fid, tipo, label] = entry.token.split("|"), c = await buscarArquivoDriveBase64(fid);
+        if (c && (!c.name || c.name === fid)) c.name = `${montarNomeDownload(entry.item)} - ${label}.${tipo === "video" ? "mp4" : "jpg"}`;
       }
       if (btn) { btn.disabled = false; btn.textContent = "⚖ Calcular MB"; }
-      somarBytesSelecionadosCache();
-      if (abaAtual === "emails") renderizarGruposEmail();
+      somarBytesSelecionadosCache(); if (abaAtual === "emails") renderizarGruposEmail();
     }
 
     function atualizarMedidor20MB() {
       const meter = document.getElementById("email-size-meter"), txt = document.getElementById("email-size-text"), st = document.getElementById("email-size-status"), btn = document.getElementById("btn-enviar-massa");
-      if (!meter) return;
-      const mb = emailTotalBytes / (1024 * 1024), over = emailTotalBytes > MAX_EMAIL_BYTES;
-      meter.className = over ? "size-meter over-limit" : "size-meter";
-      txt.textContent = `Anexos: ${mb.toFixed(2)} / 20.00 MB`;
-      st.textContent = over ? "⚠ Passou de 20 MB — remova vídeos/fotos" : "Dentro do limite";
-      if (btn) btn.disabled = over;
+      if (!meter) return; const mb = emailTotalBytes / (1024 * 1024), over = emailTotalBytes > MAX_EMAIL_BYTES;
+      meter.className = over ? "size-meter over-limit" : "size-meter"; txt.textContent = `Anexos: ${mb.toFixed(2)} / 20.00 MB`;
+      st.textContent = over ? "⚠ Passou de 20 MB — remova vídeos/fotos" : "Dentro do limite"; if (btn) btn.disabled = over;
     }
 
     function calcularContextoSubpastasLote(itens, novoStatus) {
-      const idsSelecionados = new Set(itens.map(chaveItem));
-      const blocosAfetados = [...new Set(itens.map(b => String(b.Bloco || "").trim()).filter(Boolean))];
+      const idsSelecionados = new Set(itens.map(chaveItem)), blocosAfetados = [...new Set(itens.map(b => String(b.Bloco || "").trim()).filter(Boolean))];
       return blocosAfetados.map(bloco => {
-        const todosDoBloco = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco);
-        const restamDisponiveis = todosDoBloco.filter(b => {
-          const k = chaveItem(b);
-          if (idsSelecionados.has(k)) return novoStatus === "Available";
-          return (b.Status || "Available") === "Available";
-        }).length;
-        const moveSubfolders = (novoStatus !== "Available") && (restamDisponiveis === 0);
-        return { bloco, remainingAvailableInBlock: restamDisponiveis, moveSubfolders };
+        const restamDisponiveis = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco).filter(b => idsSelecionados.has(chaveItem(b)) ? novoStatus === "Available" : (b.Status || "Available") === "Available").length;
+        return { bloco, remainingAvailableInBlock: restamDisponiveis, moveSubfolders: (novoStatus !== "Available") && (restamDisponiveis === 0) };
       });
     }
 
     function abrirModalLoteStatus(status) {
-      pendingLoteStatus = status;
-      const itens = obterItensLote();
-      pendingBlockStatusContext = calcularContextoSubpastasLote(itens, status);
+      pendingLoteStatus = status; const itens = obterItensLote(); pendingBlockStatusContext = calcularContextoSubpastasLote(itens, status);
       document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote");
       document.getElementById("lote-status-desc").textContent = `${itens.length} item(ns).`;
-      const ruleBox = document.getElementById("lote-subfolder-rule-info");
-      if (ruleBox) {
-        if (!pendingBlockStatusContext.length) ruleBox.textContent = "";
-        else if (status === "Available") {
-          ruleBox.textContent = "📁 Subpastas: itens liberados voltam para Disponíveis sem mover subpastas antigas.";
-        } else {
-          const linhas = pendingBlockStatusContext.map(c =>
-            c.moveSubfolders
-              ? `Bloco ${c.bloco}: zera Available → move subpastas junto`
-              : `Bloco ${c.bloco}: restam ${c.remainingAvailableInBlock} Available → mantém subpastas`
-          );
-          ruleBox.textContent = "📁 " + linhas.join(" | ");
-        }
-      }
       document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block";
       document.getElementById("lote-reserva-wrap").style.display = status==="Reserved"?"block":"none";
       if (status === "Reserved") document.getElementById("lote-reserva-ate").value = dataDaquiNDias(5);
       document.getElementById("modal-lote-status").style.display = "flex";
     }
     async function confirmarLoteStatus() {
-      const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim();
-      const resAte = document.getElementById("lote-reserva-ate").value || "";
+      const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(), resAte = document.getElementById("lote-reserva-ate").value || "";
       fecharModal("modal-lote-status");
-      itens.forEach(b => {
-        const k = chaveItem(b);
-        if (pendingLoteStatus === "Reserved" && resAte) holdDatesLocal[k] = resAte;
-        else delete holdDatesLocal[k];
-      });
+      itens.forEach(b => { const k = chaveItem(b); if (pendingLoteStatus === "Reserved" && resAte) holdDatesLocal[k] = resAte; else delete holdDatesLocal[k]; });
       localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
-      const res = await chamarAPI({
-        action:"batchStatus",
-        ids:itens.map(b=>b.ID),
-        status:pendingLoteStatus,
-        cliente:cli,
-        reservaAte:resAte,
-        moveOptions:{ moveSubfoldersOnlyWhenBlockEmpties:true, blockContext:pendingBlockStatusContext }
-      });
+      const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli, reservaAte:resAte, moveOptions:{ moveSubfoldersOnlyWhenBlockEmpties:true, blockContext:pendingBlockStatusContext } });
       if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles, true); toast("✓ Concluído!"); }
     }
 
     function montarNomeDownload(b) {
       const pat = configApp.DOWNLOAD_NAME_PATTERN || "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}";
-      return pat
-        .replace(/\{material\}/gi, b?.Material || "Material")
-        .replace(/\{espessura\}/gi, b?.Espessura || "")
-        .replace(/\{bloco\}/gi, b?.Bloco || "")
-        .replace(/\{bundle\}/gi, b?.Bundle || "")
-        .replace(/\{chapa\}/gi, b?.Chapa || "")
-        .replace(/[\\/:*?"<>|]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      return pat.replace(/\{material\}/gi, b?.Material || "Material").replace(/\{espessura\}/gi, b?.Espessura || "").replace(/\{bloco\}/gi, b?.Bloco || "").replace(/\{bundle\}/gi, b?.Bundle || "").replace(/\{chapa\}/gi, b?.Chapa || "").replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim();
     }
-
     function montarLegenda(items) {
       return items.map(b => {
         const c = parseFloat(String(b?.Comprimento||"").replace(",",".")), a = parseFloat(String(b?.Altura||"").replace(",","."));
         const med = (!isNaN(c) && !isNaN(a)) ? `${c}×${a} cm (${((c*a)/10000).toFixed(2)} m²)` : "";
-        const linhas = [
-          `*${b?.Material||"Material"}* ${b?.Espessura||""} | Block: ${b?.Bloco||"-"} ${b?.Chapa?"| Slab: "+b.Chapa:""}`,
-          med ? `Measures: ${med}` : "",
-          b?.Preco ? `Price: US$ ${b.Preco}` : "",
-          b?.Obs ? `Obs: ${b.Obs}` : ""
-        ].filter(Boolean);
-        return linhas.join("\n");
+        return [`*${b?.Material||"Material"}* ${b?.Espessura||""} | Block: ${b?.Bloco||"-"} ${b?.Chapa?"| Slab: "+b.Chapa:""}`, med ? `Measures: ${med}` : "", b?.Preco ? `Price: US$ ${b.Preco}` : "", b?.Obs ? `Obs: ${b.Obs}` : ""].filter(Boolean).join("\n");
       }).join("\n\n");
     }
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
     async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Legenda copiada!"); } catch (e) { toast("Não foi possível copiar."); } }
-
     function enviarApenasLegendaWhatsApp() {
-      const leg = (document.getElementById("caption-preview")?.value || "").trim();
-      fecharModal("modal-share");
-      if (!leg) return toast("Legenda vazia.");
+      const leg = (document.getElementById("caption-preview")?.value || "").trim(); fecharModal("modal-share"); if (!leg) return toast("Legenda vazia.");
       registrarOfertaHistorico("WhatsApp", "Apenas legenda", shareItensAtuais, "");
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
-      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}`, "_blank", "noopener,noreferrer");
-      if (!win) toast("Pop-up bloqueado — legenda copiada.");
+      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}`, "_blank", "noopener,noreferrer"); if (!win) toast("Pop-up bloqueado — legenda copiada.");
     }
-
-    function abrirModalDownloadShareChave(chave, modo) {
-      const b = buscarPorChave(chave);
-      if (!b) return toast("Item não encontrado.");
-      abrirModalDownloadShare([b], modo);
-    }
+    function abrirModalDownloadShareChave(chave, modo) { const b = buscarPorChave(chave); if (!b) return toast("Item não encontrado."); abrirModalDownloadShare([b], modo); }
     function abrirModalDownloadShare(items, modo) {
       shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return toast("Nenhum item selecionado.");
-      document.getElementById("share-title").textContent = modo==="whatsapp"?"Enviar no WhatsApp":"Baixar";
-      document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
-      document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
-      toggleCaptionWrap();
-      atualizarContadorLegenda();
-      document.getElementById("modal-share").style.display = "flex";
-      atualizarPreviaRodapeModal();
+      document.getElementById("share-title").textContent = modo==="whatsapp"?"Enviar no WhatsApp":"Baixar"; document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
+      document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais); toggleCaptionWrap(); atualizarContadorLegenda();
+      document.getElementById("modal-share").style.display = "flex"; atualizarPreviaRodapeModal();
     }
-
     async function executarDownloadOuShare(modo) {
-      const comLeg = document.getElementById("opt-with-caption")?.checked ?? true;
-      const comRodape = document.getElementById("opt-with-footer")?.checked ?? true;
-      const leg = comLeg ? (document.getElementById("caption-preview")?.value || "").trim() : "";
-      fecharModal("modal-share");
+      const comLeg = document.getElementById("opt-with-caption")?.checked ?? true, comRodape = document.getElementById("opt-with-footer")?.checked ?? true;
+      const leg = comLeg ? (document.getElementById("caption-preview")?.value || "").trim() : ""; fecharModal("modal-share");
       if (comLeg && leg && navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
-
       const arquivosProntos = [];
       for (const b of shareItensAtuais) {
-        if (comRodape) {
-          const rod = await renderizarImagemComRodape(b);
-          if (rod?.blob) {
-            arquivosProntos.push({ blob: rod.blob, file: new File([rod.blob], rod.fileName, { type: "image/jpeg" }), name: rod.fileName });
-            continue;
-          }
-        }
-        const fid = String(b?.FotoPrincipalId || "").trim();
-        if (!fid) continue;
+        if (comRodape) { const rod = await renderizarImagemComRodape(b); if (rod?.blob) { arquivosProntos.push({ blob: rod.blob, file: new File([rod.blob], rod.fileName, { type: "image/jpeg" }), name: rod.fileName }); continue; } }
+        const fid = String(b?.FotoPrincipalId || "").trim(); if (!fid) continue;
         const r = await buscarArquivoDriveBase64(fid);
-        if (r && r.base64) {
-          const bin = atob(r.base64);
-          const bytes = new Uint8Array(bin.length);
-          for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
-          const mime = r.mimeType || "image/jpeg";
-          const nome = montarNomeDownload(b) + ".jpg";
-          const blob = new Blob([bytes], { type: mime });
-          arquivosProntos.push({ blob, file: new File([blob], nome, { type: mime }), name: nome });
-        } else {
-          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
-        }
+        if (r && r.base64) { const bin = atob(r.base64), bytes = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j); const mime = r.mimeType || "image/jpeg", nome = montarNomeDownload(b) + ".jpg", blob = new Blob([bytes], { type: mime }); arquivosProntos.push({ blob, file: new File([blob], nome, { type: mime }), name: nome }); }
+        else window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
       }
-
       if (modo === "whatsapp") {
         registrarOfertaHistorico("WhatsApp", "Envio direto", shareItensAtuais, comRodape ? "Com rodapé" : "Foto original");
         const files = arquivosProntos.map(x => x.file);
-        if (files.length && navigator.canShare && navigator.canShare({ files })) {
-          try { await navigator.share({ text: leg || "", files }); toast("✓ Compartilhado!"); return; } catch (e) {}
-        }
-        for (const item of arquivosProntos) {
-          const url = URL.createObjectURL(item.blob);
-          const a = document.createElement("a"); a.href = url; a.download = item.name;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
+        if (files.length && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ text: leg || "", files }); toast("✓ Compartilhado!"); return; } catch (e) {} }
+        for (const item of arquivosProntos) { const url = URL.createObjectURL(item.blob), a = document.createElement("a"); a.href = url; a.download = item.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
         const win = window.open(leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
-        if (!win) toast("Pop-up bloqueado — imagem baixada e legenda copiada.");
-        else toast("✓ Imagem pronta + legenda enviada ao WhatsApp.");
+        if (!win) toast("Pop-up bloqueado — imagem baixada e legenda copiada."); else toast("✓ Imagem pronta + legenda enviada ao WhatsApp.");
       } else {
-        for (const item of arquivosProntos) {
-          const url = URL.createObjectURL(item.blob);
-          const a = document.createElement("a"); a.href = url; a.download = item.name;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
+        for (const item of arquivosProntos) { const url = URL.createObjectURL(item.blob), a = document.createElement("a"); a.href = url; a.download = item.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
         toast(arquivosProntos.length ? `✓ ${arquivosProntos.length} arquivo(s) baixado(s).` : "Download aberto no Drive.");
       }
     }
 
     function gerarLinkPortal(mat, st) { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view","client"); if (mat) url.searchParams.set("material",mat); if (st) url.searchParams.set("status",st); document.getElementById("input-link-gerado").value = url.toString(); document.getElementById("modal-link").style.display = "flex"; }
     async function copiarLinkGerado() { const inp = document.getElementById("input-link-gerado"); inp.select(); try { await navigator.clipboard.writeText(inp.value); } catch (e) {} document.getElementById("btn-copiar-link").textContent = "✓ Copiado!"; }
-
     function abrirModalConfig() { document.getElementById("cfg-pasta-disp").value = configApp.AVAILABLE_FOLDER_ID||""; document.getElementById("cfg-pasta-res").value = configApp.RESERVED_FOLDER_ID||""; document.getElementById("cfg-pasta-sold").value = configApp.SOLD_FOLDER_ID||""; document.getElementById("cfg-nome-padrao").value = configApp.DOWNLOAD_NAME_PATTERN||""; document.getElementById("modal-config").style.display = "flex"; }
     async function salvarConfigCompleta() { configApp.AVAILABLE_FOLDER_ID = document.getElementById("cfg-pasta-disp").value.trim(); configApp.RESERVED_FOLDER_ID = document.getElementById("cfg-pasta-res").value.trim(); configApp.SOLD_FOLDER_ID = document.getElementById("cfg-pasta-sold").value.trim(); configApp.DOWNLOAD_NAME_PATTERN = document.getElementById("cfg-nome-padrao").value.trim(); const res = await chamarAPI({ action:"saveConfig", config:configApp }); if (res?.ok) { fecharModal("modal-config"); toast("✓ Salvo!"); } else toast(res?.error||"Erro ao salvar."); }
 
@@ -2033,31 +1553,19 @@
       document.getElementById("b-bloco").value = b.Bloco||""; document.getElementById("b-material").value = b.Material||""; document.getElementById("b-espessura").value = b.Espessura||"";
       document.getElementById("b-comprimento").value = b.Comprimento||""; document.getElementById("b-altura").value = b.Altura||""; document.getElementById("b-price-sqft").value = b.Preco||"";
       document.getElementById("b-status").value = b.Status||"Available"; document.getElementById("b-reserved-by").value = b.Cliente||"";
-      document.getElementById("b-reserva-ate").value = obterDataReservaItem(b);
-      document.getElementById("b-obs").value = b.Obs||"";
+      document.getElementById("b-reserva-ate").value = obterDataReservaItem(b); document.getElementById("b-obs").value = b.Obs||"";
       recalcularCamposAutomaticosForm(); document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top:0, behavior:"smooth" });
     }
     function fecharFormBundle() { document.getElementById("box-form-bundle").style.display = "none"; }
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
-      e.preventDefault(); const idVal = document.getElementById("b-id").value; const cur = buscarPorChave(idVal) || {};
-      const resAte = document.getElementById("b-reserva-ate").value || "";
-      const st = document.getElementById("b-status").value;
-      if (idVal) {
-        if (st === "Reserved" && resAte) holdDatesLocal[idVal] = resAte;
-        else delete holdDatesLocal[idVal];
-        localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
-      }
+      e.preventDefault(); const idVal = document.getElementById("b-id").value, cur = buscarPorChave(idVal) || {}, resAte = document.getElementById("b-reserva-ate").value || "", st = document.getElementById("b-status").value;
+      if (idVal) { if (st === "Reserved" && resAte) holdDatesLocal[idVal] = resAte; else delete holdDatesLocal[idVal]; localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal)); }
       const item = Object.assign({}, cur, { ID:idVal, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:st, Cliente:document.getElementById("b-reserved-by").value, ReservaAte:resAte, Obs:document.getElementById("b-obs").value });
       const res = await chamarAPI({ action:"saveBundle", item });
-      if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles, true); toast("✓ Salvo!"); fecharFormBundle(); }
-      else toast("Erro ao salvar: " + (res?.error || "falha no servidor"));
+      if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles, true); toast("✓ Salvo!"); fecharFormBundle(); } else toast("Erro ao salvar: " + (res?.error || "falha no servidor"));
     });
 
-    function baixarCSVEstoque() {
-      const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente,ReservaAte,Obs"];
-      todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente,obterDataReservaItem(b),b.Obs].map(csvCell).join(",")));
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-    }
+    function baixarCSVEstoque() { const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente,ReservaAte,Obs"]; todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente,obterDataReservaItem(b),b.Obs].map(csvCell).join(","))); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click(); }
     function baixarCatalogoOfflineHTML() { const html = `<!DOCTYPE html><html><body><h2>PAZIGRAM Offline</h2><table border="1">${todosBundles.map(b=>`<tr><td>${escHtml(b.Material)}</td><td>${escHtml(b.Bloco)}</td><td>${escHtml(b.Chapa)}</td><td>${escHtml(b.Status)}</td></tr>`).join("")}</table></body></html>`; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8;"})); a.download = `PAZIGRAM_Catalogo_Offline.html`; a.click(); }
 
     function abrirModalCapa(mat) { document.getElementById("modal-capa-titulo").textContent = "Capa — " + mat; document.getElementById("capa-material-nome").value = mat; document.getElementById("modal-capa").style.display = "flex"; }
@@ -2066,55 +1574,35 @@
     function salvarCapaMaterial() { const mat = document.getElementById("capa-material-nome").value; capasMateriais[mat] = capaBase64Temp || document.getElementById("capa-url-input").value.trim(); localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles:todosBundles, capas:capasMateriais, config:configApp })); fecharModal("modal-capa"); renderizarVitrineMateriais(); toast("✓ Capa atualizada!"); }
 
     function obterDestinatariosEmailFiltrados() {
-      const q = (document.getElementById("busca-destinatario")?.value || "").toLowerCase();
-      const grp = (document.getElementById("filtro-email-grupo")?.value || "").toUpperCase();
-      const reg = (document.getElementById("filtro-email-regiao")?.value || "").toLowerCase();
-      return todosClientes.filter(c => {
-        if (!c.email) return false;
-        if (grp && String(c.group || "").toUpperCase() !== grp) return false;
-        if (reg && String(c.region || "").toLowerCase() !== reg) return false;
-        return `${c.company} ${c.contactName} ${c.email} ${c.region||""}`.toLowerCase().includes(q);
-      });
+      const q = (document.getElementById("busca-destinatario")?.value || "").toLowerCase(), grp = (document.getElementById("filtro-email-grupo")?.value || "").toUpperCase(), reg = (document.getElementById("filtro-email-regiao")?.value || "").toLowerCase();
+      return todosClientes.filter(c => { if (!c.email) return false; if (grp && String(c.group || "").toUpperCase() !== grp) return false; if (reg && String(c.region || "").toLowerCase() !== reg) return false; return `${c.company} ${c.contactName} ${c.email} ${c.region||""}`.toLowerCase().includes(q); });
     }
     function renderizarDestinatariosEmail() {
-      const box = document.getElementById("lista-destinatarios-email");
-      const comEmail = obterDestinatariosEmailFiltrados();
+      const box = document.getElementById("lista-destinatarios-email"), comEmail = obterDestinatariosEmailFiltrados();
       box.innerHTML = comEmail.map(c => `<div class="dest-row"><label class="dest-left"><input type="checkbox" ${emailsSelecionados.has(c.email)?"checked":""} data-email="${escHtml(c.email)}" onchange="toggleEmailSel(this.dataset.email,this.checked)"><span><strong>${escHtml(c.company)}</strong>${c.group?`<span class="group-badge group-${escHtml(c.group)}">${escHtml(c.group)}</span>`:""} • ${escHtml(c.email)}</span></label></div>`).join("") || '<div class="loading">Nenhum cliente com e-mail neste filtro.</div>';
     }
     function toggleEmailSel(em, on) { if (on) emailsSelecionados.add(em); else emailsSelecionados.delete(em); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; }
-    function marcarTodosClientesVisiveis(on) {
-      obterDestinatariosEmailFiltrados().forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); });
-      document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size;
-      renderizarDestinatariosEmail();
-    }
+    function marcarTodosClientesVisiveis(on) { obterDestinatariosEmailFiltrados().forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); }); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; renderizarDestinatariosEmail(); }
     function marcarTodosClientes(on) { todosClientes.forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); }); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; renderizarDestinatariosEmail(); }
 
     document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      sincronizarLinkNoCorpoEmail(true);
-      await calcularTamanhoAnexosEmail();
+      e.preventDefault(); sincronizarLinkNoCorpoEmail(true); await calcularTamanhoAnexosEmail();
       if (emailTotalBytes > MAX_EMAIL_BYTES) return toast("⚠ Passou de 20 MB! Remova vídeos/fotos antes de enviar.");
-      const recs = todosClientes.filter(c => emailsSelecionados.has(c.email));
-      if (!recs.length) return toast("Selecione ao menos um cliente.");
-
-      const attachments = [], seenFids = new Set();
-      obterItensLote().forEach(b => {
-        const set = emailMediaSelection.get(chaveItem(b));
-        if (!set) return;
-        set.forEach(token => {
-          const [fid] = token.split("|");
-          if (!seenFids.has(fid) && emailFileCache.has(fid)) { seenFids.add(fid); const c = emailFileCache.get(fid); attachments.push({ name:c.name, mimeType:c.mimeType, base64:c.base64 }); }
-        });
-      });
-
-      const btn = document.getElementById("btn-enviar-massa");
-      btn.disabled = true; btn.textContent = "Enviando...";
+      const recs = todosClientes.filter(c => emailsSelecionados.has(c.email)); if (!recs.length) return toast("Selecione ao menos um cliente.");
+      const itensEnviados = obterItensLote(), attachments = [], seenFids = new Set();
+      itensEnviados.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (!set) return; set.forEach(token => { const [fid] = token.split("|"); if (!seenFids.has(fid) && emailFileCache.has(fid)) { seenFids.add(fid); const c = emailFileCache.get(fid); attachments.push({ name:c.name, mimeType:c.mimeType, base64:c.base64 }); } }); });
+      const btn = document.getElementById("btn-enviar-massa"); btn.disabled = true; btn.textContent = "Enviando...";
       try {
         const assunto = document.getElementById("email-assunto").value;
         const res = await chamarAPI({ action:"sendBulkEmail", recipients:recs, subject:assunto, body:document.getElementById("email-corpo").value, attachments });
         if (res?.ok) {
-          registrarOfertaHistorico("E-mail", recs.map(r => r.company || r.email).join(", "), obterItensLote(), `Assunto: ${assunto}`);
+          registrarOfertaHistorico("E-mail", recs.map(r => r.company || r.email).join(", "), itensEnviados, `Assunto: ${assunto}`);
           toast(`✓ ${res.sent} e-mail(s) enviado(s)!`);
+          selecaoLoteKeys.clear(); emailMediaSelection.clear(); emailFileCache.clear(); emailTotalBytes = 0; emailsSelecionados.clear();
+          document.getElementById("form-email-massa").reset();
+          const prevLink = document.getElementById("email-offer-link-preview"); if (prevLink) prevLink.textContent = "Selecione itens para gerar o link.";
+          document.getElementById("qtd-destinatarios").textContent = "0";
+          renderizarDestinatariosEmail(); atualizarMedidor20MB(); atualizarBarraLote(); mudarAba("materiais");
         } else toast(res?.error||"Erro no envio.");
       } catch (err) { toast("Erro: " + err.message); }
       finally { btn.disabled = false; btn.textContent = "✉ Enviar Agora"; atualizarMedidor20MB(); }
@@ -2125,36 +1613,16 @@
       document.getElementById("lista-clientes").innerHTML = lista.map(c => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(c.company)}${c.group?`<span class="group-badge group-${escHtml(c.group)}">${escHtml(c.group)}</span>`:""}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-id="${escHtml(c.id)}" onclick="editarCliente(this.dataset.id)">✏️</button><button type="button" class="btn-danger btn-sm" data-id="${escHtml(c.id)}" onclick="excluirCliente(this.dataset.id)">✕</button></div></div><div>${escHtml(c.contactName||"-")} • ${escHtml(c.email||"-")}</div><div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">${[c.region, c.thicknessPref, c.categoryPref].filter(Boolean).map(escHtml).join(" • ")}</div></div>`).join("") || '<div class="loading">Nenhum cliente encontrado.</div>';
     }
     function editarCliente(id) {
-      const c = todosClientes.find(x => String(x.id) === String(id));
-      if (!c) return;
-      document.getElementById("cli-id").value = c.id || "";
-      document.getElementById("cli-company").value = c.company || "";
-      document.getElementById("cli-contact").value = c.contactName || "";
-      document.getElementById("cli-region").value = c.region || "";
-      document.getElementById("cli-group").value = c.group || "";
-      document.getElementById("cli-email").value = c.email || "";
-      document.getElementById("cli-thickness").value = c.thicknessPref || "";
-      document.getElementById("cli-category").value = c.categoryPref || "";
-      document.getElementById("cli-role").value = c.role || "";
-      document.getElementById("titulo-form-cliente").textContent = "Editando: " + (c.company || "Cliente");
-      window.scrollTo({ top:0, behavior:"smooth" });
+      const c = todosClientes.find(x => String(x.id) === String(id)); if (!c) return;
+      document.getElementById("cli-id").value = c.id || ""; document.getElementById("cli-company").value = c.company || ""; document.getElementById("cli-contact").value = c.contactName || "";
+      document.getElementById("cli-region").value = c.region || ""; document.getElementById("cli-group").value = c.group || ""; document.getElementById("cli-email").value = c.email || "";
+      document.getElementById("cli-thickness").value = c.thicknessPref || ""; document.getElementById("cli-category").value = c.categoryPref || ""; document.getElementById("cli-role").value = c.role || "";
+      document.getElementById("titulo-form-cliente").textContent = "Editando: " + (c.company || "Cliente"); window.scrollTo({ top:0, behavior:"smooth" });
     }
-    function limparFormCliente() {
-      document.getElementById("form-cliente").reset();
-      document.getElementById("cli-id").value = "";
-      document.getElementById("titulo-form-cliente").textContent = "Novo / Editar Cliente";
-    }
+    function limparFormCliente() { document.getElementById("form-cliente").reset(); document.getElementById("cli-id").value = ""; document.getElementById("titulo-form-cliente").textContent = "Novo / Editar Cliente"; }
     function filtrarClientes() {
-      const q = (document.getElementById("busca-cli")?.value || "").toLowerCase();
-      const grp = (document.getElementById("filtro-cli-grupo")?.value || "").toUpperCase();
-      const reg = (document.getElementById("filtro-cli-regiao")?.value || "").toLowerCase();
-      const esp = (document.getElementById("filtro-cli-esp")?.value || "").toLowerCase();
-      renderizarClientes(todosClientes.filter(c => {
-        if (grp && String(c.group || "").toUpperCase() !== grp) return false;
-        if (reg && String(c.region || "").toLowerCase() !== reg) return false;
-        if (esp && !String(c.thicknessPref || "").toLowerCase().includes(esp)) return false;
-        return `${c.company} ${c.contactName} ${c.email} ${c.region||""} ${c.categoryPref||""}`.toLowerCase().includes(q);
-      }));
+      const q = (document.getElementById("busca-cli")?.value || "").toLowerCase(), grp = (document.getElementById("filtro-cli-grupo")?.value || "").toUpperCase(), reg = (document.getElementById("filtro-cli-regiao")?.value || "").toLowerCase(), esp = (document.getElementById("filtro-cli-esp")?.value || "").toLowerCase();
+      renderizarClientes(todosClientes.filter(c => { if (grp && String(c.group || "").toUpperCase() !== grp) return false; if (reg && String(c.region || "").toLowerCase() !== reg) return false; if (esp && !String(c.thicknessPref || "").toLowerCase().includes(esp)) return false; return `${c.company} ${c.contactName} ${c.email} ${c.region||""} ${c.categoryPref||""}`.toLowerCase().includes(q); }));
     }
     document.getElementById("form-cliente").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2166,18 +1634,11 @@
 
     async function carregarUsuarios() {
       const res = await chamarAPI({ action:"getUsers" });
-      if (res?.ok) {
-        document.getElementById("lista-usuarios").innerHTML = (res.users||[]).map(u => `<div class="cliente-item"><div class="item-header"><div><strong>${escHtml(u.nome)}</strong> (${escHtml(u.perfil)})<div style="font-size:0.82rem;color:var(--muted);">${escHtml(u.email)}</div></div><button type="button" class="btn-danger btn-sm" data-email="${escHtml(u.email)}" onclick="excluirUsuario(this.dataset.email)">✕</button></div></div>`).join("") || '<div class="loading">Nenhum usuário.</div>';
-      }
+      if (res?.ok) document.getElementById("lista-usuarios").innerHTML = (res.users||[]).map(u => `<div class="cliente-item"><div class="item-header"><div><strong>${escHtml(u.nome)}</strong> (${escHtml(u.perfil)})<div style="font-size:0.82rem;color:var(--muted);">${escHtml(u.email)}</div></div><button type="button" class="btn-danger btn-sm" data-email="${escHtml(u.email)}" onclick="excluirUsuario(this.dataset.email)">✕</button></div></div>`).join("") || '<div class="loading">Nenhum usuário.</div>';
     }
-    async function excluirUsuario(email) {
-      if (!confirm(`Excluir acesso de ${email}?`)) return;
-      const res = await chamarAPI({ action:"deleteUser", email });
-      if (res?.ok) { await carregarUsuarios(); toast("✓ Usuário removido!"); } else toast(res?.error||"Erro ao remover.");
-    }
+    async function excluirUsuario(email) { if (!confirm(`Excluir acesso de ${email}?`)) return; const res = await chamarAPI({ action:"deleteUser", email }); if (res?.ok) { await carregarUsuarios(); toast("✓ Usuário removido!"); } else toast(res?.error||"Erro ao remover."); }
     document.getElementById("form-usuario").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const res = await chamarAPI({ action:"saveUser", user:{ nome:document.getElementById("user-nome").value, email:document.getElementById("user-email").value, senha:document.getElementById("user-senha").value, perfil:document.getElementById("user-perfil").value } });
+      e.preventDefault(); const res = await chamarAPI({ action:"saveUser", user:{ nome:document.getElementById("user-nome").value, email:document.getElementById("user-email").value, senha:document.getElementById("user-senha").value, perfil:document.getElementById("user-perfil").value } });
       if (res?.ok) { document.getElementById("form-usuario").reset(); await carregarUsuarios(); toast("✓ Usuário salvo!"); } else toast(res?.error||"Erro ao salvar.");
     });
   </script>
