@@ -230,7 +230,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.4.0</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.4.1</div>
     </div>
   </div>
 
@@ -697,7 +697,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_4_0";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_4_1";
     const HOLD_STORAGE_KEY = "pazigram_hold_dates_v1";
     const OFFER_HISTORY_KEY = "pazigram_offer_history_v1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
@@ -847,9 +847,31 @@
         if (raw) { const snap = JSON.parse(raw); if (snap?.capas && typeof snap.capas === "object") capasMateriais = snap.capas; }
       } catch (e) {}
       document.addEventListener("click", () => fecharMoreMenu());
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
       const params = new URLSearchParams(window.location.search);
       if (params.get("sel")) selecaoPersonalizadaIds = params.get("sel").split(",").map(s => s.trim()).filter(Boolean);
       const salvo = sessionStorage.getItem("pazigram_user");
+
+      const rawOffline = localStorage.getItem(OFFLINE_STORAGE_KEY);
+      if (!salvo && !navigator.onLine && rawOffline) {
+        try {
+          const snap = JSON.parse(rawOffline);
+          todosBundles = snap.bundles || [];
+          capasMateriais = snap.capas || {};
+          configApp = Object.assign(configApp, snap.config || {});
+          ativarModoClienteVisualizacao(params);
+          setModoOffline(true);
+          atualizarFiltrosDinamicos();
+          atualizarKPIs();
+          renderizarAbaAtual();
+          return;
+        } catch (e) {}
+      }
+
       if (params.get("view") === "client" || selecaoPersonalizadaIds) ativarModoClienteVisualizacao(params);
       else if (salvo) { usuarioLogado = JSON.parse(salvo); abrirPainel(); }
     };
