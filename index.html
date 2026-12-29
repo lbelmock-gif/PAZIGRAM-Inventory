@@ -69,14 +69,15 @@
     .more-menu-dropdown button:hover { background:#f1f5f9; }
 
     .offline-banner { display:none; background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:10px 14px; border-radius:10px; margin-bottom:14px; font-size:0.83rem; font-weight:600; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .main-wrap { max-width:1380px; margin:18px auto; padding:0 18px 90px; }
+    .main-wrap { max-width:1380px; margin:18px auto; padding:0 18px 110px; }
     .split-layout { display:grid; grid-template-columns:360px 1fr; gap:20px; }
     @media (max-width:980px) { .split-layout { grid-template-columns:1fr; } }
     .card { background:var(--card); border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.04); border:1px solid var(--border); }
     .card h2 { font-size:1.05rem; margin-bottom:14px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
 
-    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px; }
     .kpi-card { background:#fff; border:1px solid var(--border); border-left:4px solid var(--navy); border-radius:10px; padding:12px 16px; }
+    .kpi-card.warn { border-left-color:#d97706; background:#fffbeb; }
     .kpi-label { font-size:0.74rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
     .kpi-val { font-size:1.35rem; font-weight:800; color:var(--navy); margin-top:3px; }
 
@@ -104,6 +105,11 @@
     table.blocks-table th { background:#f8fafc; color:var(--navy); font-weight:700; text-align:left; padding:11px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
     table.blocks-table td { padding:10px 12px; border-bottom:1px solid #e2e8f0; vertical-align:middle; }
     .pend-badge { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 7px; border-radius:99px; font-size:0.7rem; font-weight:700; }
+    .hold-badge { display:inline-block; padding:2px 7px; border-radius:99px; font-size:0.7rem; font-weight:800; }
+    .hold-ok { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }
+    .hold-exp { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }
+    .group-badge { display:inline-block; background:#e0e7ff; color:#1e3a8a; font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:99px; margin-left:6px; }
+    .group-VIP { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }
 
     .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
     .filters { display:flex; gap:8px; flex-wrap:wrap; flex:1; align-items:center; }
@@ -133,7 +139,11 @@
     .bundle-visual-slabs { font-size:0.75rem; color:var(--muted); }
     .bundle-visual-actions { display:flex; gap:5px; margin-top:auto; padding-top:8px; flex-wrap:wrap; }
 
-    .batch-bar { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; border:2px solid var(--gold); padding:10px 14px; border-radius:14px; display:none; flex-wrap:wrap; align-items:center; gap:8px; z-index:95; box-shadow:0 12px 30px rgba(0,0,0,0.35); max-width:96vw; }
+    .batch-bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; border:2px solid var(--gold); padding:10px 14px; border-radius:14px; display:none; flex-direction:column; gap:8px; z-index:95; box-shadow:0 12px 30px rgba(0,0,0,0.35); max-width:96vw; }
+    .batch-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:center; }
+    .container-sim { font-size:0.76rem; color:#fde68a; background:rgba(15,23,42,0.65); padding:4px 10px; border-radius:8px; border:1px solid rgba(234,179,8,0.45); display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .container-sim.over { color:#fecaca; border-color:#ef4444; background:rgba(153,27,27,0.45); }
+
     .dest-box { border:1px solid var(--border); border-radius:10px; max-height:260px; overflow-y:auto; background:#f8fafc; padding:10px; margin-bottom:12px; }
     .dest-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-bottom:1px solid #e2e8f0; background:#fff; border-radius:8px; margin-bottom:5px; }
     .dest-left { display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; }
@@ -219,7 +229,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.2.1</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.0</div>
     </div>
   </div>
 
@@ -233,6 +243,7 @@
           <button id="tab-estoque" class="btn-nav" onclick="abrirTodosBundles()">Bundles</button>
           <button id="tab-emails" class="btn-nav staff-only" onclick="mudarAba('emails')">✉ E-mail</button>
           <button id="tab-clientes" class="btn-nav staff-only" onclick="mudarAba('clientes')">Clientes</button>
+          <button id="tab-historico" class="btn-nav staff-only" onclick="mudarAba('historico')">📋 Histórico</button>
           <button id="tab-usuarios" class="btn-nav staff-only" style="display:none;" onclick="mudarAba('usuarios')">Usuários</button>
         </div>
       </div>
@@ -265,6 +276,10 @@
           <div class="kpi-card"><div class="kpi-label">Blocos Ativos</div><div class="kpi-val" id="kpi-blocks-count">0</div></div>
           <div class="kpi-card"><div class="kpi-label">Disponíveis</div><div class="kpi-val" id="kpi-mat-bundles">0</div></div>
           <div class="kpi-card"><div class="kpi-label">Reservados</div><div class="kpi-val" id="kpi-mat-res">0</div></div>
+          <div class="kpi-card warn" id="kpi-hold-card" style="display:none; cursor:pointer;" onclick="setFiltroStatusVitrine('Reserved'); abrirTodosBundles(); setFiltroStatusLista('Reserved');">
+            <div class="kpi-label">⚠ Reservas Vencendo</div>
+            <div class="kpi-val" id="kpi-hold-exp">0</div>
+          </div>
         </div>
         <div class="card">
           <div class="toolbar">
@@ -359,9 +374,10 @@
                 <div class="form-group"><label>Altura (cm)</label><input type="number" step="0.01" id="b-altura" oninput="recalcularCamposAutomaticosForm()"></div>
                 <div class="form-group"><label>Área (m² / sq ft)</label><input type="text" id="b-area-info" readonly style="background:#e5e7eb; font-weight:700;"></div>
               </div>
-              <div class="form-row">
+              <div class="form-row-3">
                 <div class="form-group"><label>Status</label><select id="b-status"><option value="Available">Available</option><option value="Reserved">Reserved</option><option value="Sold">Sold</option></select></div>
                 <div class="form-group"><label>Cliente</label><input type="text" id="b-reserved-by"></div>
+                <div class="form-group"><label>Reserva válida até</label><input type="date" id="b-reserva-ate"></div>
               </div>
               <div class="form-group"><label>Observações (aparece no rodapé e na legenda)</label><input type="text" id="b-obs" placeholder="Ex.: Honed, Leathered, resinado, pronto para embarque..."></div>
               <div style="display:flex; gap:8px;">
@@ -379,8 +395,21 @@
         <div class="card" style="height:fit-content;">
           <h2>Clientes (<span id="qtd-destinatarios">0</span>)</h2>
           <div class="form-group"><input type="text" id="busca-destinatario" placeholder="Filtrar cliente..." onkeyup="renderizarDestinatariosEmail()"></div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <select id="filtro-email-grupo" onchange="renderizarDestinatariosEmail()">
+              <option value="">Todos Grupos</option>
+              <option value="VIP">VIP</option>
+              <option value="A">Grupo A</option>
+              <option value="B">Grupo B</option>
+              <option value="C">Grupo C</option>
+              <option value="D">Grupo D</option>
+            </select>
+            <select id="filtro-email-regiao" onchange="renderizarDestinatariosEmail()">
+              <option value="">Todas Regiões</option>
+            </select>
+          </div>
           <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <button type="button" class="btn-outline btn-sm" onclick="marcarTodosClientes(true)">Marcar Todos</button>
+            <button type="button" class="btn-outline btn-sm" onclick="marcarTodosClientesVisiveis(true)">Marcar Filtrados</button>
             <button type="button" class="btn-outline btn-sm" onclick="marcarTodosClientes(false)">Limpar</button>
           </div>
           <div id="lista-destinatarios-email" class="dest-box"></div>
@@ -425,13 +454,14 @@
             <div class="form-group"><label>Empresa *</label><input type="text" id="cli-company" required></div>
             <div class="form-group"><label>Contato *</label><input type="text" id="cli-contact" required></div>
             <div class="form-row">
-              <div class="form-group"><label>Região</label><input type="text" id="cli-region"></div>
-              <div class="form-group"><label>E-mail</label><input type="email" id="cli-email"></div>
+              <div class="form-group"><label>Região</label><input type="text" id="cli-region" placeholder="Ex.: Texas, Florida"></div>
+              <div class="form-group"><label>Grupo</label><select id="cli-group"><option value="">Sem grupo</option><option value="VIP">VIP</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label>Espessura Pref.</label><input type="text" id="cli-thickness"></div>
-              <div class="form-group"><label>Materiais Pref.</label><input type="text" id="cli-category"></div>
+              <div class="form-group"><label>E-mail</label><input type="email" id="cli-email"></div>
+              <div class="form-group"><label>Espessura Pref.</label><input type="text" id="cli-thickness" placeholder="2cm / 3cm"></div>
             </div>
+            <div class="form-group"><label>Materiais Pref.</label><input type="text" id="cli-category"></div>
             <div class="form-group"><label>Cargo / Obs.</label><input type="text" id="cli-role"></div>
             <div style="display:flex; gap:8px;">
               <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar na Planilha</button>
@@ -442,9 +472,40 @@
         <div class="card">
           <div class="toolbar">
             <h2 style="border:none; margin:0; padding:0;">Clientes (<span id="total-clientes">0</span>)</h2>
-            <input type="text" id="busca-cli" placeholder="Buscar cliente..." onkeyup="filtrarClientes()">
+            <div class="filters" style="justify-content:flex-end;">
+              <input type="text" id="busca-cli" placeholder="Buscar cliente..." onkeyup="filtrarClientes()">
+              <select id="filtro-cli-grupo" onchange="filtrarClientes()">
+                <option value="">Todos Grupos</option>
+                <option value="VIP">VIP</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+              </select>
+              <select id="filtro-cli-regiao" onchange="filtrarClientes()"><option value="">Todas Regiões</option></select>
+              <select id="filtro-cli-esp" onchange="filtrarClientes()">
+                <option value="">Espessura</option>
+                <option value="2cm">2cm</option>
+                <option value="3cm">3cm</option>
+              </select>
+            </div>
           </div>
           <div id="lista-clientes"><div class="loading">Carregando clientes...</div></div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO DE OFERTAS -->
+      <div id="view-historico" style="display:none;">
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="border:none; margin:0; padding:0;">📋 Histórico de Ofertas Enviadas (<span id="total-historico">0</span>)</h2>
+            <div class="filters" style="justify-content:flex-end;">
+              <input type="text" id="busca-historico" placeholder="Buscar cliente, bloco ou material..." onkeyup="renderizarHistoricoOfertas()">
+              <button type="button" class="btn-outline btn-sm" onclick="exportarHistoricoCSV()">⬇ CSV</button>
+              <button type="button" class="btn-danger btn-sm" onclick="limparHistoricoOfertas()">Limpar</button>
+            </div>
+          </div>
+          <div id="lista-historico"><div class="loading">Nenhuma oferta registrada ainda.</div></div>
         </div>
       </div>
 
@@ -465,16 +526,19 @@
     </div>
   </div>
 
-  <!-- BARRA LOTE -->
+  <!-- BARRA LOTE + SIMULADOR DE CONTÊINER -->
   <div class="batch-bar" id="batch-bar">
-    <span><strong id="batch-count">0</strong> selecionado(s)</span>
-    <button type="button" class="btn-gold btn-sm staff-only" onclick="abrirModalLoteStatus('Reserved')">🔒 Reservar</button>
-    <button type="button" class="btn-danger btn-sm staff-only" onclick="abrirModalLoteStatus('Sold')">✔ Vendido</button>
-    <button type="button" class="btn-emerald btn-sm staff-only" onclick="abrirModalLoteStatus('Available')">🔓 Liberar</button>
-    <button type="button" class="btn-outline btn-sm staff-only" onclick="enviarSelecaoParaEmail()">✉ E-mail</button>
-    <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button>
-    <button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'download')">⬇ Baixar</button>
-    <button type="button" class="btn-nav btn-sm" onclick="limparSelecaoLote()">✕</button>
+    <div id="container-sim" class="container-sim"></div>
+    <div class="batch-row">
+      <span><strong id="batch-count">0</strong> selecionado(s)</span>
+      <button type="button" class="btn-gold btn-sm staff-only" onclick="abrirModalLoteStatus('Reserved')">🔒 Reservar</button>
+      <button type="button" class="btn-danger btn-sm staff-only" onclick="abrirModalLoteStatus('Sold')">✔ Vendido</button>
+      <button type="button" class="btn-emerald btn-sm staff-only" onclick="abrirModalLoteStatus('Available')">🔓 Liberar</button>
+      <button type="button" class="btn-outline btn-sm staff-only" onclick="enviarSelecaoParaEmail()">✉ E-mail</button>
+      <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button>
+      <button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'download')">⬇ Baixar</button>
+      <button type="button" class="btn-nav btn-sm" onclick="limparSelecaoLote()">✕</button>
+    </div>
   </div>
 
   <!-- MODAL EDITAR BLOCO INTEIRO -->
@@ -530,12 +594,13 @@
     </div>
   </div>
 
-  <!-- MODAL LOTE STATUS -->
+  <!-- MODAL LOTE STATUS + PRAZO DE RESERVA -->
   <div id="modal-lote-status" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="lote-status-titulo">Alterar Status em Lote</h3>
       <p id="lote-status-desc"></p>
       <div class="form-group" id="lote-cliente-wrap"><label>Cliente / Destino</label><input type="text" id="lote-cliente-nome"></div>
+      <div class="form-group" id="lote-reserva-wrap"><label>Reserva válida até (Hold Timer)</label><input type="date" id="lote-reserva-ate"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn-outline" onclick="fecharModal('modal-lote-status')">Cancelar</button>
         <button type="button" class="btn-gold" onclick="confirmarLoteStatus()">Confirmar</button>
@@ -570,7 +635,7 @@
     </div>
   </div>
 
-  <!-- MODAL MÍDIAS (LIMPO, SEM BOTÕES DUPLICADOS) -->
+  <!-- MODAL MÍDIAS -->
   <div id="modal-midia" class="modal-backdrop">
     <div class="modal-box media-modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -631,10 +696,14 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_2_1";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_0";
+    const HOLD_STORAGE_KEY = "pazigram_hold_dates_v1";
+    const OFFER_HISTORY_KEY = "pazigram_offer_history_v1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
+    const CONTAINER_MAX_KG = 25000;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
+    let holdDatesLocal = {}, historicoOfertas = [];
     let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}" };
     let materialSelecionadoFiltro = "", statusVitrineAtual = "Available", statusBlocosAtual = "Available", statusListaAtual = "Available";
     let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", blocoBulkAtual = "";
@@ -659,6 +728,8 @@
 
     window.onload = async () => {
       try { offlineImagesCache = await IDB.getAll(); } catch (e) {}
+      try { holdDatesLocal = JSON.parse(localStorage.getItem(HOLD_STORAGE_KEY) || "{}"); } catch (e) {}
+      try { historicoOfertas = JSON.parse(localStorage.getItem(OFFER_HISTORY_KEY) || "[]"); } catch (e) {}
       document.addEventListener("click", () => fecharMoreMenu());
       const params = new URLSearchParams(window.location.search);
       if (params.get("sel")) selecaoPersonalizadaIds = params.get("sel").split(",").map(s => s.trim()).filter(Boolean);
@@ -729,6 +800,65 @@
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", 4200); }
     function fecharModal(id) { if (id === "modal-lightbox") document.getElementById("lightbox-corpo").innerHTML = ""; document.getElementById(id).style.display = "none"; }
 
+    // ==================== HOLD TIMER (PRAZO DE RESERVA) ====================
+    function obterDataReservaItem(b) {
+      return b?.ReservaAte || holdDatesLocal[chaveItem(b)] || "";
+    }
+    function calcularStatusHold(b) {
+      if ((b?.Status || "Available") !== "Reserved") return null;
+      const dtStr = obterDataReservaItem(b);
+      if (!dtStr) return null;
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      const alvo = new Date(dtStr + "T00:00:00");
+      if (isNaN(alvo.getTime())) return null;
+      const diffDias = Math.ceil((alvo - hoje) / (1000 * 60 * 60 * 24));
+      if (diffDias < 0) return { expired: true, urgent: true, label: `⚠ Vencida há ${Math.abs(diffDias)}d` };
+      if (diffDias === 0) return { expired: false, urgent: true, label: "⏳ Vence hoje" };
+      if (diffDias <= 2) return { expired: false, urgent: true, label: `⏳ Vence em ${diffDias}d` };
+      return { expired: false, urgent: false, label: `⏳ Até ${dtStr.split("-").reverse().join("/")}` };
+    }
+    function dataDaquiNDias(n) {
+      const d = new Date(); d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+
+    // ==================== HISTÓRICO DE OFERTAS ====================
+    function registrarOfertaHistorico(canal, destinatarios, itens, obsExtra) {
+      const reg = {
+        id: "OF-" + Date.now(),
+        data: new Date().toLocaleString("pt-BR"),
+        canal,
+        destinatarios: destinatarios || "WhatsApp / Direto",
+        itens: (itens || []).map(b => `${b.Material||"A Classificar"} Blk ${b.Bloco||"-"} ${b.Chapa?"Slab "+b.Chapa:""}`.trim()),
+        obs: obsExtra || ""
+      };
+      historicoOfertas.unshift(reg);
+      if (historicoOfertas.length > 300) historicoOfertas = historicoOfertas.slice(0, 300);
+      localStorage.setItem(OFFER_HISTORY_KEY, JSON.stringify(historicoOfertas));
+      renderizarHistoricoOfertas();
+    }
+    function renderizarHistoricoOfertas() {
+      const box = document.getElementById("lista-historico");
+      const tot = document.getElementById("total-historico");
+      if (!box) return;
+      const q = (document.getElementById("busca-historico")?.value || "").toLowerCase();
+      const filt = historicoOfertas.filter(h => !q || `${h.destinatarios} ${h.canal} ${h.itens.join(" ")} ${h.obs}`.toLowerCase().includes(q));
+      if (tot) tot.textContent = filt.length;
+      if (!filt.length) { box.innerHTML = '<div class="loading">Nenhuma oferta registrada.</div>'; return; }
+      box.innerHTML = filt.map(h => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(h.destinatarios)} <span class="group-badge">${escHtml(h.canal)}</span></div><span style="font-size:0.78rem;color:var(--muted);">${escHtml(h.data)}</span></div><div style="font-size:0.84rem;color:#334155;">${escHtml(h.itens.join(" • "))}</div>${h.obs?`<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${escHtml(h.obs)}</div>`:""}</div>`).join("");
+    }
+    function exportarHistoricoCSV() {
+      const linhas = ["Data,Canal,Destinatarios,Itens,Obs"];
+      historicoOfertas.forEach(h => linhas.push([h.data, h.canal, h.destinatarios, h.itens.join(" | "), h.obs].map(csvCell).join(",")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Historico_Ofertas_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    }
+    function limparHistoricoOfertas() {
+      if (!confirm("Limpar todo o histórico local de ofertas?")) return;
+      historicoOfertas = [];
+      localStorage.removeItem(OFFER_HISTORY_KEY);
+      renderizarHistoricoOfertas();
+    }
+
     function ativarModoClienteVisualizacao(params) {
       usuarioLogado = { nome: "Cliente", email: "", perfil: "cliente" };
       document.body.classList.add("logged-in", "client-public-view");
@@ -762,14 +892,15 @@
     function sair() { sessionStorage.removeItem("pazigram_user"); usuarioLogado = null; document.getElementById("app-screen").style.display = "none"; document.getElementById("login-screen").style.display = "flex"; }
 
     function mudarAba(aba) {
-      ["materiais","blocos","estoque","emails","clientes","usuarios"].forEach(a => {
+      ["materiais","blocos","estoque","emails","clientes","historico","usuarios"].forEach(a => {
         const v = document.getElementById("view-" + a), t = document.getElementById("tab-" + a);
         if (v) v.style.display = a === aba ? ((a === "emails" || a === "clientes" || a === "usuarios") ? "grid" : "block") : "none";
         if (t) t.classList.toggle("active", a === aba);
       });
       if (aba === "materiais" || aba === "blocos") carregarTudoEstoque(todosBundles.length > 0);
-      if (aba === "emails") { renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); calcularTamanhoAnexosEmail(); }
-      if (aba === "clientes") renderizarClientes(todosClientes);
+      if (aba === "emails") { atualizarFiltrosClientes(); renderizarDestinatariosEmail(); renderizarGruposEmail(); sincronizarLinkNoCorpoEmail(false); calcularTamanhoAnexosEmail(); }
+      if (aba === "clientes") { atualizarFiltrosClientes(); filtrarClientes(); }
+      if (aba === "historico") renderizarHistoricoOfertas();
       if (aba === "usuarios") carregarUsuarios();
     }
 
@@ -796,7 +927,8 @@
           if (Array.isArray(data.clients)) todosClientes = data.clients;
           setModoOffline(false);
           aplicarBundlesDoServidor(data.bundles || []);
-          renderizarClientes(todosClientes);
+          atualizarFiltrosClientes();
+          filtrarClientes();
           return;
         }
       } catch (e) {}
@@ -842,22 +974,40 @@
       if (curBlk) selBlk.value = curBlk;
     }
 
+    function atualizarFiltrosClientes() {
+      const regioes = [...new Set(todosClientes.map(c => String(c.region || "").trim()).filter(Boolean))].sort();
+      const opts = '<option value="">Todas Regiões</option>' + regioes.map(r => `<option value="${escHtml(r)}">${escHtml(r)}</option>`).join("");
+      const s1 = document.getElementById("filtro-cli-regiao"), s2 = document.getElementById("filtro-email-regiao");
+      if (s1) { const v = s1.value; s1.innerHTML = opts; if (v) s1.value = v; }
+      if (s2) { const v = s2.value; s2.innerHTML = opts; if (v) s2.value = v; }
+    }
+
     function renderizarVitrineMateriais() {
       const busca = (document.getElementById("busca-material").value || "").toLowerCase();
       const catF = (document.getElementById("filtro-cat-vitrine").value || "").toLowerCase();
-      const mapa = {}, blocosSet = new Set(); let totAv = 0, totRes = 0;
+      const mapa = {}, blocosSet = new Set(); let totAv = 0, totRes = 0, totHoldExp = 0;
       todosBundles.forEach(b => {
         const mat = String(b.Material || "A Classificar").trim() || "A Classificar";
         const cat = String(b.Categoria || "Natural Stone").trim();
         const st = String(b.Status || "Available");
         if (b.Bloco) blocosSet.add(String(b.Bloco).trim());
         if (!mapa[mat]) mapa[mat] = { material: mat, categoria: cat, avail:0, res:0, sold:0, fotoId: b.FotoPrincipalId || "" };
-        if (st === "Reserved") { mapa[mat].res++; totRes++; } else if (st === "Sold") mapa[mat].sold++; else { mapa[mat].avail++; totAv++; }
+        if (st === "Reserved") {
+          mapa[mat].res++; totRes++;
+          const hs = calcularStatusHold(b);
+          if (hs && hs.urgent) totHoldExp++;
+        } else if (st === "Sold") mapa[mat].sold++;
+        else { mapa[mat].avail++; totAv++; }
       });
       document.getElementById("kpi-mat-count").textContent = Object.keys(mapa).length;
       document.getElementById("kpi-blocks-count").textContent = blocosSet.size;
       document.getElementById("kpi-mat-bundles").textContent = totAv;
       document.getElementById("kpi-mat-res").textContent = totRes;
+      const holdCard = document.getElementById("kpi-hold-card");
+      if (holdCard) {
+        holdCard.style.display = totHoldExp > 0 ? "block" : "none";
+        document.getElementById("kpi-hold-exp").textContent = totHoldExp;
+      }
 
       const lista = Object.values(mapa).filter(m => {
         const tem = statusVitrineAtual==="Available"?m.avail>0:(statusVitrineAtual==="Reserved"?m.res>0:m.sold>0);
@@ -986,9 +1136,11 @@
             const vids = (b.VideoIds || "").split(",").map(s=>s.trim()).filter(Boolean);
             const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
+            const hs = calcularStatusHold(b);
+            const holdHtml = hs ? `<div><span class="hold-badge ${hs.expired?"hold-exp":"hold-ok"}">${escHtml(hs.label)}</span></div>` : "";
             const fIdx = bundlesFotosLista.length;
             bundlesFotosLista.push({ tipo:"image", src:fotoFull, fileId:b.FotoPrincipalId||"", itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
-            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
+            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}${holdHtml}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
           }).join("") + `</div></div>`;
       }).join("");
       atualizarBarraLote();
@@ -1104,6 +1256,7 @@
       const legBase = montarLegenda([b]);
       const links = sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
       const texto = [legBase, links].filter(Boolean).join("\n\n");
+      registrarOfertaHistorico("WhatsApp", b.Cliente || "Envio direto", [b], `${sel.length} mídia(s)`);
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).catch(() => {});
       const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
       if (!win) toast("Pop-up bloqueado — texto copiado.");
@@ -1197,7 +1350,35 @@
     }
     function limparSelecaoLote() { selecaoLoteKeys.clear(); filtrarBundles(); sincronizarLinkNoCorpoEmail(false); }
     function obterItensLote() { return [...selecaoLoteKeys].map(buscarPorChave).filter(Boolean); }
-    function atualizarBarraLote() { document.getElementById("batch-count").textContent = selecaoLoteKeys.size; document.getElementById("batch-bar").style.display = selecaoLoteKeys.size>0?"flex":"none"; }
+
+    // ==================== SIMULADOR DE CONTÊINER ====================
+    function atualizarBarraLote() {
+      const itens = obterItensLote();
+      document.getElementById("batch-count").textContent = itens.length;
+      document.getElementById("batch-bar").style.display = itens.length > 0 ? "flex" : "none";
+      const sim = document.getElementById("container-sim");
+      if (!sim || !itens.length) return;
+      let totalM2 = 0, totalKg = 0;
+      itens.forEach(b => {
+        let m2 = parseFloat(String(b.M2 || "").replace(",", "."));
+        if (isNaN(m2) || m2 <= 0) {
+          const c = parseFloat(String(b.Comprimento || "").replace(",", "."));
+          const a = parseFloat(String(b.Altura || "").replace(",", "."));
+          if (!isNaN(c) && !isNaN(a)) m2 = (c * a) / 10000;
+        }
+        if (!isNaN(m2) && m2 > 0) {
+          totalM2 += m2;
+          const is3cm = String(b.Espessura || "").toLowerCase().includes("3");
+          totalKg += m2 * (is3cm ? 82 : 55);
+        }
+      });
+      const sqft = totalM2 * 10.7639;
+      const pct = (totalKg / CONTAINER_MAX_KG) * 100;
+      sim.className = pct > 100 ? "container-sim over" : "container-sim";
+      sim.innerHTML = totalM2 > 0
+        ? `<span>📦 Contêiner: <strong>${totalM2.toFixed(1)} m²</strong> (${sqft.toFixed(0)} sq ft)</span><span>⚖ ~<strong>${(totalKg/1000).toFixed(2)} t</strong> (${pct.toFixed(0)}% de 25t)</span>`
+        : `<span>📦 Contêiner: preencha medidas para simular área e peso</span>`;
+    }
 
     function enviarSelecaoParaEmail() {
       const itens = obterItensLote();
@@ -1383,8 +1564,28 @@
       if (btn) btn.disabled = over;
     }
 
-    function abrirModalLoteStatus(status) { pendingLoteStatus = status; document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote"); document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`; document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block"; document.getElementById("modal-lote-status").style.display = "flex"; }
-    async function confirmarLoteStatus() { const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status"); const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli }); if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); } }
+    function abrirModalLoteStatus(status) {
+      pendingLoteStatus = status;
+      document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote");
+      document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`;
+      document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block";
+      document.getElementById("lote-reserva-wrap").style.display = status==="Reserved"?"block":"none";
+      if (status === "Reserved") document.getElementById("lote-reserva-ate").value = dataDaquiNDias(5);
+      document.getElementById("modal-lote-status").style.display = "flex";
+    }
+    async function confirmarLoteStatus() {
+      const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim();
+      const resAte = document.getElementById("lote-reserva-ate").value || "";
+      fecharModal("modal-lote-status");
+      itens.forEach(b => {
+        const k = chaveItem(b);
+        if (pendingLoteStatus === "Reserved" && resAte) holdDatesLocal[k] = resAte;
+        else delete holdDatesLocal[k];
+      });
+      localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
+      const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli, reservaAte:resAte });
+      if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); }
+    }
 
     function montarNomeDownload(b) {
       const pat = configApp.DOWNLOAD_NAME_PATTERN || "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}";
@@ -1419,6 +1620,7 @@
       const leg = (document.getElementById("caption-preview")?.value || "").trim();
       fecharModal("modal-share");
       if (!leg) return toast("Legenda vazia.");
+      registrarOfertaHistorico("WhatsApp", "Apenas legenda", shareItensAtuais, "");
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
       const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}`, "_blank", "noopener,noreferrer");
       if (!win) toast("Pop-up bloqueado — legenda copiada.");
@@ -1473,6 +1675,7 @@
       }
 
       if (modo === "whatsapp") {
+        registrarOfertaHistorico("WhatsApp", "Envio direto", shareItensAtuais, comRodape ? "Com rodapé" : "Foto original");
         const files = arquivosProntos.map(x => x.file);
         if (files.length && navigator.canShare && navigator.canShare({ files })) {
           try { await navigator.share({ text: leg || "", files }); toast("✓ Compartilhado!"); return; } catch (e) {}
@@ -1510,19 +1713,28 @@
       document.getElementById("b-id").value = b.ID||""; document.getElementById("b-bundle").value = b.Bundle||""; document.getElementById("b-chapa-num").value = b.Chapa||"";
       document.getElementById("b-bloco").value = b.Bloco||""; document.getElementById("b-material").value = b.Material||""; document.getElementById("b-espessura").value = b.Espessura||"";
       document.getElementById("b-comprimento").value = b.Comprimento||""; document.getElementById("b-altura").value = b.Altura||""; document.getElementById("b-price-sqft").value = b.Preco||"";
-      document.getElementById("b-status").value = b.Status||"Available"; document.getElementById("b-reserved-by").value = b.Cliente||""; document.getElementById("b-obs").value = b.Obs||"";
+      document.getElementById("b-status").value = b.Status||"Available"; document.getElementById("b-reserved-by").value = b.Cliente||"";
+      document.getElementById("b-reserva-ate").value = obterDataReservaItem(b);
+      document.getElementById("b-obs").value = b.Obs||"";
       recalcularCamposAutomaticosForm(); document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top:0, behavior:"smooth" });
     }
     function fecharFormBundle() { document.getElementById("box-form-bundle").style.display = "none"; }
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
-      e.preventDefault(); const cur = buscarPorChave(document.getElementById("b-id").value) || {};
-      const item = Object.assign({}, cur, { ID:document.getElementById("b-id").value, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:document.getElementById("b-status").value, Cliente:document.getElementById("b-reserved-by").value, Obs:document.getElementById("b-obs").value });
+      e.preventDefault(); const idVal = document.getElementById("b-id").value; const cur = buscarPorChave(idVal) || {};
+      const resAte = document.getElementById("b-reserva-ate").value || "";
+      const st = document.getElementById("b-status").value;
+      if (idVal) {
+        if (st === "Reserved" && resAte) holdDatesLocal[idVal] = resAte;
+        else delete holdDatesLocal[idVal];
+        localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
+      }
+      const item = Object.assign({}, cur, { ID:idVal, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:st, Cliente:document.getElementById("b-reserved-by").value, ReservaAte:resAte, Obs:document.getElementById("b-obs").value });
       const res = await chamarAPI({ action:"saveBundle", item }); if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Salvo!"); } fecharFormBundle();
     });
 
     function baixarCSVEstoque() {
-      const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente,Obs"];
-      todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente,b.Obs].map(csvCell).join(",")));
+      const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente,ReservaAte,Obs"];
+      todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente,obterDataReservaItem(b),b.Obs].map(csvCell).join(",")));
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
     function baixarCatalogoOfflineHTML() { const html = `<!DOCTYPE html><html><body><h2>PAZIGRAM Offline</h2><table border="1">${todosBundles.map(b=>`<tr><td>${escHtml(b.Material)}</td><td>${escHtml(b.Bloco)}</td><td>${escHtml(b.Chapa)}</td><td>${escHtml(b.Status)}</td></tr>`).join("")}</table></body></html>`; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8;"})); a.download = `PAZIGRAM_Catalogo_Offline.html`; a.click(); }
@@ -1532,12 +1744,28 @@
     function processarFotoLocal(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { capaBase64Temp = ev.target.result; document.getElementById("preview-capa-box").innerHTML = `<img src="${capaBase64Temp}">`; }; r.readAsDataURL(f); }
     function salvarCapaMaterial() { const mat = document.getElementById("capa-material-nome").value; capasMateriais[mat] = capaBase64Temp || document.getElementById("capa-url-input").value.trim(); localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({ bundles:todosBundles, capas:capasMateriais, config:configApp })); fecharModal("modal-capa"); renderizarVitrineMateriais(); toast("✓ Capa atualizada!"); }
 
+    function obterDestinatariosEmailFiltrados() {
+      const q = (document.getElementById("busca-destinatario")?.value || "").toLowerCase();
+      const grp = (document.getElementById("filtro-email-grupo")?.value || "").toUpperCase();
+      const reg = (document.getElementById("filtro-email-regiao")?.value || "").toLowerCase();
+      return todosClientes.filter(c => {
+        if (!c.email) return false;
+        if (grp && String(c.group || "").toUpperCase() !== grp) return false;
+        if (reg && String(c.region || "").toLowerCase() !== reg) return false;
+        return `${c.company} ${c.contactName} ${c.email} ${c.region||""}`.toLowerCase().includes(q);
+      });
+    }
     function renderizarDestinatariosEmail() {
-      const box = document.getElementById("lista-destinatarios-email"), q = (document.getElementById("busca-destinatario").value||"").toLowerCase();
-      const comEmail = todosClientes.filter(c => c.email && `${c.company} ${c.contactName} ${c.email}`.toLowerCase().includes(q));
-      box.innerHTML = comEmail.map(c => `<div class="dest-row"><label class="dest-left"><input type="checkbox" ${emailsSelecionados.has(c.email)?"checked":""} data-email="${escHtml(c.email)}" onchange="toggleEmailSel(this.dataset.email,this.checked)"><span><strong>${escHtml(c.company)}</strong> • ${escHtml(c.email)}</span></label></div>`).join("") || '<div class="loading">Nenhum cliente com e-mail.</div>';
+      const box = document.getElementById("lista-destinatarios-email");
+      const comEmail = obterDestinatariosEmailFiltrados();
+      box.innerHTML = comEmail.map(c => `<div class="dest-row"><label class="dest-left"><input type="checkbox" ${emailsSelecionados.has(c.email)?"checked":""} data-email="${escHtml(c.email)}" onchange="toggleEmailSel(this.dataset.email,this.checked)"><span><strong>${escHtml(c.company)}</strong>${c.group?`<span class="group-badge group-${escHtml(c.group)}">${escHtml(c.group)}</span>`:""} • ${escHtml(c.email)}</span></label></div>`).join("") || '<div class="loading">Nenhum cliente com e-mail neste filtro.</div>';
     }
     function toggleEmailSel(em, on) { if (on) emailsSelecionados.add(em); else emailsSelecionados.delete(em); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; }
+    function marcarTodosClientesVisiveis(on) {
+      obterDestinatariosEmailFiltrados().forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); });
+      document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size;
+      renderizarDestinatariosEmail();
+    }
     function marcarTodosClientes(on) { todosClientes.forEach(c => { if (c.email) on ? emailsSelecionados.add(c.email) : emailsSelecionados.delete(c.email); }); document.getElementById("qtd-destinatarios").textContent = emailsSelecionados.size; renderizarDestinatariosEmail(); }
 
     document.getElementById("form-email-massa").addEventListener("submit", async (e) => {
@@ -1561,15 +1789,19 @@
       const btn = document.getElementById("btn-enviar-massa");
       btn.disabled = true; btn.textContent = "Enviando...";
       try {
-        const res = await chamarAPI({ action:"sendBulkEmail", recipients:recs, subject:document.getElementById("email-assunto").value, body:document.getElementById("email-corpo").value, attachments });
-        if (res?.ok) toast(`✓ ${res.sent} e-mail(s) enviado(s)!`); else toast(res?.error||"Erro no envio.");
+        const assunto = document.getElementById("email-assunto").value;
+        const res = await chamarAPI({ action:"sendBulkEmail", recipients:recs, subject:assunto, body:document.getElementById("email-corpo").value, attachments });
+        if (res?.ok) {
+          registrarOfertaHistorico("E-mail", recs.map(r => r.company || r.email).join(", "), obterItensLote(), `Assunto: ${assunto}`);
+          toast(`✓ ${res.sent} e-mail(s) enviado(s)!`);
+        } else toast(res?.error||"Erro no envio.");
       } catch (err) { toast("Erro: " + err.message); }
       finally { btn.disabled = false; btn.textContent = "✉ Enviar Agora"; atualizarMedidor20MB(); }
     });
 
     function renderizarClientes(lista) {
       document.getElementById("total-clientes").textContent = lista.length;
-      document.getElementById("lista-clientes").innerHTML = lista.map(c => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(c.company)}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-id="${escHtml(c.id)}" onclick="editarCliente(this.dataset.id)">✏️</button><button type="button" class="btn-danger btn-sm" data-id="${escHtml(c.id)}" onclick="excluirCliente(this.dataset.id)">✕</button></div></div><div>${escHtml(c.contactName||"-")} • ${escHtml(c.email||"-")}</div></div>`).join("") || '<div class="loading">Nenhum cliente cadastrado.</div>';
+      document.getElementById("lista-clientes").innerHTML = lista.map(c => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(c.company)}${c.group?`<span class="group-badge group-${escHtml(c.group)}">${escHtml(c.group)}</span>`:""}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-id="${escHtml(c.id)}" onclick="editarCliente(this.dataset.id)">✏️</button><button type="button" class="btn-danger btn-sm" data-id="${escHtml(c.id)}" onclick="excluirCliente(this.dataset.id)">✕</button></div></div><div>${escHtml(c.contactName||"-")} • ${escHtml(c.email||"-")}</div><div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">${[c.region, c.thicknessPref, c.categoryPref].filter(Boolean).map(escHtml).join(" • ")}</div></div>`).join("") || '<div class="loading">Nenhum cliente encontrado.</div>';
     }
     function editarCliente(id) {
       const c = todosClientes.find(x => String(x.id) === String(id));
@@ -1578,6 +1810,7 @@
       document.getElementById("cli-company").value = c.company || "";
       document.getElementById("cli-contact").value = c.contactName || "";
       document.getElementById("cli-region").value = c.region || "";
+      document.getElementById("cli-group").value = c.group || "";
       document.getElementById("cli-email").value = c.email || "";
       document.getElementById("cli-thickness").value = c.thicknessPref || "";
       document.getElementById("cli-category").value = c.categoryPref || "";
@@ -1590,14 +1823,25 @@
       document.getElementById("cli-id").value = "";
       document.getElementById("titulo-form-cliente").textContent = "Novo / Editar Cliente";
     }
-    function filtrarClientes() { const q = (document.getElementById("busca-cli").value||"").toLowerCase(); renderizarClientes(todosClientes.filter(c => `${c.company} ${c.contactName} ${c.email}`.toLowerCase().includes(q))); }
+    function filtrarClientes() {
+      const q = (document.getElementById("busca-cli")?.value || "").toLowerCase();
+      const grp = (document.getElementById("filtro-cli-grupo")?.value || "").toUpperCase();
+      const reg = (document.getElementById("filtro-cli-regiao")?.value || "").toLowerCase();
+      const esp = (document.getElementById("filtro-cli-esp")?.value || "").toLowerCase();
+      renderizarClientes(todosClientes.filter(c => {
+        if (grp && String(c.group || "").toUpperCase() !== grp) return false;
+        if (reg && String(c.region || "").toLowerCase() !== reg) return false;
+        if (esp && !String(c.thicknessPref || "").toLowerCase().includes(esp)) return false;
+        return `${c.company} ${c.contactName} ${c.email} ${c.region||""} ${c.categoryPref||""}`.toLowerCase().includes(q);
+      }));
+    }
     document.getElementById("form-cliente").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const client = { id:document.getElementById("cli-id").value, company:document.getElementById("cli-company").value, contactName:document.getElementById("cli-contact").value, region:document.getElementById("cli-region").value, email:document.getElementById("cli-email").value, thicknessPref:document.getElementById("cli-thickness").value, categoryPref:document.getElementById("cli-category").value, role:document.getElementById("cli-role").value };
+      const client = { id:document.getElementById("cli-id").value, company:document.getElementById("cli-company").value, contactName:document.getElementById("cli-contact").value, region:document.getElementById("cli-region").value, group:document.getElementById("cli-group").value, email:document.getElementById("cli-email").value, thicknessPref:document.getElementById("cli-thickness").value, categoryPref:document.getElementById("cli-category").value, role:document.getElementById("cli-role").value };
       const res = await chamarAPI({ action:"saveClient", client });
-      if (res?.ok) { todosClientes = res.clients||[]; limparFormCliente(); renderizarClientes(todosClientes); renderizarDestinatariosEmail(); toast("✓ Cliente salvo na planilha!"); }
+      if (res?.ok) { todosClientes = res.clients||[]; limparFormCliente(); atualizarFiltrosClientes(); filtrarClientes(); renderizarDestinatariosEmail(); toast("✓ Cliente salvo na planilha!"); }
     });
-    async function excluirCliente(id) { if (!confirm("Excluir cliente?")) return; const res = await chamarAPI({ action:"deleteClient", id }); if (res?.ok) { todosClientes = res.clients||[]; renderizarClientes(todosClientes); renderizarDestinatariosEmail(); } }
+    async function excluirCliente(id) { if (!confirm("Excluir cliente?")) return; const res = await chamarAPI({ action:"deleteClient", id }); if (res?.ok) { todosClientes = res.clients||[]; atualizarFiltrosClientes(); filtrarClientes(); renderizarDestinatariosEmail(); } }
 
     async function carregarUsuarios() {
       const res = await chamarAPI({ action:"getUsers" });
