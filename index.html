@@ -111,6 +111,7 @@
     .hold-exp { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }
     .group-badge { display:inline-block; background:#e0e7ff; color:#1e3a8a; font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:99px; margin-left:6px; }
     .group-VIP { background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }
+    .folder-rule-note { font-size:0.78rem; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; padding:8px 12px; border-radius:9px; margin-bottom:12px; }
 
     .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
     .filters { display:flex; gap:8px; flex-wrap:wrap; flex:1; align-items:center; }
@@ -230,7 +231,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.2</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.3.3</div>
     </div>
   </div>
 
@@ -283,6 +284,9 @@
           </div>
         </div>
         <div class="card">
+          <div class="folder-rule-note staff-only">
+            📁 <strong>Regra de pastas ativa:</strong> o <em>Sync Drive</em> lê apenas arquivos soltos na pasta do bloco (ignorando subpastas como antigas/levigadas/closes). Subpastas só migram quando o bloco inteiro muda de status (sem sobrar itens <em>Available</em>).
+          </div>
           <div class="toolbar">
             <div class="filters">
               <div class="status-toggle-group">
@@ -595,11 +599,12 @@
     </div>
   </div>
 
-  <!-- MODAL LOTE STATUS + PRAZO DE RESERVA -->
+  <!-- MODAL LOTE STATUS + PRAZO DE RESERVA + REGRA DE SUBPASTAS -->
   <div id="modal-lote-status" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="lote-status-titulo">Alterar Status em Lote</h3>
       <p id="lote-status-desc"></p>
+      <div id="lote-subfolder-rule-info" class="folder-rule-note"></div>
       <div class="form-group" id="lote-cliente-wrap"><label>Cliente / Destino</label><input type="text" id="lote-cliente-nome"></div>
       <div class="form-group" id="lote-reserva-wrap"><label>Reserva válida até (Hold Timer)</label><input type="date" id="lote-reserva-ate"></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -613,6 +618,9 @@
   <div id="modal-config" class="modal-backdrop">
     <div class="modal-box">
       <h3>⚙ Configuração</h3>
+      <div class="folder-rule-note">
+        📁 <strong>Pastas &amp; Subpastas:</strong> o <em>Sync Drive</em> ignora subpastas na leitura dos blocos. Quando o status muda, as subpastas só acompanham o bloco se não restar nenhum bundle/slab <em>Available</em> daquele bloco.
+      </div>
       <div class="form-group"><label>Pasta Disponíveis (Link ou ID)</label><input type="text" id="cfg-pasta-disp"></div>
       <div class="form-group"><label>Pasta Reservados (Link ou ID)</label><input type="text" id="cfg-pasta-res"></div>
       <div class="form-group"><label>Pasta Vendidos (Link ou ID)</label><input type="text" id="cfg-pasta-sold"></div>
@@ -697,7 +705,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_1";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_3_3";
     const HOLD_STORAGE_KEY = "pazigram_hold_dates_v1";
     const OFFER_HISTORY_KEY = "pazigram_offer_history_v1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
@@ -707,10 +715,10 @@
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
     let holdDatesLocal = {}, historicoOfertas = [];
-    let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}" };
+    let configApp = { AVAILABLE_FOLDER_ID:"", RESERVED_FOLDER_ID:"", SOLD_FOLDER_ID:"", DOWNLOAD_NAME_PATTERN:"{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}", IGNORE_SUBFOLDERS_ON_SYNC:true, MOVE_SUBFOLDERS_ONLY_WHEN_BLOCK_EMPTIES:true };
     let materialSelecionadoFiltro = "", statusVitrineAtual = "Available", statusBlocosAtual = "Available", statusListaAtual = "Available";
     let abaAtual = "materiais", ultimaCargaMs = 0, ultimaAssinaturaBundles = "";
-    let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", blocoBulkAtual = "";
+    let capaBase64Temp = "", selecaoPersonalizadaIds = null, selecaoLoteKeys = new Set(), shareItensAtuais = [], pendingLoteStatus = "", pendingBlockStatusContext = [], blocoBulkAtual = "";
     let offlineImagesCache = {}, vitrineFotosLista = [], bundlesFotosLista = [], emailFotosLista = [], midiaGaleriaAtual = [], midiaSelecionadasIdx = new Set(), midiaBundleAtual = null, lightboxLista = [], lightboxIdx = -1;
 
     let emailMediaSelection = new Map();
@@ -1167,9 +1175,9 @@
     function setModoOffline(on) { const pill = document.getElementById("live-status-pill"); pill.className = on?"live-pill offline-mode":"live-pill"; pill.innerHTML = `<span class="live-dot"></span> ${on?"Offline":"Ao Vivo"}`; document.getElementById("offline-banner").style.display = on?"flex":"none"; }
 
     async function sincronizarDoDrive() {
-      toast("Varrendo lote de pastas no Google Drive...");
+      toast("Sincronizando arquivos soltos das pastas (ignorando subpastas)...");
       try {
-        const res = await chamarAPI({ action: "syncDrive" });
+        const res = await chamarAPI({ action: "syncDrive", syncOptions: { rootFilesOnly: true, ignoreSubfolders: true } });
         if (res && res.ok) {
           fallbackFailedSet.clear();
           ultimaCargaMs = Date.now();
@@ -1837,10 +1845,41 @@
       if (btn) btn.disabled = over;
     }
 
+    function calcularContextoSubpastasLote(itens, novoStatus) {
+      const idsSelecionados = new Set(itens.map(chaveItem));
+      const blocosAfetados = [...new Set(itens.map(b => String(b.Bloco || "").trim()).filter(Boolean))];
+      return blocosAfetados.map(bloco => {
+        const todosDoBloco = todosBundles.filter(b => String(b.Bloco || "").trim() === bloco);
+        const restamDisponiveis = todosDoBloco.filter(b => {
+          const k = chaveItem(b);
+          if (idsSelecionados.has(k)) return novoStatus === "Available";
+          return (b.Status || "Available") === "Available";
+        }).length;
+        const moveSubfolders = (novoStatus !== "Available") && (restamDisponiveis === 0);
+        return { bloco, remainingAvailableInBlock: restamDisponiveis, moveSubfolders };
+      });
+    }
+
     function abrirModalLoteStatus(status) {
       pendingLoteStatus = status;
+      const itens = obterItensLote();
+      pendingBlockStatusContext = calcularContextoSubpastasLote(itens, status);
       document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote");
-      document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`;
+      document.getElementById("lote-status-desc").textContent = `${itens.length} item(ns).`;
+      const ruleBox = document.getElementById("lote-subfolder-rule-info");
+      if (ruleBox) {
+        if (!pendingBlockStatusContext.length) ruleBox.textContent = "";
+        else if (status === "Available") {
+          ruleBox.textContent = "📁 Subpastas: itens liberados voltam para Disponíveis sem mover subpastas antigas.";
+        } else {
+          const linhas = pendingBlockStatusContext.map(c =>
+            c.moveSubfolders
+              ? `Bloco ${c.bloco}: zera Available → move subpastas junto`
+              : `Bloco ${c.bloco}: restam ${c.remainingAvailableInBlock} Available → mantém subpastas`
+          );
+          ruleBox.textContent = "📁 " + linhas.join(" | ");
+        }
+      }
       document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block";
       document.getElementById("lote-reserva-wrap").style.display = status==="Reserved"?"block":"none";
       if (status === "Reserved") document.getElementById("lote-reserva-ate").value = dataDaquiNDias(5);
@@ -1856,7 +1895,14 @@
         else delete holdDatesLocal[k];
       });
       localStorage.setItem(HOLD_STORAGE_KEY, JSON.stringify(holdDatesLocal));
-      const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli, reservaAte:resAte });
+      const res = await chamarAPI({
+        action:"batchStatus",
+        ids:itens.map(b=>b.ID),
+        status:pendingLoteStatus,
+        cliente:cli,
+        reservaAte:resAte,
+        moveOptions:{ moveSubfoldersOnlyWhenBlockEmpties:true, blockContext:pendingBlockStatusContext }
+      });
       if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles, true); toast("✓ Concluído!"); }
     }
 
