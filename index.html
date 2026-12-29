@@ -45,6 +45,7 @@
     .btn-emerald { background:#059669; color:#fff; }
     .btn-wa { background:var(--wa); color:#fff; }
     .btn-wa:hover { background:#15803d; }
+    .wa-icon { width:15px; height:15px; display:inline-block; vertical-align:middle; flex-shrink:0; }
 
     #app-screen { display:none; }
     header { background:var(--navy); color:#fff; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:50; box-shadow:0 2px 10px rgba(0,0,0,0.16); border-bottom:3px solid var(--gold); }
@@ -155,11 +156,13 @@
     .link-preview-box { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.8rem; word-break:break-all; }
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.65); display:none; align-items:center; justify-content:center; padding:20px; z-index:100; }
-    .modal-box { background:#fff; border-radius:14px; padding:24px; width:100%; max-width:540px; box-shadow:0 20px 45px rgba(0,0,0,0.3); border-top:4px solid var(--gold); max-height:90vh; overflow-y:auto; }
+    .modal-box { background:#fff; border-radius:14px; padding:24px; width:100%; max-width:580px; box-shadow:0 20px 45px rgba(0,0,0,0.3); border-top:4px solid var(--gold); max-height:90vh; overflow-y:auto; }
     .modal-box h3 { font-size:1.12rem; color:var(--navy); margin-bottom:6px; }
     .modal-box p { font-size:0.83rem; color:var(--muted); margin-bottom:14px; }
     .preview-capa-box { width:100%; height:160px; border:2px dashed #cbd5e1; border-radius:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f8fafc; margin-bottom:12px; color:#94a3b8; font-size:0.84rem; }
     .preview-capa-box img { width:100%; height:100%; object-fit:cover; }
+    .footer-preview-box { width:100%; border:1px solid var(--border); border-radius:10px; background:#0f172a; padding:10px; margin-bottom:12px; display:none; }
+    .footer-preview-box img { width:100%; max-height:260px; object-fit:contain; border-radius:6px; display:block; }
     .switch-row { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:#f8fafc; }
     .switch-row label { display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:0.86rem; color:var(--navy); }
     .switch-row input[type="checkbox"] { width:auto; }
@@ -196,6 +199,14 @@
 </head>
 <body>
 
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <g id="svg-wa-glyph">
+        <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.3c-.2.6-1.3 1.2-1.8 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.8-.6-3.1-1.3-5.1-4.5-5.3-4.7-.2-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5.2.6.8 2 .9 2.1.1.2.1.4 0 .6-.1.2-.2.4-.3.5-.1.2-.3.4-.4.5-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.8.9 2.1 1 .3.2.5.2.6.4.1.2.1.9-.1 1.5z"/>
+      </g>
+    </defs>
+  </svg>
+
   <div id="login-screen">
     <div class="login-box">
       <div class="brand-mark"><span class="brand-mark-badge">P</span><span>PAZIGRAM</span></div>
@@ -208,7 +219,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.1.6</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.2.0</div>
     </div>
   </div>
 
@@ -457,7 +468,7 @@
     <button type="button" class="btn-danger btn-sm staff-only" onclick="abrirModalLoteStatus('Sold')">✔ Vendido</button>
     <button type="button" class="btn-emerald btn-sm staff-only" onclick="abrirModalLoteStatus('Available')">🔓 Liberar</button>
     <button type="button" class="btn-outline btn-sm staff-only" onclick="enviarSelecaoParaEmail()">✉ E-mail</button>
-    <button type="button" class="btn-wa btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')">📲 WhatsApp</button>
+    <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="abrirModalDownloadShare(obterItensLote(), 'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button>
     <button type="button" class="btn-outline btn-sm" onclick="abrirModalDownloadShare(obterItensLote(), 'download')">⬇ Baixar</button>
     <button type="button" class="btn-nav btn-sm" onclick="limparSelecaoLote()">✕</button>
   </div>
@@ -490,20 +501,24 @@
     </div>
   </div>
 
-  <!-- MODAL SHARE / WHATSAPP -->
+  <!-- MODAL SHARE / WHATSAPP / RODAPÉ -->
   <div id="modal-share" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="share-title">Baixar / Enviar para WhatsApp</h3>
       <p id="share-subtitle"></p>
+      <div class="switch-row"><label><input type="checkbox" id="opt-with-footer" checked onchange="atualizarPreviaRodapeModal()"> 🖼 Com rodapé na chapa (medidas, preço e obs.)</label></div>
       <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked> 📝 Incluir legenda pronta</label></div>
+      <div id="footer-preview-box" class="footer-preview-box">
+        <img id="footer-preview-img" alt="Prévia da chapa com rodapé">
+      </div>
       <div id="caption-preview-wrap" class="form-group">
         <label>Prévia da legenda (<span id="caption-char-count">0</span> caracteres):</label>
         <textarea id="caption-preview" rows="6" oninput="atualizarContadorLegenda()"></textarea>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn-outline" onclick="copiarLegendaAtual()">📋 Copiar Texto</button>
-        <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar HD</button>
-        <button type="button" class="btn-wa" onclick="executarDownloadOuShare('whatsapp')">📲 WhatsApp + HD</button>
+        <button type="button" class="btn-outline" onclick="enviarApenasLegendaWhatsApp()">Apenas legenda</button>
+        <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar</button>
+        <button type="button" class="btn-wa" aria-label="WhatsApp" title="WhatsApp" onclick="executarDownloadOuShare('whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg> Enviar</button>
       </div>
     </div>
   </div>
@@ -564,14 +579,14 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-outline btn-sm" onclick="copiarLinksMidiasSelecionadas()">📋 Copiar links</button>
-          <button type="button" class="btn-wa btn-sm" onclick="enviarMidiasSelecionadasWhatsApp()">📲 WhatsApp + HD</button>
-          <button type="button" id="btn-dl-sel-midia" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar HD</button>
+          <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="enviarMidiasSelecionadasWhatsApp()"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button>
+          <button type="button" id="btn-dl-sel-midia" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar</button>
         </div>
       </div>
       <div id="midia-lista-container"><div class="loading">Carregando mídias...</div></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn-wa" id="btn-midia-wa">📲 Legenda + WhatsApp</button>
-        <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar (todas)</button>
+        <button type="button" class="btn-wa" id="btn-midia-wa"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg> Legenda</button>
+        <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar</button>
         <button type="button" class="btn-outline" onclick="fecharModal('modal-midia')">Fechar</button>
       </div>
     </div>
@@ -614,7 +629,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_1_6";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_2_0";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
@@ -961,7 +976,7 @@
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
             const fIdx = bundlesFotosLista.length;
             bundlesFotosLista.push({ tipo:"image", src:foto, fileId:b.FotoPrincipalId||"", itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
-            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')">📲 WhatsApp</button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
+            return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
           }).join("") + `</div></div>`;
       }).join("");
       atualizarBarraLote();
@@ -970,16 +985,12 @@
     function atualizarBotaoSelecionarLightbox() {
       const btn = document.getElementById("lightbox-select-btn");
       const item = lightboxLista[lightboxIdx];
-      if (!btn || !item || !item.itemKey) {
-        if (btn) btn.style.display = "none";
-        return;
-      }
+      if (!btn || !item || !item.itemKey) { if (btn) btn.style.display = "none"; return; }
       btn.style.display = "inline-flex";
       const isSel = selecaoLoteKeys.has(item.itemKey);
       btn.className = isSel ? "btn-emerald btn-sm" : "btn-gold btn-sm";
       btn.textContent = isSel ? "✓ Selecionado" : "☑ Selecionar";
     }
-
     function alternarSelecaoLightbox() {
       const item = lightboxLista[lightboxIdx];
       if (!item || !item.itemKey) return;
@@ -988,7 +999,6 @@
       atualizarBotaoSelecionarLightbox();
       toast(next ? "✓ Item selecionado!" : "Item removido da seleção.");
     }
-
     function abrirLightboxLista(lista, idx) {
       lightboxLista = (lista || []).filter(x => x && (x.src || x.videoId));
       if (!lightboxLista.length) return toast("Nenhuma mídia disponível.");
@@ -1030,7 +1040,7 @@
       midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i));
       renderizarGridMidias();
       document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b],"whatsapp"); };
-      document.getElementById("btn-midia-dl").onclick = async () => { await baixarArquivosMidia(midiaGaleriaAtual, b); };
+      document.getElementById("btn-midia-dl").onclick = async () => { fecharModal("modal-midia"); abrirModalDownloadShare([b],"download"); };
       document.getElementById("modal-midia").style.display = "flex";
     }
     function renderizarGridMidias() {
@@ -1053,84 +1063,89 @@
       try { await navigator.clipboard.writeText(txt); toast("✓ Links copiados!"); } catch (e) { toast("Não foi possível copiar."); }
     }
 
-    async function compartilharArquivosNativosOuBaixar(lista, legenda, itemRef) {
-      const arquivos = [];
-      const baixadosFallback = [];
-      for (let i = 0; i < lista.length; i++) {
-        const m = lista[i];
-        if (!m?.fileId) continue;
-        const r = await buscarArquivoDriveBase64(m.fileId);
-        if (r && r.base64) {
-          const bin = atob(r.base64);
-          const bytes = new Uint8Array(bin.length);
-          for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
-          const mime = r.mimeType || (m.tipo === "video" ? "video/mp4" : "image/jpeg");
-          const ext = mime.startsWith("video/") ? "mp4" : "jpg";
-          const nome = `${montarNomeDownload(itemRef || {})} - ${i + 1}.${ext}`;
-          arquivos.push(new File([bytes], nome, { type: mime }));
-          baixadosFallback.push({ bytes, mime, nome });
-        }
-      }
+    // ==================== RODAPÉ NA CHAPA (CANVAS) ====================
+    async function renderizarImagemComRodape(item) {
+      const fid = String(item?.FotoPrincipalId || "").trim();
+      if (!fid) return null;
+      const r = await buscarArquivoDriveBase64(fid);
+      if (!r || !r.base64) return null;
 
-      if (arquivos.length && navigator.canShare && navigator.canShare({ files: arquivos })) {
-        try {
-          await navigator.share({ text: legenda || "", files: arquivos });
-          toast("✓ Compartilhado com arquivos originais!");
-          return;
-        } catch (e) {}
-      }
+      const srcUrl = `data:${r.mimeType || "image/jpeg"};base64,${r.base64}`;
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = srcUrl;
+      });
 
-      for (const f of baixadosFallback) {
-        const blob = new Blob([f.bytes], { type: f.mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = f.nome;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-      if (legenda && navigator.clipboard?.writeText) navigator.clipboard.writeText(legenda).catch(() => {});
-      const win = window.open(
-        legenda ? `https://api.whatsapp.com/send?text=${encodeURIComponent(legenda)}` : "https://api.whatsapp.com/send",
-        "_blank",
-        "noopener,noreferrer"
-      );
-      if (!win) toast("Pop-up bloqueado — legenda copiada e arquivos em HD baixados.");
-      else toast("✓ Arquivos HD baixados + legenda enviada ao WhatsApp.");
+      const w = img.naturalWidth || img.width || 1200;
+      const h = img.naturalHeight || img.height || 800;
+      const footerH = Math.max(130, Math.round(h * 0.14));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h + footerH;
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(img, 0, 0, w, h);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, h, w, footerH);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(0, h, w, Math.max(6, Math.round(footerH * 0.05)));
+
+      const pad = Math.round(w * 0.025);
+      const titleSize = Math.max(22, Math.round(footerH * 0.24));
+      const metaSize = Math.max(16, Math.round(footerH * 0.16));
+
+      ctx.fillStyle = "#eab308";
+      ctx.font = `800 ${titleSize}px Arial, sans-serif`;
+      const titulo = `PAZIGRAM • ${item.Material || "A Classificar"} ${item.Espessura || ""}`.trim();
+      ctx.fillText(titulo, pad, h + Math.round(footerH * 0.36));
+
+      const c = parseFloat(String(item.Comprimento || "").replace(",", "."));
+      const a = parseFloat(String(item.Altura || "").replace(",", "."));
+      const m2 = (!isNaN(c) && !isNaN(a)) ? ((c * a) / 10000) : 0;
+      const medTxt = (!isNaN(c) && !isNaN(a)) ? `${c}×${a} cm (${m2.toFixed(2)} m² / ${(m2 * 10.7639).toFixed(1)} sq ft)` : "Sob consulta";
+      const linha1 = `Block ${item.Bloco || "-"}  |  Bundle ${item.Bundle || "-"}  |  Slab ${item.Chapa || "-"}  |  ${medTxt}`;
+      const linha2 = [
+        item.Preco ? `Price: US$ ${item.Preco}` : "Price: On request",
+        item.Obs ? `Obs: ${item.Obs}` : ""
+      ].filter(Boolean).join("   •   ");
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `600 ${metaSize}px Arial, sans-serif`;
+      ctx.fillText(linha1.slice(0, 110), pad, h + Math.round(footerH * 0.63));
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = `500 ${metaSize}px Arial, sans-serif`;
+      ctx.fillText(linha2.slice(0, 120), pad, h + Math.round(footerH * 0.87));
+
+      const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      return { blob, dataUrl, fileName: `${montarNomeDownload(item)}_footer.jpg` };
+    }
+
+    async function atualizarPreviaRodapeModal() {
+      const box = document.getElementById("footer-preview-box");
+      const img = document.getElementById("footer-preview-img");
+      const checked = document.getElementById("opt-with-footer")?.checked;
+      if (!checked || !shareItensAtuais.length) { box.style.display = "none"; return; }
+      const res = await renderizarImagemComRodape(shareItensAtuais[0]);
+      if (res?.dataUrl) { img.src = res.dataUrl; box.style.display = "block"; }
+      else box.style.display = "none";
     }
 
     function enviarMidiasSelecionadasWhatsApp() {
       const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      const b = midiaBundleAtual || {};
-      const legenda = [
-        `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`,
-        b.Preco ? `Price: US$ ${b.Preco}` : "",
-        ...sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`)
-      ].filter(Boolean).join("\n");
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(legenda).catch(() => {});
-      compartilharArquivosNativosOuBaixar(sel, legenda, b);
+      fecharModal("modal-midia");
+      abrirModalDownloadShare([midiaBundleAtual], "whatsapp");
     }
 
-    async function baixarMidiasSelecionadas() { const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia."); await baixarArquivosMidia(sel, midiaBundleAtual||{}); }
-    async function baixarArquivosMidia(lista, b) {
-      const btn = document.getElementById("btn-dl-sel-midia");
-      let ok = 0;
-      for (let i = 0; i < lista.length; i++) {
-        const m = lista[i]; if (!m?.fileId) continue;
-        if (btn) btn.textContent = `⬇ Baixando ${i+1}/${lista.length}...`;
-        const r = await buscarArquivoDriveBase64(m.fileId);
-        if (r && r.base64) {
-          const ext = (r.mimeType||"").startsWith("video/") ? "mp4" : "jpg";
-          const a = document.createElement("a");
-          a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`;
-          a.download = `${montarNomeDownload(b)} - ${i+1}.${ext}`;
-          document.body.appendChild(a); a.click(); a.remove();
-          ok++;
-        } else {
-          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
-        }
-      }
-      if (btn) btn.textContent = "⬇ Baixar HD";
-      toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Abriu download direto no Drive.");
+    async function baixarMidiasSelecionadas() {
+      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      fecharModal("modal-midia");
+      abrirModalDownloadShare([midiaBundleAtual], "download");
     }
 
     function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === String(k)); }
@@ -1321,14 +1336,27 @@
     function montarNomeDownload(b) { return `${b?.Material||"Material"} ${b?.Espessura||""} - Block ${b?.Bloco||""}`.replace(/[\\/:*?"<>|]/g,"").trim(); }
     function montarLegenda(items) {
       return items.map(b => {
-        const base = `*${b.Material||"Material"}* ${b.Espessura||""} | Block: ${b.Bloco||"-"} ${b.Chapa?"| Slab: "+b.Chapa:""}`;
-        const preco = b.Preco ? `\nPrice: US$ ${b.Preco}` : "";
-        const link = b.FotoPrincipalId ? `\nPhoto: https://drive.google.com/file/d/${b.FotoPrincipalId}/view` : "";
-        return base + preco + link;
+        const c = parseFloat(String(b?.Comprimento||"").replace(",",".")), a = parseFloat(String(b?.Altura||"").replace(",","."));
+        const med = (!isNaN(c) && !isNaN(a)) ? `${c}×${a} cm (${((c*a)/10000).toFixed(2)} m²)` : "";
+        const linhas = [
+          `*${b?.Material||"Material"}* ${b?.Espessura||""} | Block: ${b?.Bloco||"-"} ${b?.Chapa?"| Slab: "+b.Chapa:""}`,
+          med ? `Measures: ${med}` : "",
+          b?.Preco ? `Price: US$ ${b.Preco}` : "",
+          b?.Obs ? `Obs: ${b.Obs}` : ""
+        ].filter(Boolean);
+        return linhas.join("\n");
       }).join("\n\n");
     }
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
-    async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Texto copiado!"); } catch (e) {} }
+
+    function enviarApenasLegendaWhatsApp() {
+      const leg = (document.getElementById("caption-preview")?.value || "").trim();
+      fecharModal("modal-share");
+      if (!leg) return toast("Legenda vazia.");
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
+      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}`, "_blank", "noopener,noreferrer");
+      if (!win) toast("Pop-up bloqueado — legenda copiada.");
+    }
 
     function abrirModalDownloadShareChave(chave, modo) {
       const b = buscarPorChave(chave);
@@ -1337,47 +1365,66 @@
     }
     function abrirModalDownloadShare(items, modo) {
       shareItensAtuais = (items || []).filter(Boolean); if (!shareItensAtuais.length) return toast("Nenhum item selecionado.");
-      document.getElementById("share-title").textContent = modo==="whatsapp"?"📲 Enviar para WhatsApp":"⬇ Baixar HD";
+      document.getElementById("share-title").textContent = modo==="whatsapp"?"Enviar no WhatsApp":"Baixar";
       document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
       document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
       atualizarContadorLegenda();
       document.getElementById("modal-share").style.display = "flex";
+      atualizarPreviaRodapeModal();
     }
+
     async function executarDownloadOuShare(modo) {
       const comLeg = document.getElementById("opt-with-caption")?.checked ?? true;
+      const comRodape = document.getElementById("opt-with-footer")?.checked ?? true;
       const leg = comLeg ? (document.getElementById("caption-preview")?.value || "").trim() : "";
       fecharModal("modal-share");
       if (comLeg && leg && navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
-      if (modo === "whatsapp") {
-        const listaMidias = shareItensAtuais.map((b, i) => ({
-          fileId: String(b?.FotoPrincipalId || "").trim(),
-          tipo: "image",
-          titulo: `Foto ${i + 1}`
-        })).filter(x => x.fileId);
-        if (listaMidias.length) {
-          await compartilharArquivosNativosOuBaixar(listaMidias, leg, shareItensAtuais[0]);
-        } else {
-          const win = window.open(leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
-          if (!win) toast("Pop-up bloqueado — legenda copiada.");
-        }
-        return;
-      }
-      let ok = 0;
+
+      const arquivosShare = [];
       for (const b of shareItensAtuais) {
+        if (comRodape) {
+          const rod = await renderizarImagemComRodape(b);
+          if (rod?.blob) {
+            arquivosShare.push(new File([rod.blob], rod.fileName, { type: "image/jpeg" }));
+            const url = URL.createObjectURL(rod.blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = rod.fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            continue;
+          }
+        }
         const fid = String(b?.FotoPrincipalId || "").trim();
         if (!fid) continue;
         const r = await buscarArquivoDriveBase64(fid);
         if (r && r.base64) {
-          const a = document.createElement("a");
-          a.href = `data:${r.mimeType||"image/jpeg"};base64,${r.base64}`;
-          a.download = montarNomeDownload(b) + ".jpg";
-          document.body.appendChild(a); a.click(); a.remove();
-          ok++;
+          const bin = atob(r.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+          const mime = r.mimeType || "image/jpeg";
+          const nome = montarNomeDownload(b) + ".jpg";
+          arquivosShare.push(new File([bytes], nome, { type: mime }));
+          if (modo === "download") {
+            const a = document.createElement("a");
+            a.href = `data:${mime};base64,${r.base64}`;
+            a.download = nome;
+            document.body.appendChild(a); a.click(); a.remove();
+          }
         } else {
           window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
         }
       }
-      toast(ok ? `✓ ${ok} foto(s) baixada(s).` : "Abriu download direto no Drive.");
+
+      if (modo === "whatsapp") {
+        if (arquivosShare.length && navigator.canShare && navigator.canShare({ files: arquivosShare })) {
+          try { await navigator.share({ text: leg || "", files: arquivosShare }); return; } catch (e) {}
+        }
+        const win = window.open(leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
+        if (!win) toast("Pop-up bloqueado — imagem baixada e legenda copiada.");
+        else toast("✓ Imagem pronta + legenda enviada ao WhatsApp.");
+      } else {
+        toast("✓ Download concluído.");
+      }
     }
 
     function gerarLinkPortal(mat, st) { const url = new URL(window.location.href); url.search = ""; url.searchParams.set("view","client"); if (mat) url.searchParams.set("material",mat); if (st) url.searchParams.set("status",st); document.getElementById("input-link-gerado").value = url.toString(); document.getElementById("modal-link").style.display = "flex"; }
