@@ -219,7 +219,7 @@
         <button type="submit" id="btn-login" class="btn-full">Entrar no Sistema</button>
         <div id="login-erro" class="msg-erro"></div>
       </form>
-      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.2.0</div>
+      <div class="login-footer-note">PAZIGRAM • Natural Stone Export • v3.2.1</div>
     </div>
   </div>
 
@@ -363,6 +363,7 @@
                 <div class="form-group"><label>Status</label><select id="b-status"><option value="Available">Available</option><option value="Reserved">Reserved</option><option value="Sold">Sold</option></select></div>
                 <div class="form-group"><label>Cliente</label><input type="text" id="b-reserved-by"></div>
               </div>
+              <div class="form-group"><label>Observações (aparece no rodapé e na legenda)</label><input type="text" id="b-obs" placeholder="Ex.: Honed, Leathered, resinado, pronto para embarque..."></div>
               <div style="display:flex; gap:8px;">
                 <button type="submit">Salvar na Planilha</button>
                 <button type="button" class="btn-outline" onclick="fecharFormBundle()">Cancelar</button>
@@ -418,7 +419,7 @@
       <!-- CLIENTES -->
       <div id="view-clientes" class="split-layout" style="display:none;">
         <div class="card" style="height:fit-content;">
-          <h2>Novo / Editar Cliente</h2>
+          <h2 id="titulo-form-cliente">Novo / Editar Cliente</h2>
           <form id="form-cliente">
             <input type="hidden" id="cli-id" value="">
             <div class="form-group"><label>Empresa *</label><input type="text" id="cli-company" required></div>
@@ -432,7 +433,10 @@
               <div class="form-group"><label>Materiais Pref.</label><input type="text" id="cli-category"></div>
             </div>
             <div class="form-group"><label>Cargo / Obs.</label><input type="text" id="cli-role"></div>
-            <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar na Planilha</button>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="btn-salvar-cli" class="btn-full">Salvar na Planilha</button>
+              <button type="button" class="btn-outline" onclick="limparFormCliente()">Limpar</button>
+            </div>
           </form>
         </div>
         <div class="card">
@@ -504,10 +508,12 @@
   <!-- MODAL SHARE / WHATSAPP / RODAPÉ -->
   <div id="modal-share" class="modal-backdrop">
     <div class="modal-box">
-      <h3 id="share-title">Baixar / Enviar para WhatsApp</h3>
-      <p id="share-subtitle"></p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div><h3 id="share-title">Baixar / Enviar para WhatsApp</h3><p id="share-subtitle"></p></div>
+        <button type="button" class="btn-outline btn-sm" onclick="fecharModal('modal-share')">✕</button>
+      </div>
       <div class="switch-row"><label><input type="checkbox" id="opt-with-footer" checked onchange="atualizarPreviaRodapeModal()"> 🖼 Com rodapé na chapa (medidas, preço e obs.)</label></div>
-      <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked> 📝 Incluir legenda pronta</label></div>
+      <div class="switch-row"><label><input type="checkbox" id="opt-with-caption" checked onchange="toggleCaptionWrap()"> 📝 Incluir legenda pronta</label></div>
       <div id="footer-preview-box" class="footer-preview-box">
         <img id="footer-preview-img" alt="Prévia da chapa com rodapé">
       </div>
@@ -516,6 +522,7 @@
         <textarea id="caption-preview" rows="6" oninput="atualizarContadorLegenda()"></textarea>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn-outline" onclick="copiarLegendaAtual()">📋 Copiar</button>
         <button type="button" class="btn-outline" onclick="enviarApenasLegendaWhatsApp()">Apenas legenda</button>
         <button type="button" class="btn-outline" onclick="executarDownloadOuShare('download')">⬇ Baixar</button>
         <button type="button" class="btn-wa" aria-label="WhatsApp" title="WhatsApp" onclick="executarDownloadOuShare('whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg> Enviar</button>
@@ -563,7 +570,7 @@
     </div>
   </div>
 
-  <!-- MODAL MÍDIAS -->
+  <!-- MODAL MÍDIAS (LIMPO, SEM BOTÕES DUPLICADOS) -->
   <div id="modal-midia" class="modal-backdrop">
     <div class="modal-box media-modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -579,16 +586,11 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-outline btn-sm" onclick="copiarLinksMidiasSelecionadas()">📋 Copiar links</button>
-          <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="enviarMidiasSelecionadasWhatsApp()"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button>
-          <button type="button" id="btn-dl-sel-midia" class="btn-gold btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar</button>
+          <button type="button" id="btn-dl-sel-midia" class="btn-outline btn-sm" onclick="baixarMidiasSelecionadas()">⬇ Baixar selecionadas</button>
+          <button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" onclick="enviarMidiasSelecionadasWhatsApp()"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg> Enviar</button>
         </div>
       </div>
       <div id="midia-lista-container"><div class="loading">Carregando mídias...</div></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn-wa" id="btn-midia-wa"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg> Legenda</button>
-        <button type="button" class="btn-outline" id="btn-midia-dl">⬇ Baixar</button>
-        <button type="button" class="btn-outline" onclick="fecharModal('modal-midia')">Fechar</button>
-      </div>
     </div>
   </div>
 
@@ -629,7 +631,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbx_Feg4sj_BXc9q5NGKOimbOlVa4kyV7PrkgXXPszhFDrjDevedeVPedVW_6Ou1Bu22/exec";
-    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_2_0";
+    const OFFLINE_STORAGE_KEY = "pazigram_live_inventory_offline_v3_2_1";
     const MAX_EMAIL_BYTES = 20 * 1024 * 1024;
 
     let usuarioLogado = null, todosBundles = [], capasMateriais = {}, todosClientes = [], emailsSelecionados = new Set();
@@ -643,6 +645,7 @@
     let emailTotalBytes = 0;
 
     const escHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
     window.addEventListener("error", (ev) => { toast("Erro JS: " + (ev.message || "falha no script")); });
     window.addEventListener("unhandledrejection", (ev) => { toast("Erro: " + (ev.reason?.message || ev.reason || "falha assíncrona")); });
@@ -666,10 +669,18 @@
 
     document.addEventListener("keydown", (e) => {
       const lb = document.getElementById("modal-lightbox");
-      if (!lb || lb.style.display !== "flex") return;
-      if (e.key === "ArrowRight") navegarLightbox(1);
-      else if (e.key === "ArrowLeft") navegarLightbox(-1);
-      else if (e.key === "Escape") fecharModal("modal-lightbox");
+      if (lb && lb.style.display === "flex") {
+        if (e.key === "ArrowRight") navegarLightbox(1);
+        else if (e.key === "ArrowLeft") navegarLightbox(-1);
+        else if (e.key === "Escape") fecharModal("modal-lightbox");
+        return;
+      }
+      if (e.key === "Escape") {
+        ["modal-editar-bloco","modal-share","modal-lote-status","modal-config","modal-link","modal-midia","modal-capa"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.style.display === "flex") fecharModal(id);
+        });
+      }
     });
 
     function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById("more-menu-dropdown").classList.toggle("open"); }
@@ -857,10 +868,11 @@
       if (!lista.length) { box.innerHTML = '<div class="loading">Nenhum material neste status.</div>'; return; }
       vitrineFotosLista = [];
       box.innerHTML = `<div class="mat-grid">` + lista.map(m => {
-        const foto = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w1200`) : "");
+        const foto = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w800`) : "");
+        const fotoFull = capasMateriais[m.material] || (m.fotoId ? (offlineImagesCache[m.fotoId] || `https://drive.google.com/thumbnail?id=${m.fotoId}&sz=w2000`) : "");
         const qtd = statusVitrineAtual==="Available"?m.avail:(statusVitrineAtual==="Reserved"?m.res:m.sold);
         const fIdx = vitrineFotosLista.length;
-        vitrineFotosLista.push({ tipo:"image", src:foto, fileId:m.fotoId||"", titulo:m.material, subtitulo:m.categoria });
+        vitrineFotosLista.push({ tipo:"image", src:fotoFull, fileId:m.fotoId||"", titulo:m.material, subtitulo:m.categoria });
         return `<div class="mat-card"><div class="mat-thumb" data-idx="${fIdx}" onclick="abrirLightboxLista(vitrineFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem capa</span></div>`}</div><div class="mat-body"><div><div class="mat-cat">${escHtml(m.categoria)}</div><div class="mat-name">${escHtml(m.material)}</div><div class="mat-actions"><button type="button" class="btn-mat btn-mat-primary" data-mat="${escHtml(m.material)}" onclick="abrirEstoqueDoMaterial(this.dataset.mat)">Ver (${qtd})</button><button type="button" class="btn-mat" data-idx="${fIdx}" onclick="abrirLightboxLista(vitrineFotosLista, Number(this.dataset.idx))">Tela cheia</button><button type="button" class="btn-mat staff-only" data-mat="${escHtml(m.material)}" onclick="abrirModalCapa(this.dataset.mat)">Capa</button><button type="button" class="btn-mat staff-only" data-mat="${escHtml(m.material)}" onclick="gerarLinkPortal(this.dataset.mat,'${statusVitrineAtual}')">🔗 Link</button></div></div><div class="mat-stats">${qtd} item(ns)</div></div></div>`;
       }).join("") + `</div>`;
     }
@@ -938,7 +950,7 @@
     }
 
     function chaveItem(b) { return String(b.ID || b.rowNumber || ""); }
-    function getFotoItem(b) { const fid = b.FotoPrincipalId || ""; if (fid && offlineImagesCache[fid]) return offlineImagesCache[fid]; if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`; return capasMateriais[b.Material] || ""; }
+    function getFotoItem(b, size = "w800") { const fid = b.FotoPrincipalId || ""; if (fid && offlineImagesCache[fid]) return offlineImagesCache[fid]; if (fid) return `https://drive.google.com/thumbnail?id=${fid}&sz=${size}`; return capasMateriais[b.Material] || ""; }
 
     function obterBundlesVisiveis() {
       const busca = (document.getElementById("filtro-busca").value || "").toLowerCase();
@@ -970,12 +982,12 @@
         const itens = porBloco[bl];
         return `<div class="block-group"><div class="block-group-head"><div><strong>Bloco ${escHtml(bl)}</strong> <span style="color:var(--muted);font-size:0.82rem;">(${itens.length})</span></div><button type="button" class="btn-gold btn-sm staff-only" data-bloco="${escHtml(bl)}" onclick="abrirModalEditarBloco(this.dataset.bloco)">✏️ Editar Bloco Inteiro</button></div><div class="visual-cards-grid">` +
           itens.map(b => {
-            const k = chaveItem(b), checked = selecaoLoteKeys.has(k) ? "checked" : "", foto = getFotoItem(b), st = b.Status || "Available";
+            const k = chaveItem(b), checked = selecaoLoteKeys.has(k) ? "checked" : "", foto = getFotoItem(b, "w800"), fotoFull = getFotoItem(b, "w2000"), st = b.Status || "Available";
             const vids = (b.VideoIds || "").split(",").map(s=>s.trim()).filter(Boolean);
             const c = parseFloat(String(b.Comprimento||"").replace(",",".")), a = parseFloat(String(b.Altura||"").replace(",","."));
             const med = (!isNaN(c) && !isNaN(a)) ? (usarMetros ? `${(c/100).toFixed(2)}×${(a/100).toFixed(2)}m` : `${c}×${a}cm`) : "Medida sob consulta";
             const fIdx = bundlesFotosLista.length;
-            bundlesFotosLista.push({ tipo:"image", src:foto, fileId:b.FotoPrincipalId||"", itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
+            bundlesFotosLista.push({ tipo:"image", src:fotoFull, fileId:b.FotoPrincipalId||"", itemKey:k, titulo:`${b.Material||"Material"} — Block ${bl}`, subtitulo:med });
             return `<div class="bundle-visual-card ${checked?"selected":""}"><div class="bundle-visual-photo" data-idx="${fIdx}" onclick="abrirLightboxLista(bundlesFotosLista, Number(this.dataset.idx))">${foto?`<img src="${foto}">`:`<div class="mat-placeholder">📷<span>Sem foto</span></div>`}<label class="bundle-visual-check" onclick="event.stopPropagation();"><input type="checkbox" ${checked} data-key="${escHtml(k)}" onchange="toggleLote(this.dataset.key,this.checked)"><span>Sel.</span></label><span class="status-pill-card st-${st}">${st}</span>${vids.length?`<span class="video-pill-card">▶ ${vids.length}</span>`:""}</div><div class="bundle-visual-body"><div class="bundle-visual-top"><span class="bundle-visual-code">${escHtml(b.Chapa?"Slab "+b.Chapa:(b.Bundle||"Item"))}</span><span class="bundle-visual-price">${b.Preco?`US$ ${escHtml(b.Preco)}`:"Sob consulta"}</span></div><div class="bundle-visual-mat">${escHtml(b.Material||"A Classificar")} ${escHtml(b.Espessura||"")}</div><div class="bundle-visual-meta">${escHtml(med)}</div>${b.Cliente?`<div class="bundle-visual-slabs">Cliente: ${escHtml(b.Cliente)}</div>`:""}<div class="bundle-visual-actions"><button type="button" class="btn-mat btn-sm" data-key="${escHtml(k)}" onclick="abrirModalMidia(this.dataset.key)">📷 Mídia${vids.length?" (▶)":""}</button><button type="button" class="btn-wa btn-sm" aria-label="WhatsApp" title="WhatsApp" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'whatsapp')"><svg class="wa-icon" viewBox="0 0 24 24"><use href="#svg-wa-glyph"></use></svg></button><button type="button" class="btn-outline btn-sm" data-key="${escHtml(k)}" onclick="abrirModalDownloadShareChave(this.dataset.key,'download')">⬇ Baixar</button><button type="button" class="btn-outline btn-sm staff-only" data-key="${escHtml(k)}" onclick="editarBundlePorChave(this.dataset.key)">✏️</button></div></div></div>`;
           }).join("") + `</div></div>`;
       }).join("");
@@ -1027,7 +1039,7 @@
         fid = String(fid || "").trim();
         if (!fid || seen.has(fid)) return;
         seen.add(fid);
-        midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w1200`, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
+        midiaGaleriaAtual.push({ tipo:"image", src:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w2000`, thumb:offlineImagesCache[fid]||`https://drive.google.com/thumbnail?id=${fid}&sz=w800`, fileId:fid, itemKey:chaveItem(b), titulo:`${b.Material||"Material"} — ${label}`, subtitulo:`Block ${b.Bloco||"-"}` });
       };
       addFoto(b.FotoPrincipalId, "Principal");
       (b.CloseIds||"").split(",").map(s=>s.trim()).filter(Boolean).forEach((fid,i)=>addFoto(fid,`Close ${i+1}`));
@@ -1039,8 +1051,6 @@
       });
       midiaSelecionadasIdx = new Set(midiaGaleriaAtual.map((_,i)=>i));
       renderizarGridMidias();
-      document.getElementById("btn-midia-wa").onclick = () => { fecharModal("modal-midia"); abrirModalDownloadShare([b],"whatsapp"); };
-      document.getElementById("btn-midia-dl").onclick = async () => { fecharModal("modal-midia"); abrirModalDownloadShare([b],"download"); };
       document.getElementById("modal-midia").style.display = "flex";
     }
     function renderizarGridMidias() {
@@ -1049,7 +1059,7 @@
       if (!midiaGaleriaAtual.length) { box.innerHTML = '<p class="loading">Sem mídia vinculada.</p>'; return; }
       box.innerHTML = `<div class="media-grid">` + midiaGaleriaAtual.map((g,i) => {
         const ck = midiaSelecionadasIdx.has(i)?"checked":"";
-        const prev = g.tipo==="video"?`<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`:`<img src="${g.src}">`;
+        const prev = g.tipo==="video"?`<iframe src="https://drive.google.com/file/d/${g.videoId}/preview" allow="autoplay; fullscreen"></iframe>`:`<img src="${g.thumb || g.src}">`;
         const driveUrl = g.fileId ? `https://drive.google.com/file/d/${g.fileId}/view` : "#";
         return `<div class="media-card ${ck?"selected":""}"><div class="media-card-head"><input type="checkbox" ${ck} data-idx="${i}" onchange="toggleMidiaSelecionada(Number(this.dataset.idx),this.checked)"><span class="media-name">${escHtml(g.titulo)}</span></div><div class="media-preview-box" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${prev}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-mat btn-sm" data-idx="${i}" onclick="abrirLightboxLista(midiaGaleriaAtual,Number(this.dataset.idx))">${g.tipo==="video"?"▶ Tela cheia":"🔍 Tela cheia"}</button>${g.fileId?`<a href="${driveUrl}" target="_blank" rel="noopener" class="btn-outline btn-sm">↗ Drive</a>`:""}</div></div>`;
       }).join("") + `</div>`;
@@ -1061,6 +1071,42 @@
       const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
       const txt = sel.filter(m=>m.fileId).map(m=>`${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
       try { await navigator.clipboard.writeText(txt); toast("✓ Links copiados!"); } catch (e) { toast("Não foi possível copiar."); }
+    }
+
+    async function baixarMidiasSelecionadas() {
+      const sel = obterMidiasSelecionadas();
+      if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      const btn = document.getElementById("btn-dl-sel-midia");
+      let ok = 0;
+      for (let i = 0; i < sel.length; i++) {
+        const m = sel[i]; if (!m?.fileId) continue;
+        if (btn) btn.textContent = `⬇ ${i+1}/${sel.length}...`;
+        const r = await buscarArquivoDriveBase64(m.fileId);
+        if (r && r.base64) {
+          const ext = (r.mimeType||"").startsWith("video/") ? "mp4" : "jpg";
+          const a = document.createElement("a");
+          a.href = `data:${r.mimeType||"application/octet-stream"};base64,${r.base64}`;
+          a.download = `${montarNomeDownload(midiaBundleAtual||{})} - ${i+1}.${ext}`;
+          document.body.appendChild(a); a.click(); a.remove();
+          ok++;
+        } else {
+          window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(m.fileId)}`, "_blank", "noopener,noreferrer");
+        }
+      }
+      if (btn) btn.textContent = "⬇ Baixar selecionadas";
+      toast(ok ? `✓ ${ok} arquivo(s) baixado(s).` : "Download aberto no Drive.");
+    }
+
+    function enviarMidiasSelecionadasWhatsApp() {
+      const sel = obterMidiasSelecionadas();
+      if (!sel.length) return toast("Selecione ao menos uma mídia.");
+      const b = midiaBundleAtual || {};
+      const legBase = montarLegenda([b]);
+      const links = sel.filter(m=>m.fileId).map((m,i)=>`${i+1}. ${m.titulo}: https://drive.google.com/file/d/${m.fileId}/view`).join("\n");
+      const texto = [legBase, links].filter(Boolean).join("\n\n");
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(texto).catch(() => {});
+      const win = window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+      if (!win) toast("Pop-up bloqueado — texto copiado.");
     }
 
     // ==================== RODAPÉ NA CHAPA (CANVAS) ====================
@@ -1136,16 +1182,9 @@
       else box.style.display = "none";
     }
 
-    function enviarMidiasSelecionadasWhatsApp() {
-      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      fecharModal("modal-midia");
-      abrirModalDownloadShare([midiaBundleAtual], "whatsapp");
-    }
-
-    async function baixarMidiasSelecionadas() {
-      const sel = obterMidiasSelecionadas(); if (!sel.length) return toast("Selecione ao menos uma mídia.");
-      fecharModal("modal-midia");
-      abrirModalDownloadShare([midiaBundleAtual], "download");
+    function toggleCaptionWrap() {
+      const on = document.getElementById("opt-with-caption")?.checked ?? true;
+      document.getElementById("caption-preview-wrap").style.display = on ? "block" : "none";
     }
 
     function buscarPorChave(k) { return todosBundles.find(b => chaveItem(b) === String(k)); }
@@ -1271,7 +1310,7 @@
             const fIdx = emailFotosLista.length;
             emailFotosLista.push({
               tipo: e.tipo,
-              src: e.tipo === "image" ? (offlineImagesCache[e.fid] || `https://drive.google.com/thumbnail?id=${e.fid}&sz=w1200`) : "",
+              src: e.tipo === "image" ? (offlineImagesCache[e.fid] || `https://drive.google.com/thumbnail?id=${e.fid}&sz=w2000`) : "",
               videoId: e.tipo === "video" ? e.fid : "",
               fileId: e.fid,
               itemKey: k,
@@ -1299,7 +1338,21 @@
       }
       emailMediaSelection.set(k, set); renderizarGruposEmail(); calcularTamanhoAnexosEmail();
     }
-    function toggleGrupoEmailMidia(k, token, on) { if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set()); const set = emailMediaSelection.get(k); if (on) set.add(token); else set.delete(token); somarBytesSelecionadosCache(); renderizarGruposEmail(); calcularTamanhoAnexosEmail(); }
+    async function toggleGrupoEmailMidia(k, token, on) {
+      if (!emailMediaSelection.has(k)) emailMediaSelection.set(k, new Set());
+      const set = emailMediaSelection.get(k);
+      if (on) set.add(token); else set.delete(token);
+      somarBytesSelecionadosCache();
+      renderizarGruposEmail();
+      if (on) {
+        const [fid] = token.split("|");
+        if (fid && !emailFileCache.has(fid)) {
+          await buscarArquivoDriveBase64(fid);
+          somarBytesSelecionadosCache();
+          renderizarGruposEmail();
+        }
+      }
+    }
     function marcarApenasFotosEmail() { obterItensLote().forEach(b => setGrupoEmailMidias(chaveItem(b), "photos")); }
 
     async function calcularTamanhoAnexosEmail() {
@@ -1307,17 +1360,17 @@
       itens.forEach(b => { const set = emailMediaSelection.get(chaveItem(b)); if (set) set.forEach(t => tokens.push({ item:b, token:t })); });
       const btn = document.getElementById("btn-calc-mb-email");
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Calculando..."; }
-      let total = 0;
       for (const entry of tokens) {
         const [fid, tipo, label] = entry.token.split("|");
         const c = await buscarArquivoDriveBase64(fid);
-        if (c) {
-          if (!c.name || c.name === fid) { const ext = tipo === "video" ? "mp4" : "jpg"; c.name = `${montarNomeDownload(entry.item)} - ${label}.${ext}`; }
-          total += c.sizeBytes;
+        if (c && (!c.name || c.name === fid)) {
+          const ext = tipo === "video" ? "mp4" : "jpg";
+          c.name = `${montarNomeDownload(entry.item)} - ${label}.${ext}`;
         }
       }
       if (btn) { btn.disabled = false; btn.textContent = "⚖ Calcular MB"; }
-      emailTotalBytes = total; atualizarMedidor20MB(); renderizarGruposEmail();
+      somarBytesSelecionadosCache();
+      renderizarGruposEmail();
     }
 
     function atualizarMedidor20MB() {
@@ -1333,7 +1386,19 @@
     function abrirModalLoteStatus(status) { pendingLoteStatus = status; document.getElementById("lote-status-titulo").textContent = status==="Reserved"?"🔒 Reservar em Lote":(status==="Sold"?"✔ Vendido em Lote":"🔓 Liberar em Lote"); document.getElementById("lote-status-desc").textContent = `${selecaoLoteKeys.size} item(ns).`; document.getElementById("lote-cliente-wrap").style.display = status==="Available"?"none":"block"; document.getElementById("modal-lote-status").style.display = "flex"; }
     async function confirmarLoteStatus() { const itens = obterItensLote(), cli = document.getElementById("lote-cliente-nome").value.trim(); fecharModal("modal-lote-status"); const res = await chamarAPI({ action:"batchStatus", ids:itens.map(b=>b.ID), status:pendingLoteStatus, cliente:cli }); if (res?.ok) { selecaoLoteKeys.clear(); aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Concluído!"); } }
 
-    function montarNomeDownload(b) { return `${b?.Material||"Material"} ${b?.Espessura||""} - Block ${b?.Bloco||""}`.replace(/[\\/:*?"<>|]/g,"").trim(); }
+    function montarNomeDownload(b) {
+      const pat = configApp.DOWNLOAD_NAME_PATTERN || "{material} {espessura} - Block {bloco} - Bundle {bundle} - Slab {chapa}";
+      return pat
+        .replace(/\{material\}/gi, b?.Material || "Material")
+        .replace(/\{espessura\}/gi, b?.Espessura || "")
+        .replace(/\{bloco\}/gi, b?.Bloco || "")
+        .replace(/\{bundle\}/gi, b?.Bundle || "")
+        .replace(/\{chapa\}/gi, b?.Chapa || "")
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function montarLegenda(items) {
       return items.map(b => {
         const c = parseFloat(String(b?.Comprimento||"").replace(",",".")), a = parseFloat(String(b?.Altura||"").replace(",","."));
@@ -1348,6 +1413,7 @@
       }).join("\n\n");
     }
     function atualizarContadorLegenda() { document.getElementById("caption-char-count").textContent = document.getElementById("caption-preview").value.length; }
+    async function copiarLegendaAtual() { try { await navigator.clipboard.writeText(document.getElementById("caption-preview").value); toast("✓ Legenda copiada!"); } catch (e) { toast("Não foi possível copiar."); } }
 
     function enviarApenasLegendaWhatsApp() {
       const leg = (document.getElementById("caption-preview")?.value || "").trim();
@@ -1368,6 +1434,7 @@
       document.getElementById("share-title").textContent = modo==="whatsapp"?"Enviar no WhatsApp":"Baixar";
       document.getElementById("share-subtitle").textContent = `${shareItensAtuais.length} item(ns).`;
       document.getElementById("caption-preview").value = montarLegenda(shareItensAtuais);
+      toggleCaptionWrap();
       atualizarContadorLegenda();
       document.getElementById("modal-share").style.display = "flex";
       atualizarPreviaRodapeModal();
@@ -1380,17 +1447,12 @@
       fecharModal("modal-share");
       if (comLeg && leg && navigator.clipboard?.writeText) navigator.clipboard.writeText(leg).catch(() => {});
 
-      const arquivosShare = [];
+      const arquivosProntos = [];
       for (const b of shareItensAtuais) {
         if (comRodape) {
           const rod = await renderizarImagemComRodape(b);
           if (rod?.blob) {
-            arquivosShare.push(new File([rod.blob], rod.fileName, { type: "image/jpeg" }));
-            const url = URL.createObjectURL(rod.blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = rod.fileName;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            arquivosProntos.push({ blob: rod.blob, file: new File([rod.blob], rod.fileName, { type: "image/jpeg" }), name: rod.fileName });
             continue;
           }
         }
@@ -1403,27 +1465,35 @@
           for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
           const mime = r.mimeType || "image/jpeg";
           const nome = montarNomeDownload(b) + ".jpg";
-          arquivosShare.push(new File([bytes], nome, { type: mime }));
-          if (modo === "download") {
-            const a = document.createElement("a");
-            a.href = `data:${mime};base64,${r.base64}`;
-            a.download = nome;
-            document.body.appendChild(a); a.click(); a.remove();
-          }
+          const blob = new Blob([bytes], { type: mime });
+          arquivosProntos.push({ blob, file: new File([blob], nome, { type: mime }), name: nome });
         } else {
           window.open(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`, "_blank", "noopener,noreferrer");
         }
       }
 
       if (modo === "whatsapp") {
-        if (arquivosShare.length && navigator.canShare && navigator.canShare({ files: arquivosShare })) {
-          try { await navigator.share({ text: leg || "", files: arquivosShare }); return; } catch (e) {}
+        const files = arquivosProntos.map(x => x.file);
+        if (files.length && navigator.canShare && navigator.canShare({ files })) {
+          try { await navigator.share({ text: leg || "", files }); toast("✓ Compartilhado!"); return; } catch (e) {}
+        }
+        for (const item of arquivosProntos) {
+          const url = URL.createObjectURL(item.blob);
+          const a = document.createElement("a"); a.href = url; a.download = item.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
         const win = window.open(leg ? `https://api.whatsapp.com/send?text=${encodeURIComponent(leg)}` : "https://api.whatsapp.com/send", "_blank", "noopener,noreferrer");
         if (!win) toast("Pop-up bloqueado — imagem baixada e legenda copiada.");
         else toast("✓ Imagem pronta + legenda enviada ao WhatsApp.");
       } else {
-        toast("✓ Download concluído.");
+        for (const item of arquivosProntos) {
+          const url = URL.createObjectURL(item.blob);
+          const a = document.createElement("a"); a.href = url; a.download = item.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        toast(arquivosProntos.length ? `✓ ${arquivosProntos.length} arquivo(s) baixado(s).` : "Download aberto no Drive.");
       }
     }
 
@@ -1440,17 +1510,21 @@
       document.getElementById("b-id").value = b.ID||""; document.getElementById("b-bundle").value = b.Bundle||""; document.getElementById("b-chapa-num").value = b.Chapa||"";
       document.getElementById("b-bloco").value = b.Bloco||""; document.getElementById("b-material").value = b.Material||""; document.getElementById("b-espessura").value = b.Espessura||"";
       document.getElementById("b-comprimento").value = b.Comprimento||""; document.getElementById("b-altura").value = b.Altura||""; document.getElementById("b-price-sqft").value = b.Preco||"";
-      document.getElementById("b-status").value = b.Status||"Available"; document.getElementById("b-reserved-by").value = b.Cliente||"";
+      document.getElementById("b-status").value = b.Status||"Available"; document.getElementById("b-reserved-by").value = b.Cliente||""; document.getElementById("b-obs").value = b.Obs||"";
       recalcularCamposAutomaticosForm(); document.getElementById("box-form-bundle").style.display = "block"; window.scrollTo({ top:0, behavior:"smooth" });
     }
     function fecharFormBundle() { document.getElementById("box-form-bundle").style.display = "none"; }
     document.getElementById("form-bundle").addEventListener("submit", async (e) => {
       e.preventDefault(); const cur = buscarPorChave(document.getElementById("b-id").value) || {};
-      const item = Object.assign({}, cur, { ID:document.getElementById("b-id").value, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:document.getElementById("b-status").value, Cliente:document.getElementById("b-reserved-by").value });
-      const res = await chamarAPI({ action:"saveBundle", item }); if (res?.ok) aplicarBundlesDoServidor(res.bundles||todosBundles); fecharFormBundle();
+      const item = Object.assign({}, cur, { ID:document.getElementById("b-id").value, Bundle:document.getElementById("b-bundle").value, Chapa:document.getElementById("b-chapa-num").value, Bloco:document.getElementById("b-bloco").value, Material:document.getElementById("b-material").value, Espessura:document.getElementById("b-espessura").value, Comprimento:document.getElementById("b-comprimento").value, Altura:document.getElementById("b-altura").value, Preco:document.getElementById("b-price-sqft").value, Status:document.getElementById("b-status").value, Cliente:document.getElementById("b-reserved-by").value, Obs:document.getElementById("b-obs").value });
+      const res = await chamarAPI({ action:"saveBundle", item }); if (res?.ok) { aplicarBundlesDoServidor(res.bundles||todosBundles); toast("✓ Salvo!"); } fecharFormBundle();
     });
 
-    function baixarCSVEstoque() { const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente"]; todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente].join(","))); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click(); }
+    function baixarCSVEstoque() {
+      const linhas = ["Bloco,Bundle,Chapa,Material,Espessura,Comprimento,Altura,M2,Preco,Status,Cliente,Obs"];
+      todosBundles.forEach(b => linhas.push([b.Bloco,b.Bundle,b.Chapa,b.Material,b.Espessura,b.Comprimento,b.Altura,b.M2,b.Preco,b.Status,b.Cliente,b.Obs].map(csvCell).join(",")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8;"})); a.download = `PAZIGRAM_Estoque_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    }
     function baixarCatalogoOfflineHTML() { const html = `<!DOCTYPE html><html><body><h2>PAZIGRAM Offline</h2><table border="1">${todosBundles.map(b=>`<tr><td>${escHtml(b.Material)}</td><td>${escHtml(b.Bloco)}</td><td>${escHtml(b.Chapa)}</td><td>${escHtml(b.Status)}</td></tr>`).join("")}</table></body></html>`; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8;"})); a.download = `PAZIGRAM_Catalogo_Offline.html`; a.click(); }
 
     function abrirModalCapa(mat) { document.getElementById("modal-capa-titulo").textContent = "Capa — " + mat; document.getElementById("capa-material-nome").value = mat; document.getElementById("modal-capa").style.display = "flex"; }
@@ -1495,18 +1569,47 @@
 
     function renderizarClientes(lista) {
       document.getElementById("total-clientes").textContent = lista.length;
-      document.getElementById("lista-clientes").innerHTML = lista.map(c => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(c.company)}</div><button type="button" class="btn-danger btn-sm" data-id="${escHtml(c.id)}" onclick="excluirCliente(this.dataset.id)">✕</button></div><div>${escHtml(c.contactName||"-")} • ${escHtml(c.email||"-")}</div></div>`).join("") || '<div class="loading">Nenhum cliente cadastrado.</div>';
+      document.getElementById("lista-clientes").innerHTML = lista.map(c => `<div class="cliente-item"><div class="item-header"><div class="item-title">${escHtml(c.company)}</div><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-id="${escHtml(c.id)}" onclick="editarCliente(this.dataset.id)">✏️</button><button type="button" class="btn-danger btn-sm" data-id="${escHtml(c.id)}" onclick="excluirCliente(this.dataset.id)">✕</button></div></div><div>${escHtml(c.contactName||"-")} • ${escHtml(c.email||"-")}</div></div>`).join("") || '<div class="loading">Nenhum cliente cadastrado.</div>';
+    }
+    function editarCliente(id) {
+      const c = todosClientes.find(x => String(x.id) === String(id));
+      if (!c) return;
+      document.getElementById("cli-id").value = c.id || "";
+      document.getElementById("cli-company").value = c.company || "";
+      document.getElementById("cli-contact").value = c.contactName || "";
+      document.getElementById("cli-region").value = c.region || "";
+      document.getElementById("cli-email").value = c.email || "";
+      document.getElementById("cli-thickness").value = c.thicknessPref || "";
+      document.getElementById("cli-category").value = c.categoryPref || "";
+      document.getElementById("cli-role").value = c.role || "";
+      document.getElementById("titulo-form-cliente").textContent = "Editando: " + (c.company || "Cliente");
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+    function limparFormCliente() {
+      document.getElementById("form-cliente").reset();
+      document.getElementById("cli-id").value = "";
+      document.getElementById("titulo-form-cliente").textContent = "Novo / Editar Cliente";
     }
     function filtrarClientes() { const q = (document.getElementById("busca-cli").value||"").toLowerCase(); renderizarClientes(todosClientes.filter(c => `${c.company} ${c.contactName} ${c.email}`.toLowerCase().includes(q))); }
     document.getElementById("form-cliente").addEventListener("submit", async (e) => {
       e.preventDefault();
       const client = { id:document.getElementById("cli-id").value, company:document.getElementById("cli-company").value, contactName:document.getElementById("cli-contact").value, region:document.getElementById("cli-region").value, email:document.getElementById("cli-email").value, thicknessPref:document.getElementById("cli-thickness").value, categoryPref:document.getElementById("cli-category").value, role:document.getElementById("cli-role").value };
       const res = await chamarAPI({ action:"saveClient", client });
-      if (res?.ok) { todosClientes = res.clients||[]; document.getElementById("form-cliente").reset(); document.getElementById("cli-id").value=""; renderizarClientes(todosClientes); renderizarDestinatariosEmail(); toast("✓ Cliente salvo na planilha!"); }
+      if (res?.ok) { todosClientes = res.clients||[]; limparFormCliente(); renderizarClientes(todosClientes); renderizarDestinatariosEmail(); toast("✓ Cliente salvo na planilha!"); }
     });
     async function excluirCliente(id) { if (!confirm("Excluir cliente?")) return; const res = await chamarAPI({ action:"deleteClient", id }); if (res?.ok) { todosClientes = res.clients||[]; renderizarClientes(todosClientes); renderizarDestinatariosEmail(); } }
 
-    async function carregarUsuarios() { const res = await chamarAPI({ action:"getUsers" }); if (res?.ok) document.getElementById("lista-usuarios").innerHTML = (res.users||[]).map(u => `<div class="cliente-item"><strong>${escHtml(u.nome)}</strong> (${escHtml(u.perfil)}) — ${escHtml(u.email)}</div>`).join(""); }
+    async function carregarUsuarios() {
+      const res = await chamarAPI({ action:"getUsers" });
+      if (res?.ok) {
+        document.getElementById("lista-usuarios").innerHTML = (res.users||[]).map(u => `<div class="cliente-item"><div class="item-header"><div><strong>${escHtml(u.nome)}</strong> (${escHtml(u.perfil)})<div style="font-size:0.82rem;color:var(--muted);">${escHtml(u.email)}</div></div><button type="button" class="btn-danger btn-sm" data-email="${escHtml(u.email)}" onclick="excluirUsuario(this.dataset.email)">✕</button></div></div>`).join("") || '<div class="loading">Nenhum usuário.</div>';
+      }
+    }
+    async function excluirUsuario(email) {
+      if (!confirm(`Excluir acesso de ${email}?`)) return;
+      const res = await chamarAPI({ action:"deleteUser", email });
+      if (res?.ok) { await carregarUsuarios(); toast("✓ Usuário removido!"); } else toast(res?.error||"Erro ao remover.");
+    }
     document.getElementById("form-usuario").addEventListener("submit", async (e) => {
       e.preventDefault();
       const res = await chamarAPI({ action:"saveUser", user:{ nome:document.getElementById("user-nome").value, email:document.getElementById("user-email").value, senha:document.getElementById("user-senha").value, perfil:document.getElementById("user-perfil").value } });
